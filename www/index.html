@@ -220,6 +220,24 @@ textarea{min-height:80px;margin:10px 0}
 .bd.on{opacity:1;box-shadow:inset 0 0 0 2px var(--hot)}.bd.on svg{fill:var(--hot)}
 #guide{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto}
 #guide[hidden]{display:none}
+.motd{background:var(--navy);color:#fff;border-radius:var(--r-k,16px);padding:16px 18px;margin-bottom:12px}
+.motd small{display:block;font-size:12px;opacity:.75;font-weight:600}.motd p{margin:6px 0 10px;font-size:17px;line-height:1.4;font-weight:600}
+.motd span{display:inline-flex;align-items:center;gap:6px;font-size:13px;background:#ffffff1f;border-radius:999px;padding:4px 10px}.motd svg{width:15px;height:15px;fill:var(--hot)}
+#cel{position:fixed;inset:0;z-index:70;background:var(--bg);overflow-y:auto;padding:max(20px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}#cel[hidden]{display:none}
+#cfx{position:fixed;inset:0;pointer-events:none;z-index:71;width:100%;height:100%}
+.celb{max-width:520px;margin:0 auto;position:relative}
+.celh{text-align:center;padding:18px 0 10px}.celm{width:76px;height:76px;border-radius:50%;background:var(--hot);display:grid;place-items:center;margin:0 auto 12px;animation:pop .5s ease-out}
+.celm svg{width:44px;height:44px;fill:#fff}.celh h2{margin:0;font-size:30px;line-height:1.1}.celh p{margin:8px 0 0;color:var(--soft)}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.cels{background:var(--card);border-radius:16px;padding:14px 16px;margin-top:12px}.cels h3{margin:0 0 8px;font-size:15px}
+.celr{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}.cels h3+.celr{border-top:0}
+.celr span{flex:1;min-width:0}.celr small{display:block;color:var(--soft);font-size:13px}.celr b{white-space:nowrap}.celr svg{width:18px;height:18px;fill:var(--hot);flex:none}
+.celr i{font-style:normal;font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--card2);color:var(--soft);white-space:nowrap}
+.celr i.up{background:light-dark(#e2f5ea,#16372a);color:light-dark(#17603f,#8be3b6)}
+.cellv{padding:8px 0;border-top:1px solid var(--line)}.cels h3+.cellv{border-top:0}.cellv p{margin:0 0 8px}.cellv small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
+.lvb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.lvb button{min-height:40px;padding:0 14px;border-radius:12px;font-weight:600;font-size:14px;background:var(--card2);color:var(--ink)}.lvb button.pri,.lvl .lvb button:first-child{background:var(--hot);color:#fff}
+.celok{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;color:light-dark(#17603f,#8be3b6)}.celok svg{width:16px;height:16px;fill:currentColor}
+.dsk{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))!important;margin:4px 0 6px}.dsk select{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:0 10px;font:inherit}
 #gplayer{position:fixed;z-index:62;right:12px;bottom:calc(94px + env(safe-area-inset-bottom));width:min(58vw,340px);background:#000;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px #0007}
 #gplayer[hidden]{display:none}#gplayer.big{left:12px;right:12px;width:auto;margin:0 auto;max-width:600px}
 .gph{display:flex;align-items:center;gap:4px;padding:4px 4px 4px 10px;background:var(--navy);color:#fff;font-size:13px}
@@ -559,6 +577,7 @@ nav.tabs a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 </style>
 <div id="timer" role="timer" aria-live="polite"><div id="tl"><b>Timer</b><span></span></div><div id="tt">0:00</div><button id="tp" aria-label="Pause">II</button><button id="tx" aria-label="Close timer">✕</button></div>
 <div id="toast" role="status"></div>
+<div id="cel" hidden role="dialog" aria-modal="true" aria-label="Workout complete"></div>
 <div id="sheet" hidden></div>
 <div id="lock" hidden role="dialog" aria-modal="true" aria-label="PIN lock"></div>
 <div id="guide" hidden role="dialog" aria-modal="true" aria-label="Guided workout"></div>
@@ -758,13 +777,17 @@ const isHold=d=>/×\s*\d+(?:–\d+)?\s*s\b/.test(d);
 const doseOf=(I,id)=>{const e=WO[I.wk].e.find(x=>x[0]==id);return e?doseFor(e,I.p,I.w):""};
 const setsFor=(I,id)=>nSets(I,doseOf(I,id));
 const filled=a=>(a||[]).filter(v=>v!==""&&v!=null).length;
-function lvl(I,id){
- const d=doseOf(I,id),n=nums(d);if(!n)return "";const need=setsFor(I,id),hits=[];
- for(let j=I.idx;j>=0&&hits.length<2;j--){const J=info(j);if(J.wk!=I.wk||J.p!=I.p)continue;const s=st(J.key);if((s.sw||{})[id])continue;const L=(s.l||{})[id];
+function lvCheck(I,id){
+ const d=doseOf(I,id),n=nums(d);if(!n)return null;const need=setsFor(I,id),hits=[],lo=upLast(id);
+ for(let j=I.idx;j>lo&&hits.length<2;j--){const J=info(j);if(J.wk!=I.wk||J.p!=I.p)continue;const s=st(J.key);if((s.sw||{})[id])continue;const L=(s.l||{})[id];
   if(filled(L)>=need)hits.push(L.slice(0,need).every(v=>parseFloat(v)>=n[1]))}
- if(hits.length<2||!hits.every(Boolean))return "";
- const e=WO[I.wk].e.find(x=>x[0]==id),Lc=lvOf(e,I.p,I.w),nx=Lc<3?e[1][Lc+1]:null;
- return `<div class="lvl">You hit the top of the range two sessions in a row. Ready to level up: ${nx?"try "+esc(nx)+(I.wk=="C"?" per round":""):"add 2 reps or 10 s"}.</div>`}
+ if(hits.length<2||!hits.every(Boolean))return null;
+ const e=WO[I.wk].e.find(x=>x[0]==id),nx=doseAt(e,lvOf(e,I.p,I.w)+1),vn=varName(id,nx),vo=varName(id,d);
+ return{id,cur:d,nx,q:vn!=vo?"Ready for "+niceName(id,nx).replace(/^(.*) · /,"$1: ")+"?":"Ready for more "+id.toLowerCase()+"?"}}
+function lvAccept(k,id){const I=kinfo(k);S.up=Object.assign({},S.up);S.up[id]=[...(S.up[id]||[]),{w:I.w,at:I.idx}];save()}
+function lvDecline(k,id){const I=kinfo(k);S.upNo=Object.assign({},S.upNo,{[id]:I.idx});save()}
+function lvl(I,id){const c=lvCheck(I,id);if(!c)return "";
+ return `<div class="lvl">You hit the top of the range two sessions in a row. ${esc(c.q)} Next: ${esc(c.nx)}${I.wk=="C"?" per round":""}.<span class="lvb"><button data-lvup="${esc(id)}" data-k="${I.key}">Level up</button><button data-lvno="${esc(id)}" data-k="${I.key}">Not yet</button></span></div>`}
 
 let sel=null,wv=null;
 const selIdx=()=>{const n=dayIndex();return sel!=null?sel:Math.min(ND-1,Math.max(0,n))};
@@ -830,7 +853,10 @@ function shiftsOf(b){if(!b)return{up:0,legs:0,ws:0,core:0};const{kn,fu}=pushOf(b
  const up=fu>=12?3:fu>=6?2:(fu>=1||kn>=8)?1:0;
  return{up,legs:sq>=50?3:sq>=35?2:sq>=20?1:0,ws:ws>=120?3:ws>=75?2:ws>=45?1:0,core:pl>=110?3:pl>=75?2:pl>=45?1:0}}
 let SHF=shiftsOf(null);
-const lvOf=(e,p,w)=>(w>PW?3+cyc(w):p)+(SHF[GRP[e[0]]]||0);
+/* S.up[name] = list of level-ups the user accepted, each {w: week it starts, at: day index} */
+const upN=(id,w)=>((S.up||{})[id]||[]).filter(u=>u.w<=w).length;
+const upLast=id=>Math.max(-1,...((S.up||{})[id]||[]).map(u=>u.at),(S.upNo||{})[id]??-1);
+const lvOf=(e,p,w)=>(w>PW?3+cyc(w):p)+(SHF[GRP[e[0]]]||0)+upN(e[0],w);
 const doseAt=(e,L)=>L<=3?e[1][L]:bump(e[1][3],L-3);
 const doseFor=(e,p,w)=>doseAt(e,lvOf(e,p,w));
 let BT=null;
@@ -847,8 +873,10 @@ function baseSummary(){if(!S.base)return "Not set. Everyone starts at level 1.";
 
 /* ---------- personal records ---------- */
 const varName=(id,d)=>d.includes(" · ")?d.split(" · ")[0]:id;
+/* a readable name: "Bodyweight squat" stays, "Incline" becomes "Push-up · Incline" */
+const niceName=(id,d)=>{const v=varName(id,d),w=id.toLowerCase().replace(/[^a-z ]/g," ").split(/\s+/).filter(x=>x.length>3&&x!="hold");return v==id||w.some(x=>v.toLowerCase().includes(x))?v:id+" · "+v};
 const varKey=(id,d)=>id+"|"+(d.includes(" · ")?d.split(" · ")[0]:"");
-function allPRs(){const best={};for(const k in S.d){const m=k.match(/^w(\d+)d(\d+)$/);if(!m)continue;const idx=(m[1]-1)*7+(m[2]-1),I=info(idx);if(!I.wk)continue;const s=S.d[k];
+function allPRs(lim){const best={};for(const k in S.d){const m=k.match(/^w(\d+)d(\d+)$/);if(!m)continue;const idx=(m[1]-1)*7+(m[2]-1);if(lim!=null&&idx>=lim)continue;const I=info(idx);if(!I.wk)continue;const s=S.d[k];
  for(const id in (s.l||{})){if((s.sw||{})[id])continue;const e=WO[I.wk].e.find(x=>x[0]==id);if(!e)continue;const d=doseFor(e,I.p,I.w),key=varKey(id,d);
   for(const v of s.l[id]){const x=parseFloat(v);if(x>0&&(!best[key]||x>best[key].v))best[key]={v:x,idx,id,name:varName(id,d),u:isHold(d)?"s":"reps",w:I.w}}}}return best}
 let PRC={};
@@ -978,6 +1006,16 @@ const RM=(()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches
 function guideHTML(id,swapTxt){if(swapTxt)return `<p>${esc(swapTxt)}</p>`;const t=TIPS[id];
  return `<div class="guide"><div class="gtx"><p>${HOW[id]||""}</p>${t?`<ul class="tips"><li class="do">${IC.check}<span>${esc(t[0])}</span></li><li class="no">${IC.x}<span>${esc(t[1])}</span></li></ul>`:""}</div></div>`}
 
+/* ---------- daily motivation card: one line a day, matched to where you are in the plan ---------- */
+const MOTD=[
+ ["Today's job is just to show up. The warm-up is enough to get going.","A habit is a vote for who you want to be. Cast one today.","Tie your workout to something you already do, like after your morning tea.","Start before you feel ready. The motivation turns up halfway through.","Ten easy minutes beat a perfect workout you skip.","Make it easy to start: clothes out, space cleared, phone on guided mode.","You're not training for a body yet. You're training to become someone who trains."],
+ ["Missed one? Never miss two. That's the whole rule.","Consistency is quiet. Nobody claps for week 6, but it's where change happens.","Your body is already adapting. The same workout will feel easier soon.","Same time, same place. Routines run on cues, not willpower.","Bad day? Do the shortest version and keep the chain going.","Sitting all day is the reason you started. Every session undoes a little of it.","You've done the hard part: starting. Now it's just repeating."],
+ ["Log every set. Watching the numbers climb is the best fuel there is.","Hit the top of the range twice? Level up. That's how strength grows.","Stand tall today. Your rows and Y-raises are rebuilding your posture.","Compare yourself to week 1, not to anyone else.","Strength is built one rep past comfortable, not ten.","Your waist and test numbers tell the real story. Keep checking in.","Harder now, on purpose. That's progress, not a problem."],
+ ["You kept going after the plan ended. That's what a habit looks like.","Each cycle adds a little. Small steps, for as long as you like.","No finish line now. Just a better version every four weeks.","Still showing up. That's rarer than any record.","Keep the streak, keep the strength. You've earned both.","Mix in a long walk or a sport you enjoy. Fitness is meant to be lived.","This isn't a programme any more. It's just what you do."]];
+function motdHTML(){const n=dayIndex();if(n<0)return "";const w=Math.floor(n/7)+1,g=w<=4?0:w<=8?1:w<=PW?2:3,L=MOTD[g],r=stats(),
+ ex=r.streak>=2?r.streak+" workouts in a row":r.wd>0?r.wd+" workout"+(r.wd==1?"":"s")+" done so far":"Your first workout is the big one";
+ return `<div class="motd"><small>${["Building the habit","Staying consistent","Getting stronger","Keep going"][g]} · week ${w}</small><p>${esc(L[(n*5+w)%L.length])}</p><span>${IC.medal}${esc(ex)}</span></div>`}
+
 const V={
  today(){
   const n=dayIndex(),idx=selIdx(),I=info(idx),wk0=(I.w-1)*7;
@@ -987,6 +1025,7 @@ const V={
   else if(n<0&&sel==null)h+=`<div class="banner"><span>Your plan starts <b>${esc(fmt(parse(S.start)))}</b>. Preview of day 1.</span></div>`;
   else if(idx!=Math.min(ND-1,Math.max(0,n)))h+=`<div class="banner"><span>Viewing ${esc(fmt(I.date))}</span><a href="#today" data-sel="today">Back to today</a></div>`;
   const s=st(I.key);
+  if(sel==null)h+=motdHTML();
   if(!S.base&&!S.bskip&&sel==null)h+=`<div class="panel cik"><div class="rh2"><h3>Set your starting level</h3><span class="pill">2 min</span></div><p>Tell the app how many push-ups and squats you can do and how long you can hold a wall sit and plank. Each exercise then starts at the right level for you.</p><button class="btn2" data-sheet="base">Set my level</button></div>`;
   if(I.i==0&&I.w>1&&sel==null)h+=summaryHTML(I.w-1);
   if(I.i==0||(I.i<=2&&!ciDone(I.w)))h+=ciDone(I.w)&&I.i==0?`<div class="cidone">${IC.check}${ciName(I.w)} done · waist ${esc((S.t["w"+I.w]||{}).wa||"—")} cm · weight ${esc((S.t["w"+I.w]||{}).kg||"—")} kg</div>`:ciCard(I.w);
@@ -1112,7 +1151,7 @@ function stats(){
  set("sW",wd+"/"+TW);set("sK",kd+"/"+(days-(NW*3)));set("sS",streak);set("sP",pc+"%");
  const earned=BD.filter(b=>b[3](X)).map(b=>b[0]);
  if(!S.bdg){S.bdg=earned;save()}
- else{const nw=earned.filter(id=>!S.bdg.includes(id));if(nw.length){S.bdg=[...S.bdg,...nw];save();if(ua)nw.forEach(id=>toast("Badge unlocked: "+BD.find(b=>b[0]==id)[1]))}}
+ else{const nw=earned.filter(id=>!S.bdg.includes(id));if(nw.length){S.bdg=[...S.bdg,...nw];save();if(ua){freshB.push(...nw);setTimeout(()=>{if(!CEL&&freshB.length){freshB.forEach(id=>toast("Badge unlocked: "+BD.find(b=>b[0]==id)[1]));freshB=[]}},60)}}}
  return{wd,streak};
 }
 function badgesHTML(){const X=lastX||{},E=S.bdg||[];const got=BD.filter(b=>E.includes(b[0])).length;
@@ -1120,8 +1159,36 @@ function badgesHTML(){const X=lastX||{},E=S.bdg||[];const got=BD.filter(b=>E.inc
 let ct=0;
 let tt=0,tq=[],tb=false;function toast(m){tq.push(m);if(!tb)tnext()}
 function tnext(){const e=$("#toast"),m=tq.shift();if(m==null){tb=false;return}tb=true;e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>{e.classList.remove("on");setTimeout(tnext,400)},2600)}
-function finish(k,was){const s=S.d[k];if(!was&&s.done){hap("ok");const[,w,d]=k.match(/w(\d+)d(\d+)/).map(Number),I=info((w-1)*7+d-1),r=stats();
- toast(I.wk?label[I.k]+" done! That's "+r.wd+" workout"+(r.wd==1?"":"s")+(r.streak>1?" · streak "+r.streak:"")+".":"Nice, "+label[I.k].toLowerCase()+" done.")}}
+function finish(k,was){const s=S.d[k];if(!was&&s.done){hap("ok");const[,w,d]=k.match(/w(\d+)d(\d+)/).map(Number),I=info((w-1)*7+d-1);ua=true;const r=stats();ua=false;
+ if(I.wk)celebrate(k,r);else toast("Nice, "+label[I.k].toLowerCase()+" done.")}}
+/* ---------- celebration after a finished workout ---------- */
+let freshB=[],CEL=null;
+const sumL=a=>(a||[]).reduce((t,v)=>t+(parseFloat(v)>0?parseFloat(v):0),0);
+function celData(k){const I=kinfo(k),s=st(k),rows=[],recs=[],lv=[];let prev=null;
+ for(let j=I.idx-1;j>=0;j--){const J=info(j);if(J.wk!=I.wk)continue;const t=st(J.key);if(Object.values(t.l||{}).some(a=>filled(a))){prev={I:J,s:t};break}}
+ const before=allPRs(I.idx);
+ for(const e of WO[I.wk].e){const id=e[0];if((s.sw||{})[id])continue;const L=(s.l||{})[id];if(!filled(L))continue;const d=doseFor(e,I.p,I.w),u=isHold(d)?"s":"reps",cur=sumL(L);
+  let dl=null;if(prev&&!(prev.s.sw||{})[id]){const pd=doseFor(e,prev.I.p,prev.I.w),pl=(prev.s.l||{})[id];if(filled(pl)&&varKey(id,pd)==varKey(id,d))dl=cur-sumL(pl)}
+  rows.push({n:niceName(id,d),cur,u,dl});
+  const mx=Math.max(...L.map(v=>parseFloat(v)||0)),b=before[varKey(id,d)];if(mx>0&&(!b||mx>b.v)&&b)recs.push({n:niceName(id,d),v:mx,u,old:b.v});
+  const c=lvCheck(I,id);if(c)lv.push(c)}
+ return{I,rows,recs,lv,prev}}
+function celebrate(k,r){const D=celData(k),bd=freshB.splice(0);CEL={k,D,r,bd,done:{}};celRender();confetti()}
+function celRender(){const el=$("#cel");if(!CEL){el.hidden=true;el.innerHTML="";document.body.style.overflow="";return}
+ const{D,r,bd}=CEL,I=D.I,nb=n=>n>0?"+"+n:n<0?"−"+Math.abs(n):"same";
+ const cmp=D.rows.length?`<div class="cels"><h3>${D.prev?"Compared with last time":"Your sets today"}</h3>${D.rows.map(x=>`<div class="celr"><span>${esc(x.n)}</span><b>${x.cur} ${x.u}</b>${x.dl==null?"":`<i class="${x.dl>0?"up":x.dl<0?"dn":""}">${nb(x.dl)}${x.dl?" "+x.u:""}</i>`}</div>`).join("")}${D.prev?"":`<p class="muted" style="font-size:13px;margin:6px 0 0">Next time you'll see how you compare.</p>`}</div>`
+  :`<div class="cels"><p class="muted" style="margin:0;font-size:14px">Tip: log your reps in each set next time and you'll see how you improve session to session.</p></div>`;
+ const rec=D.recs.length?`<div class="cels"><h3>New records</h3>${D.recs.map(x=>`<div class="celr">${IC.medal}<span>${esc(x.n)}</span><b>${x.v} ${x.u}</b><i class="up">was ${x.old}</i></div>`).join("")}</div>`:"";
+ const bdg=bd.length?`<div class="cels"><h3>Badge${bd.length>1?"s":""} unlocked</h3>${bd.map(id=>{const b=BD.find(z=>z[0]==id);return `<div class="celr">${IC.medal}<span><b>${esc(b[1])}</b><small>${esc(b[2])}</small></span></div>`}).join("")}</div>`:"";
+ const lv=D.lv.length?`<div class="cels"><h3>Ready to level up</h3>${D.lv.map(c=>{const st2=CEL.done[c.id];return `<div class="cellv"><p><b>${esc(c.q)}</b><small>You hit the top of the range two sessions in a row. Next time: ${esc(c.nx)}${I.wk=="C"?" per round":""}</small></p>${st2?`<span class="celok">${st2=="up"?IC.check+"Levelled up":"Staying at this level"}</span>`:`<span class="lvb"><button class="pri" data-lvup="${esc(c.id)}" data-k="${CEL.k}">Level up</button><button data-lvno="${esc(c.id)}" data-k="${CEL.k}">Not yet</button></span>`}</div>`}).join("")}</div>`:"";
+ el.hidden=false;document.body.style.overflow="hidden";
+ el.innerHTML=`<canvas id="cfx" aria-hidden="true"></canvas><div class="celb"><div class="celh"><div class="celm">${IC.check}</div><h2>${label[I.k]} done!</h2><p>${r.wd} workout${r.wd==1?"":"s"} so far${r.streak>1?` · <b>${r.streak} in a row</b>`:""}</p></div>${lv}${rec}${bdg}${cmp}<button class="big pri" data-celx="1" style="width:100%;margin-top:6px">Done</button></div>`}
+function confetti(){const c=$("#cfx");if(!c||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const x=c.getContext("2d"),W=c.width=innerWidth,H=c.height=innerHeight,
+ col=[getComputedStyle(document.documentElement).getPropertyValue("--hot").trim()||"#f04d2a","#2f6bff","#16a34a","#d97706","#db2777","#0d9488"],P=[];
+ for(let i=0;i<140;i++)P.push({x:W/2+(Math.random()-.5)*W*.3,y:H*.28,vx:(Math.random()-.5)*9,vy:-Math.random()*11-4,r:Math.random()*6+4,a:Math.random()*6,va:(Math.random()-.5)*.3,c:col[i%col.length]});
+ const t0=performance.now();(function f(t){if(!document.getElementById("cfx"))return;x.clearRect(0,0,W,H);const e=(t-t0)/1000;
+  for(const p of P){p.vy+=.28;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.globalAlpha=Math.max(0,1-e/2.6);x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()}
+  if(e<2.6)requestAnimationFrame(f);else x.clearRect(0,0,W,H)})(t0)}
 
 let ref=null,ready=false,timer=null,lastJSON="";
 let wwT=0;
@@ -1129,6 +1196,7 @@ function save(){
  S.ts=Date.now();S.v=Math.max(S.v||1,DV);const js=JSON.stringify(S);
  try{localStorage.setItem(KEY,js)}catch(e){}
  const PR=NP("Preferences");if(PR){try{PR.set({key:KEY,value:js}).catch(()=>{})}catch(e){}clearTimeout(wwT);wwT=setTimeout(writeWidget,800)}
+ autoSync();
  if(!ref||!ready)return;
  clearTimeout(timer);timer=setTimeout(async()=>{const j=JSON.stringify(S);if(j==lastJSON)return;try{await ref.set(JSON.parse(j));lastJSON=j;syncMsg("Saved")}catch(e){syncMsg("Saved on this device")}},700);
 }
@@ -1142,6 +1210,9 @@ function logSet(s,I,id,j,v){const a=[...(s.l[id]||[])];a[j]=String(v).trim();s.l
 document.addEventListener("change",e=>{
  const t=e.target;
  if(t.id=="bio"){if(t.checked){t.checked=false;bioAsk("Confirm your fingerprint to turn this on").then(ok=>{if(ok){setBio(true);hap("ok");toast("Fingerprint unlock is on")}redraw()})}else{setBio(false);toast("Fingerprint unlock is off");redraw()}return}
+ if(t.id=="nudge"){S.nudge=t.checked;save();return}
+ if(t.id=="dsk"){const D=DSK();D.on=t.checked;S.desk=D;if(t.checked&&!S.rem&&NP("LocalNotifications")){S.rem=true;save();syncNotifs(true)}else save();redraw();return}
+ if(t.dataset.dsk){const D=DSK(),f=t.dataset.dsk;D[f]=f=="wd"?t.checked:f=="n"?+t.value:t.value;if((f=="from"||f=="to")&&!t.value)return;S.desk=D;save();return}
  if(t.id=="voice"){S.voice=t.checked;save();if(t.checked)speak("Voice coach on");else hush();return}
  if(t.id=="impf"&&t.files&&t.files[0]){readImport(t.files[0]);t.value="";return}
  if(t.dataset.rpc){const v=Math.round(+t.value);if(v>=5&&v<=600)setRest(t.dataset.rpc,v);return}
@@ -1167,6 +1238,9 @@ document.addEventListener("click",async e=>{
  if(D.seg){hap();SUB[D.seg]=D.v;draw();if(D.seg=="progress")scrollTo(0,0);return}
  if(D.how!==undefined){openHow.has(D.how)?openHow.delete(D.how):openHow.add(D.how);redraw();return}
  if(D.tog){openHow.has(D.tog)?openHow.delete(D.tog):openHow.add(D.tog);redraw();return}
+ if(D.celx){CEL=null;celRender();redraw();return}
+ if(D.lvup){hap("ok");lvAccept(D.k,D.lvup);if(CEL){CEL.done[D.lvup]="up";celRender()}else{redraw();toast("Levelled up. Your next "+D.lvup.toLowerCase()+" sets are a step harder.")}return}
+ if(D.lvno){lvDecline(D.k,D.lvno);if(CEL){CEL.done[D.lvno]="no";celRender()}else{redraw();toast("No problem. Staying at this level for now.")}return}
  if(D.vid){hap();VS={id:D.vid,name:D.vn||""};SH="vid";sheetRender();return}
  if(D.ext){openExt(D.ext);return}
  if(D.ciw){ciw=+D.ciw;redraw();return}
@@ -1218,8 +1292,44 @@ setInterval(tick,250);
 $("#tp").onclick=()=>{if(!T)return;if(T.pAt){T.paused+=Date.now()-T.pAt;T.pAt=0;$("#tp").textContent="II"}else{T.pAt=Date.now();$("#tp").textContent="▶"}};
 $("#tx").onclick=()=>{T=null;$("#timer").classList.remove("on")};
 
-function remHTML(){if(NP("LocalNotifications"))return `<div class="panel"><h3>Phone reminders</h3><p>Notifications 10 minutes before every workout, 20 minutes before workout time on check-in days, and at workout time on fitness-test days.</p><div class="ci" style="align-items:end"><label>Workout time<input type="time" id="rtime" value="${esc(S.rt||"07:00")}"></label><button class="pri" data-ics>Set reminders</button></div><p class="icsmsg muted" style="margin:8px 0 0;font-size:14px">Reminders run to the end of the current cycle (week ${NW}). Tap again when a new cycle starts, or if you change your start date or time.</p></div>`;
- return `<div class="panel"><h3>Calendar reminders</h3><p>Adds every workout, each weekly check-in (20 minutes before your workout time on day 1) and the four fitness-test days to your phone or computer calendar, with alerts.</p><div class="ci" style="align-items:end"><label>Workout time<input type="time" id="rtime" value="${esc(S.rt||"07:00")}"></label><button class="pri" data-ics>Add to calendar</button></div><p class="icsmsg muted" style="margin:8px 0 0;font-size:14px">Open the file to add it to your calendar app. It covers the plan up to week ${NW}; add it again when a new cycle starts or if you change your start date or time.</p></div>`}
+const DSK=()=>Object.assign({on:false,from:"10:00",to:"18:00",n:3,wd:true},S.desk||{});
+const RESET=[["Desk break · 2 minutes","Chin tucks ×10, shoulder-blade squeezes ×10, then stand and reach up for 3 slow breaths."],
+ ["Posture reset","Stand up. Wall angels ×8, then a hip-flexor stretch, 30 s each side."],
+ ["Time to move","Doorway chest stretch 30 s, chin tucks ×10 and 20 calf raises."],
+ ["Unstick your hips","Walk for 2 minutes, roll your shoulders back ×10 and do 10 bodyweight squats."]];
+const tAt=(d,hm,off=0)=>{const[h,m]=hm.split(":").map(Number),x=new Date(d);x.setHours(h,m+off,0,0);return x};
+const hm=(h,m)=>pad(h)+":"+pad(m);
+/* everything scheduled on the phone: smart workout reminders, evening nudges, check-ins, tests, desk breaks (next 3 weeks; re-planned whenever you open the app or tick something) */
+function notifList(){const now=Date.now(),lim=now+21*864e5,n=Math.max(0,dayIndex()),r=stats(),rt=S.rt||"07:00",out=[],g=w=>w<=4?0:w<=8?1:w<=PW?2:3;
+ const[rh,rm]=rt.split(":").map(Number),nm=Math.max(20*60,rh*60+rm+90);const ndg=nm<=22*60+30?hm(Math.floor(nm/60),nm%60):null;
+ let missed=false;for(let j=n-1;j>=0;j--){const J=info(j);if(!J.wk||J.k=="O")continue;missed=!st(J.key).done;break}
+ let first=true;
+ for(let idx=n;idx<ND;idx++){const I=info(idx);if(!I.wk)continue;const s=st(I.key);if(s.done)continue;if(+tAt(I.date,rt)>lim)break;
+  const isNext=first;first=false;const ttl=label[I.k]+(I.k=="O"?" (optional)":"")+" in 10 min · "+PH[I.p].min+" min";
+  let body=isNext&&missed?"Missed last time? No need to catch up. Even the 10-minute version counts today.":isNext&&r.streak>=2?"You've done "+r.streak+" in a row. Make it "+(r.streak+1)+".":isNext&&r.wd==0?"Your first workout. Just start the warm-up and the rest follows.":MOTD[g(I.w)][(idx*5+I.w)%7];
+  out.push({id:idx+1,at:tAt(I.date,rt,-10),title:ttl,body});
+  if(S.nudge!==false&&I.k!="O"&&ndg){const late=isNext&&r.streak>=2;
+   out.push({id:3000+idx,at:tAt(I.date,ndg),title:late?"Your "+r.streak+"-workout streak ends tonight":label[I.k]+" isn't ticked yet",
+    body:late?"Do today's session to keep it going. Short on time? Warm-up plus one set of each move, about 10 minutes.":"There's still time. Warm-up plus one set of each move takes about 10 minutes. Tick it in the app when you're done."})}}
+ for(const E of planEvents())if(E.id>=1000){const w=E.id%1000;if(E.id<2000&&ciDone(w))continue;if(E.id>=2000&&(S.t["w"+w]||{}).pu)continue;out.push({id:E.id,at:new Date(+E.at-E.pre*60000),title:E.nt,body:E.nb})}
+ const D=DSK();if(D.on){const[fh,fm]=D.from.split(":").map(Number),[th,tm]=D.to.split(":").map(Number),a=fh*60+fm,b=th*60+tm,c=Math.max(1,Math.min(4,+D.n||3));
+  if(b>a)for(let dd=0;dd<14;dd++){const day=today0();day.setDate(day.getDate()+dd);const wd=day.getDay();if(D.wd&&(wd==0||wd==6))continue;const I=n+dd<ND?info(n+dd):null,wt=rh*60+rm;
+   for(let q=0;q<c;q++){const t=Math.round(a+(b-a)*(q+1)/(c+1));if(I&&I.wk&&Math.abs(t-wt)<45)continue;const R=RESET[(dd+q)%RESET.length];
+    out.push({id:6000+dd*5+q,at:tAt(day,hm(Math.floor(t/60),t%60)),title:R[0],body:R[1]})}}}
+ return out.filter(x=>+x.at>now)}
+let nT=0,nBusy=false;
+async function syncNotifs(ask){const LN=NP("LocalNotifications");if(!LN||!S.rem||nBusy)return null;nBusy=true;
+ try{const p=ask?await LN.requestPermissions():await LN.checkPermissions();if(p.display!=="granted")return "perm";
+  const pend=await LN.getPending();if(pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(x=>({id:x.id}))});
+  const list=notifList().map(x=>({id:x.id,title:x.title,body:x.body,schedule:{at:x.at,allowWhileIdle:true}}));
+  if(list.length)await LN.schedule({notifications:list});return list.length}
+ catch(e){return "err:"+(e&&e.message||e)}finally{nBusy=false}}
+const autoSync=()=>{if(S.rem&&NP("LocalNotifications")){clearTimeout(nT);nT=setTimeout(()=>syncNotifs(false),2500)}};
+function deskHTML(){const D=DSK(),on=D.on;return `<label class="srow" style="margin-top:6px"><span><b>Evening nudge</b><small>One gentle reminder in the evening if a workout isn't ticked. If you're on a streak, it tells you what's at stake.</small></span><input type="checkbox" class="sw" id="nudge" ${S.nudge!==false?"checked":""}></label>
+ <label class="srow"><span><b>Desk-break pings</b><small>Short posture resets during your work hours</small></span><input type="checkbox" class="sw" id="dsk" ${on?"checked":""}></label>
+ ${on?`<div class="ci dsk" style="align-items:end"><label>From<input type="time" data-dsk="from" value="${esc(D.from)}"></label><label>To<input type="time" data-dsk="to" value="${esc(D.to)}"></label><label>Pings a day<select data-dsk="n">${[2,3,4].map(v=>`<option ${v==D.n?"selected":""}>${v}</option>`).join("")}</select></label></div><label class="srow"><span><b>Weekdays only</b><small>No desk pings on Saturday and Sunday</small></span><input type="checkbox" class="sw" data-dsk="wd" ${D.wd?"checked":""}></label>`:""}`}
+function remHTML(){if(NP("LocalNotifications"))return `<div class="panel"><h3>Phone reminders</h3><p>A reminder 10 minutes before each workout, with a message that fits how you're doing, plus check-in and fitness-test reminders.</p><div class="ci" style="align-items:end"><label>Workout time<input type="time" id="rtime" value="${esc(S.rt||"07:00")}"></label><button class="pri" data-ics>${S.rem?"Update reminders":"Turn on reminders"}</button></div>${deskHTML()}<p class="icsmsg muted" style="margin:8px 0 0;font-size:14px">${S.rem?"Reminders are on. They re-plan themselves each time you open the app or tick a workout.":"Tap Turn on reminders and allow notifications."}</p></div>`;
+ return `<div class="panel"><h3>Calendar reminders</h3><p>Adds every workout, each weekly check-in (20 minutes before your workout time on day 1) and the four fitness-test days to your phone or computer calendar, with alerts.</p><div class="ci" style="align-items:end"><label>Workout time<input type="time" id="rtime" value="${esc(S.rt||"07:00")}"></label><button class="pri" data-ics>Add to calendar</button></div><p class="icsmsg muted" style="margin:8px 0 0;font-size:14px">Open the file to add it to your calendar app. It covers the plan up to week ${NW}; add it again when a new cycle starts or if you change your start date or time.</p><p class="muted" style="margin:6px 0 0;font-size:13px">Evening nudges and desk-break pings work in the Android app.</p></div>`}
 const icsd=d=>iso(d).replace(/-/g,"");
 const escI=s=>String(s).replace(/\\/g,"\\\\").replace(/([,;])/g,"\\$1").replace(/\n/g,"\\n");
 const fold=l=>{let o="";while(l.length>60){o+=l.slice(0,60)+"\r\n ";l=l.slice(60)}return o+l};
@@ -1236,12 +1346,10 @@ function buildIcs(){
  L.push("END:VCALENDAR");return L.map(fold).join("\r\n")+"\r\n"}
 async function addCal(b){horizon();
  const m=b.closest(".panel").querySelector(".icsmsg"),LN=NP("LocalNotifications");
- if(LN){try{const p=await LN.requestPermissions();if(p.display!=="granted"){m.textContent="Allow notifications for this app in your phone settings to get reminders.";return}
-   const pend=await LN.getPending();if(pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(x=>({id:x.id}))});
-   const now=Date.now(),list=[];
-   for(const E of planEvents()){const at=new Date(+E.at-E.pre*60000);if(+at<=now)continue;list.push({id:E.id,title:E.nt,body:E.nb,schedule:{at,allowWhileIdle:true}})}
-   if(list.length)await LN.schedule({notifications:list});m.textContent="Done. "+list.length+" reminders set on this phone."}
-  catch(e){m.textContent="Couldn't set reminders: "+(e&&e.message||e)}return}
+ if(LN){const was=S.rem;S.rem=true;save();const r=await syncNotifs(true);
+  if(r==="perm"){S.rem=was;save();m.textContent="Allow notifications for this app in your phone settings to get reminders.";return}
+  if(typeof r=="string"){m.textContent="Couldn't set reminders: "+r.slice(4);return}
+  const b2=b.closest(".panel").querySelector("[data-ics]");if(b2)b2.textContent="Update reminders";m.textContent="Done. "+(r||0)+" reminders planned for the next 3 weeks. They update themselves as you go.";return}
  const txt=buildIcs();let dl=null;
  try{dl=await Promise.race([claude.use("downloads"),new Promise(r=>setTimeout(()=>r(null),6000))])}catch(e){}
  if(!dl){m.textContent="Calendar download isn't available in this view. Open this page in Claude on your phone or computer and try again.";return}
@@ -1283,8 +1391,10 @@ const NP=n=>{const C=window.Capacitor;return C&&C.Plugins&&C.Plugins[n]};
 function hap(k){const H=NP("Haptics");if(!H)return;try{(k=="ok"?H.notification({type:"SUCCESS"}):k=="err"?H.notification({type:"ERROR"}):k=="warn"?H.notification({type:"WARNING"}):H.impact({style:k=="med"?"MEDIUM":"LIGHT"})).catch(()=>{})}catch(e){}}
 function awake(on){const K=NP("KeepAwake");if(!K)return;try{(on?K.keepAwake():K.allowSleep()).catch(()=>{})}catch(e){}}
 (()=>{const SB=NP("StatusBar");if(SB){try{SB.setOverlaysWebView({overlay:false}).catch(()=>{});SB.setBackgroundColor({color:"#14213d"}).catch(()=>{});SB.setStyle({style:"DARK"}).catch(()=>{})}catch(e){}}
- const A=NP("App");if(A){try{A.addListener("backButton",()=>{
+ const A=NP("App");if(A){try{A.addListener("appStateChange",x=>{if(x&&x.isActive)autoSync()})}catch(e){}}
+ if(A){try{A.addListener("backButton",()=>{
   if(L){if(L.mode=="unlock"){A.minimizeApp()}else if(L.forgot){L.forgot=false;lockRender()}else lockClose();return}
+  if(CEL){CEL=null;celRender();return}
   if(SH){SH=null;sheetRender();redraw();return}
   if(G){closeGuide();return}
   if(cur()!="today"){location.hash="today";return}
