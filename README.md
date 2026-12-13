@@ -12,7 +12,7 @@ A beginner home workout plan: 16 structured weeks, then open-ended progressive c
 - **Level-up tips** when you hit the top of the range two sessions in a row.
 - **Phone reminders:** a notification 10 minutes before every workout and on check-in day.
 - **Dated check-ins and tests:** a waist and weight check-in on the morning of day 1 of every week (week 1 = your start date, plus a final one after week 16), and fitness tests on day 7 of weeks 1, 6, 12 and 16. Each shows its real date and status (due today, done, not done yet), with reminders.
-- **Starting level:** enter your push-ups, squats, wall sit and plank once, and each exercise starts at the right level for you (Settings → Starting level).
+- **Starting level:** enter how many push-ups you can do on your knees and on your toes, plus squats, wall sit and plank, and each exercise starts at the right level for you (Settings → Starting level).
 - **Personal records:** your best set for every exercise and version, a "Best" tag next to each exercise, and a celebration when you beat it.
 - **Weekly summary:** on check-in day, last week's workouts, walks, sets, records, waist and weight change, and one focus for next week. Share it as an image.
 - **Monthly report:** a one-page PDF for each 4-week month (Progress → Reports), to save or share.

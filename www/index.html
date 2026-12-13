@@ -422,6 +422,8 @@ input,textarea{touch-action:manipulation}
 .bprev{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .bprev div{background:var(--card);border-radius:10px;padding:8px 10px}.bprev span{display:block;font-size:12px;color:var(--soft)}.bprev b{font-size:14px}
 .ci2b input{font-size:16px!important}
+.ci2b label{gap:4px}.ci2b small{font-size:12px;color:var(--soft);font-weight:500;line-height:1.3}
+.bq{margin-bottom:6px}.bq .ci2b{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
 #sheet{position:fixed;inset:0;z-index:70}#sheet[hidden]{display:none}
 .sbg{position:absolute;inset:0;background:#0009;animation:fade .2s}
 .sbox{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--bg);border-radius:22px 22px 0 0;padding:10px 18px 24px;animation:up .25s ease-out;max-height:88vh;overflow:auto}
@@ -677,9 +679,10 @@ function sheetRender(){const el=$("#sheet");if(!SH){el.hidden=true;document.body
 
 /* ---------- starting level (baseline) ---------- */
 const GRP={"Push-up":"up","Inchworm walk-out":"up","Row":"up","Prone Y-T-W raise":"up","Squat":"legs","Reverse lunge":"legs","Glute bridge":"legs","Calf raise":"legs","Wall sit hold":"ws","Plank hold":"core","Side plank hold":"core","Bear hold":"core","Bear crawl":"core","Dead bug":"core","Superman hold":"core"};
-const PVS=[["wall","Wall"],["incline","Incline"],["knee","Knee"],["full","Full"]];
-function shiftsOf(b){if(!b)return{up:0,legs:0,ws:0,core:0};const pu=+b.pu||0,pv=b.pv||"incline",ws=+b.ws||0,pl=+b.pl||0,sq=+b.sq||0;
- const up=pv=="full"?(pu>=12?3:pu>=6?2:1):pv=="knee"?(pu>=15?2:pu>=8?1:0):0;
+/* push-ups: two plain counts. kn = knee push-ups, fu = full push-ups on toes (older saves used pv + pu) */
+const pushOf=b=>{let kn=+b.kn||0,fu=+b.fu||0;if(b.pv&&b.pu&&!b.kn&&!b.fu){if(b.pv=="full")fu=+b.pu;else if(b.pv=="knee")kn=+b.pu}return{kn,fu}};
+function shiftsOf(b){if(!b)return{up:0,legs:0,ws:0,core:0};const{kn,fu}=pushOf(b),ws=+b.ws||0,pl=+b.pl||0,sq=+b.sq||0;
+ const up=fu>=12?3:fu>=6?2:(fu>=1||kn>=8)?1:0;
  return{up,legs:sq>=50?3:sq>=35?2:sq>=20?1:0,ws:ws>=120?3:ws>=75?2:ws>=45?1:0,core:pl>=110?3:pl>=75?2:pl>=45?1:0}}
 let SHF=shiftsOf(null);
 const lvOf=(e,p,w)=>(w>PW?3+cyc(w):p)+(SHF[GRP[e[0]]]||0);
@@ -687,15 +690,15 @@ const doseAt=(e,L)=>L<=3?e[1][L]:bump(e[1][3],L-3);
 const doseFor=(e,p,w)=>doseAt(e,lvOf(e,p,w));
 let BT=null;
 function basePreview(b){const sh=shiftsOf(b),ex=[["Push-up","A","up"],["Squat","A","legs"],["Wall sit hold","A","ws"],["Plank hold","A","core"]];
- return `<div class="bprev">${ex.map(([id,k,g])=>{const e=WO[k].e.find(x=>x[0]==id);return `<div><span>${id.replace(" hold","")}</span><b>${esc(doseAt(e,sh[g]))}</b></div>`}).join("")}</div>`}
-function baseForm(){const b=BT||(BT=Object.assign({pv:"incline"},S.base||{}));
- return `<h3>Your starting level</h3><p class="muted" style="margin:2px 0 6px;font-size:14px">Test yourself once, fresh, with good form. The plan then starts each exercise at the right level and builds from there.</p>
- <div class="lbl">Push-ups: hardest version you can do 5 or more of</div><div class="seg" style="margin-bottom:8px">${PVS.map(([v,l])=>`<button class="${b.pv==v?"on":""}" data-bpv="${v}">${l}</button>`).join("")}</div>
- <div class="ci ci2b"><label>Max push-ups (that version)<input inputmode="numeric" data-b="pu" value="${esc(b.pu||"")}" placeholder="reps"></label><label>Max bodyweight squats<input inputmode="numeric" data-b="sq" value="${esc(b.sq||"")}" placeholder="reps"></label><label>Longest wall sit<input inputmode="numeric" data-b="ws" value="${esc(b.ws||"")}" placeholder="seconds"></label><label>Longest plank<input inputmode="numeric" data-b="pl" value="${esc(b.pl||"")}" placeholder="seconds"></label></div>
+ return `<div class="bprev">${ex.map(([id,k,g])=>{const e=WO[k].e.find(x=>x[0]==id);return `<div><span>${id.replace(" hold","")} · level ${sh[g]+1} of 4</span><b>${esc(doseAt(e,sh[g]))}</b></div>`}).join("")}</div>`}
+function baseForm(){const b=BT||(BT=Object.assign({},S.base||{},pushOf(S.base||{})));const v=f=>b[f]?esc(b[f]):"";
+ return `<h3>Your starting level</h3><p class="muted" style="margin:2px 0 6px;font-size:14px">Do each test once, fresh, with good form, and type how many you managed. Leave a box empty if you haven't tried it.</p>
+ <div class="bq"><div class="lbl">Push-ups</div><div class="ci ci2b"><label>On your knees<input inputmode="numeric" data-b="kn" value="${v("kn")}" placeholder="reps"><small>Knees on the floor, body straight from knees to head</small></label><label>On your toes<input inputmode="numeric" data-b="fu" value="${v("fu")}" placeholder="reps"><small>A normal push-up. Type 0 if you can't do one yet</small></label></div></div>
+ <div class="bq"><div class="lbl">Legs and core</div><div class="ci ci2b"><label>Squats<input inputmode="numeric" data-b="sq" value="${v("sq")}" placeholder="reps"><small>Bodyweight, thighs at least level with knees</small></label><label>Wall sit<input inputmode="numeric" data-b="ws" value="${v("ws")}" placeholder="seconds"><small>Back on a wall, knees bent to 90°</small></label><label>Plank<input inputmode="numeric" data-b="pl" value="${v("pl")}" placeholder="seconds"><small>On forearms and toes, until your hips sag</small></label></div></div>
  <div class="lbl">Your plan will start at</div><div id="bprev">${basePreview(b)}</div>
  <p class="hint" style="margin:8px 0 0">The other exercises follow the closest test: upper body from push-ups, legs from squats, core from plank.</p>
  <div class="row2b" style="margin-top:16px"><button class="big pri" style="flex:1" data-bsave="1">Save and adjust my plan</button></div>${S.base?`<button class="lnk" data-bclear="1" style="margin-top:6px">Reset to the standard plan</button>`:`<button class="lnk" data-bskip="1" style="margin-top:6px">Skip for now</button>`}`}
-function baseSummary(){if(!S.base)return "Not set. Everyone starts at level 1.";const b=S.base;return `Push-ups ${esc(b.pu||"—")} (${esc((PVS.find(x=>x[0]==b.pv)||PVS[1])[1].toLowerCase())}) · squats ${esc(b.sq||"—")} · wall sit ${esc(b.ws||"—")} s · plank ${esc(b.pl||"—")} s`}
+function baseSummary(){if(!S.base)return "Not set. Everyone starts at level 1.";const b=S.base,p=pushOf(b);return `Push-ups ${p.kn||"—"} on knees, ${p.fu||0} on toes · squats ${esc(b.sq||"—")} · wall sit ${esc(b.ws||"—")} s · plank ${esc(b.pl||"—")} s`}
 
 /* ---------- personal records ---------- */
 const varName=(id,d)=>d.includes(" · ")?d.split(" · ")[0]:id;
@@ -982,8 +985,7 @@ document.addEventListener("click",async e=>{
  if(D.tog){openHow.has(D.tog)?openHow.delete(D.tog):openHow.add(D.tog);redraw();return}
  if(D.ciw){ciw=+D.ciw;redraw();return}
  if(D.sheet){if(D.sheet=="base")BT=null;SH=D.sheet;sheetRender();return}
- if(D.bpv){BT.pv=D.bpv;sheetRender();return}
- if(D.bsave){const b={pv:BT.pv||"incline"};for(const f of ["pu","sq","ws","pl"]){const v=parseFloat(BT[f]);if(v>0)b[f]=Math.round(v)}S.base=b;S.bskip=false;const t1=S.t.w1=Object.assign({},S.t.w1);if(!t1.pu&&b.pu)t1.pu=String(b.pu);if(!t1.ws&&b.ws)t1.ws=String(b.ws);if(!t1.pl&&b.pl)t1.pl=String(b.pl);SH=null;save();sheetRender();redraw();hap("ok");toast("Plan adjusted to your level");return}
+ if(D.bsave){const b={};for(const f of ["kn","fu","sq","ws","pl"]){const v=parseFloat(BT[f]);if(v>=0&&BT[f]!==""&&BT[f]!=null)b[f]=Math.round(v)}S.base=b;S.bskip=false;const t1=S.t.w1=Object.assign({},S.t.w1);const pp=b.fu>0?b.fu:b.kn;if(!t1.pu&&pp)t1.pu=String(pp);if(!t1.ws&&b.ws)t1.ws=String(b.ws);if(!t1.pl&&b.pl)t1.pl=String(b.pl);SH=null;save();sheetRender();redraw();hap("ok");toast("Plan adjusted to your level");return}
  if(D.bskip){S.bskip=true;SH=null;save();sheetRender();redraw();return}
  if(D.bclear){delete S.base;SH=null;save();sheetRender();redraw();toast("Back to the standard plan");return}
  if(D.share){summaryImage(+D.share).then(bl=>bl&&shareFile(bl,"week-"+D.share+"-summary.png","My week "+D.share+" summary"));return}
