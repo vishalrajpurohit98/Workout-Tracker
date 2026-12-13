@@ -390,6 +390,23 @@ input.sw:checked::after{width:24px;height:24px;border:0;transform:translateX(20p
 .swc span svg{width:20px;height:20px;fill:#fff}
 .swc.on span{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--c)}
 .swc small{font-size:12px;color:var(--soft);font-weight:600}.swc.on small{color:var(--ink)}
+/* touch polish */
+html{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+body{overscroll-behavior-y:none;-webkit-text-size-adjust:100%}
+button,nav a,.strip button,.drow,.seg button,.chip,.swc,.lnk,.pad button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button:not(:disabled):active,.drow:active,.chip:active{transform:scale(.97);transition:transform .08s}
+.pad button:active{background:#ffffff33}
+input,textarea{touch-action:manipulation}
+@media(max-width:700px){
+ nav.tabs a{gap:4px;padding:6px 2px 4px;background:none!important}
+ nav.tabs a svg{width:52px;height:30px;padding:4px 14px;border-radius:999px;box-sizing:border-box;transition:background .2s}
+ nav.tabs a[aria-current]{color:#fff}
+ nav.tabs a[aria-current] svg{background:color-mix(in srgb,var(--hot) 85%,transparent)}
+ #toast{top:auto;bottom:92px;transform:translate(-50%,200%)}
+ body:has(#timer.on) #toast{bottom:172px}
+ #toast.on{transform:translate(-50%,0)}
+ header{padding-top:max(12px,env(safe-area-inset-top))}
+}
 #sheet{position:fixed;inset:0;z-index:70}#sheet[hidden]{display:none}
 .sbg{position:absolute;inset:0;background:#0009;animation:fade .2s}
 .sbox{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--bg);border-radius:22px 22px 0 0;padding:10px 18px 24px;animation:up .25s ease-out;max-height:88vh;overflow:auto}
@@ -781,7 +798,7 @@ function badgesHTML(){const X=lastX||{},E=S.bdg||[];const got=BD.filter(b=>E.inc
 let ct=0;
 let tt=0,tq=[],tb=false;function toast(m){tq.push(m);if(!tb)tnext()}
 function tnext(){const e=$("#toast"),m=tq.shift();if(m==null){tb=false;return}tb=true;e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>{e.classList.remove("on");setTimeout(tnext,400)},2600)}
-function finish(k,was){const s=S.d[k];if(!was&&s.done){const[,w,d]=k.match(/w(\d+)d(\d+)/).map(Number),I=info((w-1)*7+d-1),r=stats();
+function finish(k,was){const s=S.d[k];if(!was&&s.done){hap("ok");const[,w,d]=k.match(/w(\d+)d(\d+)/).map(Number),I=info((w-1)*7+d-1),r=stats();
  toast(I.wk?label[I.k]+" done! That's "+r.wd+" workout"+(r.wd==1?"":"s")+(r.streak>1?" · streak "+r.streak:"")+".":"Nice, "+label[I.k].toLowerCase()+" done.")}}
 
 let ref=null,ready=false,timer=null,lastJSON="";
@@ -804,9 +821,9 @@ document.addEventListener("change",e=>{
  if(t.id=="voice"){S.voice=t.checked;save();if(t.checked)speak("Voice coach on");else hush();return}
  if(t.id=="impf"&&t.files&&t.files[0]){readImport(t.files[0]);t.value="";return}
  if(t.dataset.rpc){const v=Math.round(+t.value);if(v>=5&&v<=600)setRest(t.dataset.rpc,v);return}
- if(t.dataset.log){const k=t.dataset.log;upd(k,s=>logSet(s,kinfo(k),t.dataset.id,+t.dataset.j,t.value));return}
+ if(t.dataset.log){hap();const k=t.dataset.log;upd(k,s=>logSet(s,kinfo(k),t.dataset.id,+t.dataset.j,t.value));return}
  if(t.id=="start"&&t.value){S.start=t.value;sel=null;wv=null;save();draw();return}
- if(t.dataset.x!==undefined){const id=t.dataset.x;upd(t.dataset.k,s=>{s.x[id]=t.checked;
+ if(t.dataset.x!==undefined){hap(t.checked?"med":"");const id=t.dataset.x;upd(t.dataset.k,s=>{s.x[id]=t.checked;
    const[,w,d]=t.dataset.k.match(/w(\d+)d(\d+)/).map(Number),I=info((w-1)*7+d-1),e2=WO[I.wk].e.find(e=>e[0]==id);
    s.s[id]=t.checked&&e2?nSets(I,e2[1][I.p]):0;if(!t.checked)s.done=false})}
 });
@@ -821,7 +838,7 @@ document.addEventListener("click",async e=>{
  if(D.rpk){setRest(D.rpk,+D.rpv);return}
  if(D.themeSet){S.theme=D.themeSet;save();redraw();return}
  if(D.acc){S.acc=D.acc;save();redraw();return}
- if(D.seg){SUB[D.seg]=D.v;draw();if(D.seg=="progress")scrollTo(0,0);return}
+ if(D.seg){hap();SUB[D.seg]=D.v;draw();if(D.seg=="progress")scrollTo(0,0);return}
  if(D.how!==undefined){openHow.has(D.how)?openHow.delete(D.how):openHow.add(D.how);redraw();return}
  if(D.tog){openHow.has(D.tog)?openHow.delete(D.tog):openHow.add(D.tog);redraw();return}
  if(D.ciw){ciw=+D.ciw;redraw();return}
@@ -852,7 +869,7 @@ document.addEventListener("click",async e=>{
 });
 
 let T=null,ac=null;
-function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();[0,.25].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.15)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+function beep(){hap("warn");try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();[0,.25].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.15)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
 function startTimer(sec,name,rest){
  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
  T={sec,name,rest,t0:Date.now(),paused:0,pAt:0,beeped:false};
@@ -929,6 +946,17 @@ function drawBars(el,W){const f=el.dataset.chart,u=el.dataset.u,H=120,t=20,b=22,
 /* voice coach */
 let voices=[];try{const ss=window.speechSynthesis;if(ss){voices=ss.getVoices();ss.onvoiceschanged=()=>{voices=ss.getVoices()}}}catch(e){}
 const NP=n=>{const C=window.Capacitor;return C&&C.Plugins&&C.Plugins[n]};
+/* Android: haptics, keep-awake, status bar, back button (no-ops on the web) */
+function hap(k){const H=NP("Haptics");if(!H)return;try{(k=="ok"?H.notification({type:"SUCCESS"}):k=="err"?H.notification({type:"ERROR"}):k=="warn"?H.notification({type:"WARNING"}):H.impact({style:k=="med"?"MEDIUM":"LIGHT"})).catch(()=>{})}catch(e){}}
+function awake(on){const K=NP("KeepAwake");if(!K)return;try{(on?K.keepAwake():K.allowSleep()).catch(()=>{})}catch(e){}}
+(()=>{const SB=NP("StatusBar");if(SB){try{SB.setOverlaysWebView({overlay:false}).catch(()=>{});SB.setBackgroundColor({color:"#14213d"}).catch(()=>{});SB.setStyle({style:"DARK"}).catch(()=>{})}catch(e){}}
+ const A=NP("App");if(A){try{A.addListener("backButton",()=>{
+  if(L){if(L.mode=="unlock"){A.minimizeApp()}else if(L.forgot){L.forgot=false;lockRender()}else lockClose();return}
+  if(SH){SH=null;sheetRender();redraw();return}
+  if(G){closeGuide();return}
+  if(cur()!="today"){location.hash="today";return}
+  if(sel!=null){sel=null;draw();scrollTo(0,0);return}
+  A.minimizeApp()})}catch(e){}}})();
 function speak(t){if(S.voice===false)return;const P=NP("TextToSpeech");
  if(P){try{P.stop().catch(()=>{}).finally(()=>P.speak({text:t,lang:"en-IN",rate:1,pitch:1,volume:1}).catch(()=>{}))}catch(e){}return}
  try{const ss=window.speechSynthesis;if(!ss)return;ss.cancel();const u=new SpeechSynthesisUtterance(t),vs=voices.length?voices:ss.getVoices();
@@ -949,10 +977,10 @@ function buildSteps(I){const out=[{t:"warm"}],E=WO[I.wk].e;
  out.push({t:"cool"},{t:"end"});return out}
 function openGuide(k){const I=kinfo(k);G={k,I,steps:buildSteps(I),i:0,val:null,hold:null,rest:null,was:!!st(k).done,spoke:-1};
  $("#guide").hidden=false;document.body.style.overflow="hidden";$("#timer").classList.remove("on");T=null;
- try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>wake=w).catch(()=>{})}catch(e){}
+ awake(true);try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>wake=w).catch(()=>{})}catch(e){}
  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
  gRender()}
-function closeGuide(){clearInterval(gInt);G=null;hush();$("#guide").hidden=true;document.body.style.overflow="";try{wake&&wake.release()}catch(e){}wake=null;redraw()}
+function closeGuide(){clearInterval(gInt);G=null;hush();awake(false);$("#guide").hidden=true;document.body.style.overflow="";try{wake&&wake.release()}catch(e){}wake=null;redraw()}
 function gUpd(fn){const k=G.k,s=S.d[k]=Object.assign({},S.d[k]);s.x=Object.assign({},s.x);s.l=Object.assign({},s.l);s.sw=Object.assign({},s.sw);fn(s);
  if(ids(G.I).every(id=>s.x[id]===true))s.done=true;save();ua=true;stats();ua=false}
 function gNext(){G.i=Math.min(G.steps.length-1,G.i+1);G.val=null;G.hold=null;if(G.steps[G.i].t=="rest")G.rest={t0:Date.now(),extra:0};gRender();$("#guide").scrollTo(0,0)}
@@ -992,8 +1020,8 @@ function gAct(a,b){const Z=G&&G.steps[G.i];if(!G)return;
  if(a=="minus"||a=="plus"){const i=$("#gval"),step=isHold(Z.dose)?5:1;i.value=Math.max(0,(parseFloat(i.value)||0)+(a=="plus"?step:-step));G.val=i.value;return}
  if(a=="hold"){if(!G.hold){G.hold=Date.now();G.hb=0;G.h10=0;speak("Go");G.val=$("#gval").value;gRender()}else{G.val=String(Math.floor((Date.now()-G.hold)/1000));G.hold=null;gRender()}return}
  if(a=="swap"){G.val=$("#gval").value;gUpd(s=>{s.sw[Z.id]=!s.sw[Z.id]});gRender();return}
- if(a=="done"){const v=($("#gval").value||"").trim()||"✓";gUpd(s=>logSet(s,G.I,Z.id,Z.j,v));gNext();return}
- if(a=="finish"){const k=G.k,was=G.was;gUpd(s=>{s.done=true});closeGuide();finish(k,was)}
+ if(a=="done"){hap("med");const v=($("#gval").value||"").trim()||"✓";gUpd(s=>logSet(s,G.I,Z.id,Z.j,v));gNext();return}
+ if(a=="finish"){hap("ok");const k=G.k,was=G.was;gUpd(s=>{s.done=true});closeGuide();finish(k,was)}
 }
 /* backup files */
 const bmsg=m=>{const e=$("#bmsg");if(e)e.textContent=m};
@@ -1033,11 +1061,11 @@ function lockRender(){const el=$("#lock");el.hidden=false;
  <p class="lmsg">${wait?"Too many tries. Wait "+wait+" s.":esc(L.msg)}</p>
  <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k2="${n}" ${wait?"disabled":""}>${n}</button>`).join("")}${L.mode=="unlock"?`<button class="sm" data-pin="forgot">Forgot?</button>`:`<button class="sm" data-pin="cancel">Cancel</button>`}<button data-k2="0" ${wait?"disabled":""}>0</button><button class="sm" data-k2="del" aria-label="Delete">⌫</button></div></div>`;
  L.shake=false;if(wait)setTimeout(()=>{if(L)lockRender()},1000)}
-async function lockKey(k){if(!L||Date.now()<L.until)return;
+async function lockKey(k){if(!L||Date.now()<L.until)return;hap();
  if(k=="del"){L.buf=L.buf.slice(0,-1);lockRender();return}
  if(L.buf.length>=4)return;L.buf+=k;lockRender();if(L.buf.length<4)return;
  const p=L.buf;await new Promise(r=>setTimeout(r,120));
- if(L.mode=="unlock"||L.mode=="old"){if(await okPin(p)){L.fails=0;const a=L.after;lockClose();a&&a()}else{L.fails++;L.buf="";L.shake=true;L.msg="Wrong PIN. Try again.";if(L.fails>=5){L.until=Date.now()+30000;L.fails=0}lockRender()}return}
+ if(L.mode=="unlock"||L.mode=="old"){if(await okPin(p)){L.fails=0;const a=L.after;lockClose();a&&a()}else{L.fails++;L.buf="";L.shake=true;L.msg="Wrong PIN. Try again.";hap("err");if(L.fails>=5){L.until=Date.now()+30000;L.fails=0}lockRender()}return}
  if(L.mode=="new"){L.first=p;L.buf="";L.mode="confirm";L.msg="";lockRender();return}
  if(L.mode=="confirm"){if(p==L.first){storePin(await mkPin(p));lockClose();toast("PIN lock is on");redraw()}else{L.mode="new";L.buf="";L.first="";L.shake=true;L.msg="The PINs didn't match. Choose again.";lockRender()}}}
 function pinAct(a){

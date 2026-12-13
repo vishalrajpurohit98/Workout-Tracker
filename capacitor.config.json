@@ -7,7 +7,13 @@
   },
   "plugins": {
     "LocalNotifications": {
-      "iconColor": "#ff5a36"
+      "smallIcon": "ic_stat_workout",
+      "iconColor": "#F04D2A"
+    },
+    "StatusBar": {
+      "backgroundColor": "#14213d",
+      "style": "DARK",
+      "overlaysWebView": false
     }
   }
 }

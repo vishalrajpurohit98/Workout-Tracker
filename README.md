@@ -14,12 +14,13 @@ A beginner home workout plan: 16 structured weeks, then open-ended progressive c
 - **Dated check-ins and tests:** a waist and weight check-in on the morning of day 1 of every week (week 1 = your start date, plus a final one after week 16), and fitness tests on day 7 of weeks 1, 6, 12 and 16. Each shows its real date and status (due today, done, not done yet), with reminders.
 - **Trend charts**, history and **badges**.
 - **Appearance:** System, Light or Dark theme, and 7 accent colours (Settings → Appearance).
+- **Android polish:** navy status and navigation bars, back button that closes panels and goes back to Today before minimising, vibration feedback, screen kept on during guided workouts, and a proper notification icon.
 - **Four phases, then no end date:** Show up (weeks 1–4), Build (5–8), Own it (9–12), Keep going (13–16). After week 16 the plan continues in 4-week cycles that add 2 reps (or 10 seconds on holds) each cycle, with weekly check-ins, fitness tests every 6 weeks, tracking and reminders.
 - **Adjustable rest times** between sets and between circuit rounds.
 - **PIN lock:** an optional 4-digit PIN asked on opening and after 1 minute in the background.
 - **Backup and restore:** export a backup file through the share sheet (Google Drive, WhatsApp, email), and import it on any phone.
 
-The whole app is one file, `www/index.html`, plus its bundled font in `www/fonts/`. [Capacitor](https://capacitorjs.com) wraps it in a native Android shell and adds native plugins for notifications, text-to-speech, durable storage (Preferences), and file export and sharing (Filesystem, Share).
+The whole app is one file, `www/index.html`, plus its bundled font in `www/fonts/`. [Capacitor](https://capacitorjs.com) wraps it in a native Android shell and adds native plugins for notifications, text-to-speech, durable storage (Preferences), file export and sharing (Filesystem, Share), the status bar, the back button (App), haptics and keep-awake.
 
 ---
 
