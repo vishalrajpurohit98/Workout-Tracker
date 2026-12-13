@@ -1,6 +1,6 @@
 {
   "name": "workout-plan-app",
-  "version": "1.8.1",
+  "version": "1.8.2",
   "private": true,
   "description": "16-week beginner home workout plan with guided mode, voice coach, badges and reminders, packaged as an Android app with Capacitor.",
   "scripts": {
