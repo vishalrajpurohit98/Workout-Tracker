@@ -228,7 +228,7 @@ textarea{min-height:80px;margin:10px 0}
 .gpv{position:relative;aspect-ratio:16/9}.gpv iframe,.vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #guide.hasv .gbody{padding-bottom:calc(160px + 34vw)}
 .vbox{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;margin:10px 0}
-.gvp{display:flex;justify-content:center;margin:0 0 14px}a.tbtn,a.lnk{text-decoration:none}a.tbtn{border-radius:12px;color:var(--ink)}.gvb.on{background:var(--hot);color:#fff}.gvb.on svg{fill:#fff}
+.gvp{display:flex;justify-content:center;margin:0 0 14px}a.tbtn,a.lnk{text-decoration:none}a.tbtn{border-radius:12px;color:var(--ink);background:var(--card2);font-weight:600}.gvb.on{background:var(--hot);color:#fff}.gvb.on svg{fill:#fff}
 .gtop{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--navy);color:#fff;z-index:2}
 .gtop b{flex:1;font-size:16px}.gtop svg{fill:#fff}.gtop button{background:#ffffff1f;color:#fff;min-width:44px;padding:0 12px}
 .gp{height:6px;background:#ffffff22}.gp i{display:block;height:100%;background:var(--hot);transition:width .3s}
@@ -549,30 +549,12 @@ nav.tabs a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 @media(max-width:340px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.bq .ci2b.c3{grid-template-columns:repeat(2,minmax(0,1fr))}.strip button{font-size:11px}.strip button b{font-size:16px}}
 </style>
 <style>
-/* exercise guide figures */
-.figsvg{display:block;width:100%;height:auto}
-.figsvg line{stroke-linecap:round;stroke-width:4px;vector-effect:non-scaling-stroke}
-.figsvg.big line{stroke-width:7px}
-.figsvg .floor{stroke-width:1.5px!important}.figsvg .acc{stroke-width:2px!important}
-.figsvg .near{stroke:var(--ink)}
-.figsvg .far{stroke:color-mix(in srgb,var(--ink) 35%,transparent)}
-.figsvg .head{fill:var(--ink)}
-.figsvg .floor{stroke:var(--line);stroke-width:2}
-.figsvg .acc{stroke:var(--hot);stroke-width:2;stroke-dasharray:3 3}
-.figsvg .prop{fill:color-mix(in srgb,var(--ink) 18%,transparent)}
-.guide{display:grid;grid-template-columns:minmax(0,132px) minmax(0,1fr);gap:12px;align-items:start;margin-top:4px}
-.gfig,.exfig,.gfigbig{background:var(--card2);border-radius:12px;padding:6px;box-shadow:inset 0 0 0 1px var(--line)}
-@media(max-width:380px){.guide{grid-template-columns:minmax(0,1fr)}.gfig{max-width:220px}}
+.guide{margin-top:4px}
 .gtx p{margin:0 0 6px}
 .tips{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .tips li{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;color:var(--ink)}
 .tips svg{width:16px;height:16px;flex:none;margin-top:1px;border-radius:50%;padding:2px;box-sizing:content-box}
 .tips .do svg{fill:#fff;background:#16a34a}.tips .no svg{fill:#fff;background:#dc2626}
-.ex{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr);column-gap:14px;align-items:start}
-.ex>.exh,.ex>.now2,.ex>p,.ex>.tips,.ex>.lv,.ex>.acts{grid-column:2}
-.ex>.exfig{grid-column:1;grid-row:1/span 4}
-@media(max-width:420px){.ex{grid-template-columns:minmax(0,96px) minmax(0,1fr);column-gap:10px}}
-.gfigbig{max-width:340px;margin:4px auto 14px;padding:10px}
 .gtip{color:var(--hot)}
 </style>
 <div id="timer" role="timer" aria-live="polite"><div id="tl"><b>Timer</b><span></span></div><div id="tt">0:00</div><button id="tp" aria-label="Pause">II</button><button id="tx" aria-label="Close timer">✕</button></div>
@@ -959,7 +941,7 @@ function writeWidget(){const PR=NP("Preferences");if(!PR)return;try{const n=dayI
  if(n<0){const I=info(0);days["_pre"]={t:"Starts "+fmt(I.date),s:"Day 1 is Workout A",p:""}}
  PR.set({key:"widget",value:JSON.stringify({streak:stats().streak,days,start:S.start})}).then(()=>{const WB=NP("WidgetBridge");if(WB)WB.refresh().catch(()=>{})}).catch(()=>{})}catch(e){}}
 
-/* ---------- exercise guide: original animated figures (side view, facing right) + form tips ---------- */
+/* ---------- exercise guide: form tips ---------- */
 const S0="h60,14 n60,22 p60,44 en62,33 hn63,43 ef58,33 hf57,43 kn61,57 fn60,71 kf59,57 ff58,71";
 const PU="h86,44 n79,48 p52,58 en79,60 hn79,71 ef77,60 hf77,71 kn37,64 fn22,70 kf36,64 ff21,70";
 const BRU="h22,65 n31,67 p55,60 en43,70 hn53,70 ef42,70 hf52,70 kn71,55 fn77,71 kf70,55 ff76,71";
@@ -967,31 +949,6 @@ const BEAR="h85,45 n78,49 p54,50 en78,60 hn78,71 ef75,60 hf75,71 kn58,63 fn46,71
 const PRONE="h86,66 n78,68 p54,69 en88,70 hn98,70 ef87,70 hf97,70 kn38,70 fn24,70 kf38,70 ff24,70";
 const SQB="h65,26 n61,33 p47,52 en71,34 hn81,34 ef70,35 hf80,35 kn63,57 fn61,71 kf62,58 ff59,71";
 const WALL='<rect x="34" y="6" width="4" height="66" rx="1" class="prop"/>',DOOR='<rect x="99" y="6" width="5" height="66" rx="1" class="prop"/>';
-const FIG={
- "Squat":{f:["h60,14 n60,22 p60,44 en68,27 hn78,27 ef67,28 hf77,28 kn61,57 fn60,71 kf59,57 ff58,71",SQB],ft:1},
- "Push-up":{f:[PU,"h84,58 n77,62 p50,66 en70,60 hn79,71 ef68,60 hf77,71 kn36,68 fn22,70 kf35,68 ff21,70"]},
- "Row":{pb:[[99,6],[104,72]],f:["h53,18 n58,25 p67,47 en72,27 hn86,29 ef71,28 hf85,30 kn73,59 fn80,71 kf72,59 ff79,71 x98,30","h66,17 n69,25 p72,47 en63,33 hn75,29 ef62,34 hf74,30 kn76,59 fn80,71 kf75,59 ff79,71 x98,30"],x:[["hn","x"]],pr:DOOR},
- "Inchworm walk-out":{f:["h70,63 n66,57 p58,42 en67,64 hn68,71 ef66,64 hf67,71 kn57,57 fn56,71 kf56,57 ff55,71","h93,46 n87,50 p70,59 en87,61 hn87,71 ef85,61 hf85,71 kn63,65 fn56,71 kf62,65 ff55,71"],d:3.2},
- "Glute bridge":{f:["h22,65 n31,68 p56,69 en43,70 hn53,70 ef42,70 hf52,70 kn68,56 fn77,71 kf67,56 ff76,71",BRU]},
- "Plank hold":{f:["h89,51 n82,55 p56,59 en82,70 hn94,71 ef80,70 hf92,71 kn40,64 fn24,70 kf39,64 ff23,70","h89,51 n82,55 p56,58 en82,70 hn94,71 ef80,70 hf92,71 kn40,64 fn24,70 kf39,64 ff23,70"],d:3},
- "Wall sit hold":{pb:[[34,6],[38,72]],f:["h44,14 n44,22 p44,44 en47,33 hn49,43 ef43,33 hf44,43 kn45,57 fn46,71 kf44,57 ff45,71","h44,30 n44,38 p44,58 en50,46 hn56,50 ef49,47 hf55,51 kn60,58 fn60,71 kf59,58 ff59,71"],pr:WALL,ft:1,d:3},
- "Reverse lunge":{f:["h60,14 n60,22 p60,44 en66,32 hn62,40 ef56,32 hf58,40 kn61,57 fn60,71 kf59,57 ff58,71","h58,28 n58,36 p58,56 en64,44 hn60,52 ef54,44 hf56,52 kn70,59 fn70,71 kf50,67 ff36,71"]},
- "Bear crawl":{f:[BEAR,"h87,45 n80,49 p56,50 en83,60 hn85,71 ef76,60 hf75,71 kn58,63 fn46,71 kf61,62 ff50,71"],d:1.8},
- "Dead bug":{f:["h24,64 n32,67 p55,68 en32,56 hn32,46 ef33,56 hf33,46 kn55,52 fn69,52 kf56,51 ff70,51","h24,64 n32,67 p55,68 en24,61 hn14,63 ef33,56 hf33,46 kn55,52 fn69,52 kf68,60 ff83,64"],d:3},
- "Calf raise":{f:[S0,"h60,10 n60,18 p60,40 en62,29 hn63,39 ef58,29 hf57,39 kn61,53 fn60,67 kf59,53 ff58,67"],ft:1,d:2},
- "Side plank hold":{f:["h84,44 n78,50 p52,59 en78,62 hn78,71 ef80,40 hf82,29 kn38,65 fn24,70 kf37,64 ff23,69","h84,44 n78,50 p52,61 en78,62 hn78,71 ef80,40 hf82,29 kn38,66 fn24,70 kf37,65 ff23,69"],d:3},
- "Bear hold":{f:[BEAR,"h85,45 n78,49 p54,49 en78,60 hn78,71 ef75,60 hf75,71 kn58,62 fn46,71 kf55,62 ff43,71"],d:3},
- "Prone Y-T-W raise":{f:[PRONE,"h87,64 n79,67 p54,69 en88,63 hn97,57 ef87,64 hf96,58 kn38,70 fn24,70 kf38,70 ff24,70"]},
- "Superman hold":{f:[PRONE,"h87,61 n79,65 p54,69 en89,61 hn99,57 ef88,62 hf98,58 kn38,67 fn23,63 kf38,67 ff23,63"],d:3},
- "Step-back burpee":{f:[S0,"h70,46 n64,50 p52,58 en68,60 hn70,71 ef66,60 hf68,71 kn64,56 fn58,71 kf63,56 ff57,71",PU,"h70,46 n64,50 p52,58 en68,60 hn70,71 ef66,60 hf68,71 kn64,56 fn58,71 kf63,56 ff57,71"],d:4},
- "Mountain climber, slow":{f:["h86,44 n79,48 p54,56 en79,60 hn79,71 ef77,60 hf77,71 kn66,62 fn60,70 kf38,63 ff23,70","h86,44 n79,48 p54,56 en79,60 hn79,71 ef77,60 hf77,71 kn38,63 fn23,70 kf66,62 ff60,70"],d:1.8},
- "Plank to down-dog":{f:["h86,46 n79,50 p57,58 en79,61 hn79,71 ef77,61 hf77,71 kn45,64 fn34,71 kf44,64 ff33,71","h75,61 n71,55 p55,36 en76,62 hn79,71 ef74,62 hf77,71 kn45,53 fn34,71 kf44,53 ff33,71"],d:3},
- "Crab reach":{f:["h40,38 n42,46 p50,62 en37,58 hn33,71 ef40,58 hf36,71 kn68,54 fn76,71 kf67,54 ff75,71","h43,38 n45,46 p56,54 en38,58 hn34,71 ef52,36 hf62,27 kn69,52 fn76,71 kf68,52 ff75,71"],d:3},
- "Skater step":{f:["h66,16 n65,24 p62,45 en72,30 hn78,36 ef58,32 hf52,38 kn66,58 fn66,71 kf56,56 ff48,66","h54,16 n55,24 p58,45 en48,30 hn42,36 ef62,32 hf68,38 kn54,58 fn54,71 kf64,56 ff72,66"],d:1.8,front:1},
- "Squat to reach":{f:["h65,26 n61,33 p47,52 en62,43 hn64,52 ef60,43 hf62,52 kn63,57 fn61,71 kf62,58 ff59,71","h60,10 n60,18 p60,40 en61,9 hn62,1 ef59,9 hf58,1 kn61,53 fn60,67 kf59,53 ff58,67"],ft:1},
- "Glute bridge march":{f:[BRU,"h22,65 n31,67 p55,60 en43,70 hn53,70 ef42,70 hf52,70 kn74,49 fn81,58 kf70,55 ff76,71"],d:2},
- "Standing knee-to-elbow":{f:["h60,14 n60,22 p60,44 en68,20 hn63,15 ef53,20 hf57,15 kn61,57 fn60,71 kf59,57 ff58,71","h63,17 n62,25 p60,45 en68,34 hn64,20 ef53,23 hf57,17 kn70,40 fn72,54 kf59,57 ff58,71"],ft:1,d:2}
-};
 const TIPS={
  "Squat":["Push your knees out in line with your toes and keep your heels down.","Don't let your knees cave in or your heels lift."],
  "Push-up":["Keep one straight line from head to heels (or knees); squeeze your glutes.","Don't let your hips sag or flare your elbows straight out."],
@@ -1018,24 +975,8 @@ const TIPS={
  "Standing knee-to-elbow":["Stand tall and crunch your side to bring knee and elbow together.","Don't hunch forward or yank your neck."]
 };
 const RM=(()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}})();
-const PZ=s=>Object.fromEntries(s.trim().split(/\s+/).map(t=>{const m=t.match(/^([a-z]+)(-?[\d.]+),(-?[\d.]+)$/);return[m[1],[+m[2],+m[3]]]}));
-function figSVG(id,big){const F=FIG[id];if(!F)return "";let fr=F.f.map(PZ);if(F.f.length>1&&F.f[F.f.length-1]!==F.f[0])fr.push(fr[0]);
- if(F.ft)fr.forEach(f=>{f.tn=[f.fn[0]+7,72];f.tf=[f.ff[0]+7,72]});
- const anim=fr.length>1&&!RM,dur=(F.d||2.6)+"s",spl=Array(Math.max(1,fr.length-1)).fill("0.45 0 0.55 1").join(";"),A=(at,v)=>anim?`<animate attributeName="${at}" values="${v}" dur="${dur}" repeatCount="indefinite" calcMode="spline" keySplines="${spl}"/>`:"";
- const val=(k,i)=>fr.map(f=>f[k][i]).join(";"),f0=fr[0];
- const ln=(a,b,c)=>`<line class="${c}" x1="${f0[a][0]}" y1="${f0[a][1]}" x2="${f0[b][0]}" y2="${f0[b][1]}">${A("x1",val(a,0))}${A("y1",val(a,1))}${A("x2",val(b,0))}${A("y2",val(b,1))}</line>`;
- /* fit the view to this movement (all frames), 3:2, floor at the bottom */
- let x0=1e9,x1=-1e9,y0=1e9;for(const f of fr)for(const k in f){const[x,y]=f[k];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y-(k=="h"?6:3))}
- for(const[x,y]of(F.pb||[])){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y)}
- const yb=76;let W=x1-x0+18,H=yb-y0+4;if(W/H<1.5)W=H*1.5;else H=W/1.5;const vx=(x0+x1)/2-W/2,vy=yb-H;
- let s=`<svg viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}" class="figsvg${big?" big":""}" role="img" aria-label="Animated figure showing ${esc(id.toLowerCase())}"><line x1="${(vx+3).toFixed(1)}" y1="72.5" x2="${(vx+W-3).toFixed(1)}" y2="72.5" class="floor"/>${F.pr||""}`;
- for(const[a,b]of[["n","ef"],["ef","hf"],["p","kf"],["kf","ff"]])s+=ln(a,b,"far");
- if(F.ft)s+=ln("ff","tf","far")+ln("fn","tn","near");
- for(const[a,b]of[["n","p"],["p","kn"],["kn","fn"],["n","en"],["en","hn"]])s+=ln(a,b,"near");
- for(const[a,b]of(F.x||[]))s+=ln(a,b,"acc");
- s+=`<circle class="head" cx="${f0.h[0]}" cy="${f0.h[1]}" r="5.2">${A("cx",val("h",0))}${A("cy",val("h",1))}</circle></svg>`;return s}
 function guideHTML(id,swapTxt){if(swapTxt)return `<p>${esc(swapTxt)}</p>`;const t=TIPS[id];
- return `<div class="guide"><div class="gfig">${figSVG(id)}</div><div class="gtx"><p>${HOW[id]||""}</p>${t?`<ul class="tips"><li class="do">${IC.check}<span>${esc(t[0])}</span></li><li class="no">${IC.x}<span>${esc(t[1])}</span></li></ul>`:""}</div></div>`}
+ return `<div class="guide"><div class="gtx"><p>${HOW[id]||""}</p>${t?`<ul class="tips"><li class="do">${IC.check}<span>${esc(t[0])}</span></li><li class="no">${IC.x}<span>${esc(t[1])}</span></li></ul>`:""}</div></div>`}
 
 const V={
  today(){
@@ -1079,7 +1020,7 @@ const V={
  workouts(){const k=SUB.workouts;
   return seg("workouts",[["A","Workout A"],["B","Workout B"],["C","Workout C"]])+`<p class="sub2">${WO[k].s.replace(/([^.])$/,"$1.")}${k=="C"?" 2 rounds in weeks 1–4, 3 in weeks 5–8, 4 from week 9.":""} After week 16, each 4-week cycle adds 2 reps (or 10 s on holds).</p>`+
   WO[k].e.map(e=>{const cp=phaseOf(Math.min(NW,Math.max(1,Math.floor(dayIndex()/7)+1))),key="lv|"+k+e[0],all=openHow.has(key),pr=k=="C"?" per round":"";
-   return `<div class="ex"><div class="exh"><h4>${e[0]}</h4></div><div class="exfig">${figSVG(e[0])}</div><span class="now2">Your level · ${esc(doseFor(e,cp,Math.max(1,Math.floor(dayIndex()/7)+1)))}${pr}</span><p>${HOW[e[0]]}</p>${TIPS[e[0]]?`<ul class="tips"><li class="do">${IC.check}<span>${esc(TIPS[e[0]][0])}</span></li><li class="no">${IC.x}<span>${esc(TIPS[e[0]][1])}</span></li></ul>`:""}${all?`<div class="lv">${e[1].map((x,j)=>`<div class="${Math.min(3,lvOf(e,cp,Math.max(1,Math.floor(dayIndex()/7)+1)))==j?"cur":""}"><span>Level ${j+1}</span>${x}${pr}</div>`).join("")}</div>`:""}<div class="acts" style="margin-left:0"><button class="lnk" data-how="${esc(key)}" aria-expanded="${all}">${all?"Hide levels":"All 4 levels"}</button>${vidBtn(e[0],doseFor(e,cp,Math.max(1,Math.floor(dayIndex()/7)+1)),e[0],false)}${SW[e[0]]?`<span class="alt">Easier option: ${SW[e[0]][0]}</span>`:""}</div></div>`}).join("");
+   return `<div class="ex"><div class="exh"><h4>${e[0]}</h4></div><span class="now2">Your level · ${esc(doseFor(e,cp,Math.max(1,Math.floor(dayIndex()/7)+1)))}${pr}</span><p>${HOW[e[0]]}</p>${TIPS[e[0]]?`<ul class="tips"><li class="do">${IC.check}<span>${esc(TIPS[e[0]][0])}</span></li><li class="no">${IC.x}<span>${esc(TIPS[e[0]][1])}</span></li></ul>`:""}${all?`<div class="lv">${e[1].map((x,j)=>`<div class="${Math.min(3,lvOf(e,cp,Math.max(1,Math.floor(dayIndex()/7)+1)))==j?"cur":""}"><span>Level ${j+1}</span>${x}${pr}</div>`).join("")}</div>`:""}<div class="acts" style="margin-left:0"><button class="lnk" data-how="${esc(key)}" aria-expanded="${all}">${all?"Hide levels":"All 4 levels"}</button>${vidBtn(e[0],doseFor(e,cp,Math.max(1,Math.floor(dayIndex()/7)+1)),e[0],false)}${SW[e[0]]?`<span class="alt">Easier option: ${SW[e[0]][0]}</span>`:""}</div></div>`}).join("");
  },
  warmup(){const k=SUB.warmup,M={warm:["Warm-up · 6 min","Before every workout, in order, no rest between moves.",WU],cool:["Cool-down · 5 min","After every workout. Relax into each stretch, no bouncing.",CD],desk:["Desk break · 2 min","Every 1–2 hours at work.",DESK]}[k];
   return seg("warmup",[["warm","Warm-up"],["cool","Cool-down"],["desk","Desk break"]])+`<div class="panel"><h3>${M[0]}</h3><p>${M[1]}</p>${steps(M[2])}</div>`;
@@ -1397,7 +1338,7 @@ function gRender(){
  else if(Z.t=="cool"){body=`<span class="gk">Cool-down · about 5 min</span><h2>Cool down</h2><p class="gc" style="text-align:left">Breathe slowly and relax into each stretch.</p>${steps(CD)}`;bar=`<button data-g="prev">Back</button><button class="pri" data-g="mark" data-id="cool">Cool-down done</button>`}
  else if(Z.t=="set"){const sw=(s.sw||{})[Z.id],alt=SW[Z.id],nm=sw?alt[0]:Z.id,n=nums(Z.dose),hold=isHold(Z.dose),L=(s.l||{})[Z.id]||[],v=G.val!=null?G.val:(L[Z.j]||(n?n[0]:""));
   const tag=I.wk=="C"?`Round ${Z.j+1} of ${Z.n} · move ${Z.k+1} of ${E.length}`:`Exercise ${Z.k+1} of ${E.length} · set ${Z.j+1} of ${Z.n}`;
-  body=`<span class="gk">${tag}</span><h2>${esc(nm)}</h2><div class="gd">${esc(Z.dose)}${I.wk=="C"?" this round":""}</div>${!sw&&FIG[Z.id]?`<div class="gfigbig">${figSVG(Z.id,1)}</div>`:""}${gVidBtn(Z,sw,nm)}<div class="gh">${esc(sw?alt[2]:HOW[Z.id])}${!sw&&TIPS[Z.id]?`<br><b class="gtip">Tip:</b> ${esc(TIPS[Z.id][0])}`:""}</div>
+  body=`<span class="gk">${tag}</span><h2>${esc(nm)}</h2><div class="gd">${esc(Z.dose)}${I.wk=="C"?" this round":""}</div>${gVidBtn(Z,sw,nm)}<div class="gh">${esc(sw?alt[2]:HOW[Z.id])}${!sw&&TIPS[Z.id]?`<br><b class="gtip">Tip:</b> ${esc(TIPS[Z.id][0])}`:""}</div>
   ${hold?`<button class="hold${G.hold?" on":""}" data-g="hold" id="ghold">${G.hold?"Stop · 0 s":"Start "+n[0]+" s hold timer"}</button>`:""}
   <div class="gstep"><button data-g="minus" aria-label="Less">−</button><input id="gval" inputmode="decimal" value="${esc(v)}" aria-label="${hold?"Seconds held":"Reps done"}"><button data-g="plus" aria-label="More">+</button></div><div class="glab">${hold?"Seconds held":"Reps done"}${/per side/.test(Z.dose)?" (per side)":""}</div>
   ${alt?`<p style="text-align:center;margin-top:16px"><button class="tbtn" data-g="swap" style="margin:0 auto">${IC.swap}${sw?"Back to "+esc(Z.id):"Easier option: "+esc(alt[0])}</button></p>`:""}`;
