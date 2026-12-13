@@ -4,4 +4,5 @@
     <string name="title_activity_main">Workout Plan</string>
     <string name="package_name">com.workoutplan.app</string>
     <string name="custom_url_scheme">com.workoutplan.app</string>
+    <string name="widget_description">Today’s workout and your streak</string>
 </resources>

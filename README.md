@@ -12,6 +12,11 @@ A beginner home workout plan: 16 structured weeks, then open-ended progressive c
 - **Level-up tips** when you hit the top of the range two sessions in a row.
 - **Phone reminders:** a notification 10 minutes before every workout and on check-in day.
 - **Dated check-ins and tests:** a waist and weight check-in on the morning of day 1 of every week (week 1 = your start date, plus a final one after week 16), and fitness tests on day 7 of weeks 1, 6, 12 and 16. Each shows its real date and status (due today, done, not done yet), with reminders.
+- **Starting level:** enter your push-ups, squats, wall sit and plank once, and each exercise starts at the right level for you (Settings → Starting level).
+- **Personal records:** your best set for every exercise and version, a "Best" tag next to each exercise, and a celebration when you beat it.
+- **Weekly summary:** on check-in day, last week's workouts, walks, sets, records, waist and weight change, and one focus for next week. Share it as an image.
+- **Monthly report:** a one-page PDF for each 4-week month (Progress → Reports), to save or share.
+- **Home screen widget:** today's session, its progress and your streak. Long-press the home screen → Widgets → Workout Plan.
 - **Trend charts**, history and **badges**.
 - **Appearance:** System, Light or Dark theme, and 7 accent colours (Settings → Appearance).
 - **Android polish:** navy status and navigation bars, back button that closes panels and goes back to Today before minimising, vibration feedback, screen kept on during guided workouts, and a proper notification icon.
@@ -106,6 +111,8 @@ Never commit the keystore file itself; `.gitignore` already blocks it.
 
 ```
 www/index.html                    the whole app (HTML, CSS, JavaScript)
+www/lib/jspdf.umd.min.js          PDF library for the monthly report (jsPDF 2.5.2, MIT)
+android/app/src/main/java/...     MainActivity, home screen widget and its bridge plugin
 capacitor.config.json             app name, ID and plugin settings
 package.json                      Capacitor and plugin versions
 android/                          native Android project (Capacitor 6)
