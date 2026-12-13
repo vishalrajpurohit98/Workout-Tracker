@@ -2,7 +2,7 @@
 
 **Download the latest APK:** [Releases](https://github.com/vishalrajpurohit98/Workout-Tracker/releases/latest) · Builds run in [Actions](https://github.com/vishalrajpurohit98/Workout-Tracker/actions).
 
-A 16-week beginner home workout plan (12 weeks plus a Phase 4) packaged as an Android app. It works fully offline, and everything is saved on the phone.
+A beginner home workout plan: 16 structured weeks, then open-ended progressive cycles, packaged as an Android app. It works fully offline, and everything is saved on the phone.
 
 **What's inside**
 
@@ -14,7 +14,7 @@ A 16-week beginner home workout plan (12 weeks plus a Phase 4) packaged as an An
 - **Dated check-ins and tests:** a waist and weight check-in on the morning of day 1 of every week (week 1 = your start date, plus a final one after week 16), and fitness tests on day 7 of weeks 1, 6, 12 and 16. Each shows its real date and status (due today, done, not done yet), with reminders.
 - **Trend charts**, history and **badges**.
 - **Appearance:** System, Light or Dark theme, and 7 accent colours (Settings → Appearance).
-- **Four phases:** Show up (weeks 1–4), Build (5–8), Own it (9–12), Keep going (13–16).
+- **Four phases, then no end date:** Show up (weeks 1–4), Build (5–8), Own it (9–12), Keep going (13–16). After week 16 the plan continues in 4-week cycles that add 2 reps (or 10 seconds on holds) each cycle, with weekly check-ins, fitness tests every 6 weeks, tracking and reminders.
 - **Adjustable rest times** between sets and between circuit rounds.
 - **PIN lock:** an optional 4-digit PIN asked on opening and after 1 minute in the background.
 - **Backup and restore:** export a backup file through the share sheet (Google Drive, WhatsApp, email), and import it on any phone.

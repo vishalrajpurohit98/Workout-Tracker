@@ -410,7 +410,7 @@ const PH=[
  {n:"Show up",w:"Weeks 1–4",c:"var(--p1)",walk:10,min:"30–35",r:2,t:"3 sets, holds 30–40 s, 2 circuit rounds. Daily step goal 6,000."},
  {n:"Build",w:"Weeks 5–8",c:"var(--p2)",walk:20,min:"35–40",r:3,t:"Harder versions (pause and single-leg), holds 45–60 s, 3 circuit rounds. Daily step goal 8,000."},
  {n:"Own it",w:"Weeks 9–12",c:"var(--p3)",walk:30,min:"40–45",r:4,t:"Split squats, full push-ups, holds 60–90 s, 4 circuit rounds, optional 4th workout. Daily step goal 10,000."},
- {n:"Keep going",w:"Weeks 13–16",c:"var(--p4)",walk:30,min:"40–45",r:4,t:"Phase 4: the hardest versions, 4 faster circuit rounds, optional 4th workout. Daily step goal 10,000. After week 16, repeat this phase and keep adding reps."}
+ {n:"Keep going",w:"Weeks 13–16",c:"var(--p4)",walk:30,min:"40–45",r:4,t:"Phase 4: the hardest versions, 4 faster circuit rounds, optional 4th workout. Daily step goal 10,000. After week 16 the plan keeps going in 4-week cycles, adding a little each cycle."}
 ];
 const HOW={
  "Squat":"Feet shoulder-width, sit hips back and down, knees follow your toes, chest up, stand up through your heels. Pause squat: stop 2 s at the bottom. Split squat: back foot on a chair behind you, lower straight down.",
@@ -541,7 +541,15 @@ const validBackup=v=>v&&typeof v=="object"&&/^\d{4}-\d{2}-\d{2}$/.test(v.start||
 let S=migrate({start:nextMonday()});
 try{const raw=localStorage.getItem(KEY);if(raw){const v=JSON.parse(raw);if(validBackup(v))S=migrate(v)}}catch(e){}
 
-const NW=16,ND=NW*7,TW=48,NC=NW+1,TESTW=[1,6,12,16];
+/* 16-week plan, then open-ended 4-week "Keep going" cycles. NW/ND grow with the current week (horizon). */
+const PW=16;let NW=PW,ND=NW*7,TW=3*NW,NC=NW+1,TESTW=[1,6,12,16];
+function horizon(){const cw=Math.floor(dayIndex()/7)+1;NW=Math.max(PW,Math.ceil(cw/4)*4);ND=NW*7;TW=3*NW;NC=NW+1;TESTW=[1,6,12,16];for(let w=PW+6;w<=NW;w+=6)TESTW.push(w)}
+const cyc=w=>w>PW?Math.floor((w-PW-1)/4)+1:0;
+/* a dose is a timed hold only when its target (the first number after "×") is in seconds, e.g. "3 × 30–40 s"; "2 s squeeze" or "2 s hold" describe a pause */
+const doseTail=d=>{const i=d.indexOf("×");return i>=0?d.slice(i+1):d};
+function bump(d,c){if(c<=0)return d;const i=d.indexOf("×"),head=i>=0?d.slice(0,i+1):"",tail=doseTail(d),hold=/^\s*\d+(?:–\d+)?\s*s\b/.test(tail),add=hold?10*Math.min(c,3):2*Math.min(c,5);
+ return head+tail.replace(/(\d+)(?:–(\d+))?/,(m,a,b)=>b?(+a+add)+"–"+(+b+add):String(+a+add))}
+const doseFor=(e,p,w)=>w>PW?bump(e[1][3],cyc(w)):e[1][p];
 const phaseOf=w=>w<=4?0:w<=8?1:w<=12?2:3;
 const isW=k=>k=="A"||k=="B"||k=="C";
 const label={A:"Workout A",B:"Workout B",C:"Workout C",W:"Walk",L:"Long walk",O:"Optional workout",R:"Rest day"};
@@ -567,8 +575,8 @@ const fmtS=x=>x>=60?(x%60?Math.floor(x/60)+" min "+x%60+" s":x/60+" min"):x+" s"
 function restPick(kind,val){return `<div class="rp" role="group" aria-label="Rest ${kind=="round"?"between rounds":"between sets"}">${RP.map(v=>`<button class="${v==val?"on":""}" data-rpk="${kind}" data-rpv="${v}" aria-pressed="${v==val}">${v<60?v+" s":v/60+" min"}</button>`).join("")}<label class="rc">Custom<input type="number" min="5" max="600" step="5" inputmode="numeric" data-rpc="${kind}" value="${RP.includes(val)?"":val}" placeholder="sec" aria-label="Custom rest in seconds"></label></div>`}
 const ids=I=>["warm",...WO[I.wk].e.map(e=>e[0]),"cool"];
 const nums=d=>{const m=d.match(/×\s*(\d+)(?:–(\d+))?/)||d.match(/(\d+)(?:–(\d+))?/);return m?[+m[1],+(m[2]||m[1])]:null};
-const isHold=d=>/\d\s*s\b/.test(d);
-const doseOf=(I,id)=>{const e=WO[I.wk].e.find(x=>x[0]==id);return e?e[1][I.p]:""};
+const isHold=d=>/×\s*\d+(?:–\d+)?\s*s\b/.test(d);
+const doseOf=(I,id)=>{const e=WO[I.wk].e.find(x=>x[0]==id);return e?doseFor(e,I.p,I.w):""};
 const setsFor=(I,id)=>nSets(I,doseOf(I,id));
 const filled=a=>(a||[]).filter(v=>v!==""&&v!=null).length;
 function lvl(I,id){
@@ -576,7 +584,7 @@ function lvl(I,id){
  for(let j=I.idx;j>=0&&hits.length<2;j--){const J=info(j);if(J.wk!=I.wk||J.p!=I.p)continue;const s=st(J.key);if((s.sw||{})[id])continue;const L=(s.l||{})[id];
   if(filled(L)>=need)hits.push(L.slice(0,need).every(v=>parseFloat(v)>=n[1]))}
  if(hits.length<2||!hits.every(Boolean))return "";
- const e=WO[I.wk].e.find(x=>x[0]==id),nx=I.p<2?e[1][I.p+1]:null;
+ const e=WO[I.wk].e.find(x=>x[0]==id),nx=I.p<3&&I.w<=PW?e[1][I.p+1]:null;
  return `<div class="lvl">You hit the top of the range two sessions in a row. Ready to level up: ${nx?"try "+esc(nx)+(I.wk=="C"?" per round":""):"add 2 reps or 10 s"}.</div>`}
 
 let sel=null,wv=null;
@@ -584,7 +592,7 @@ const selIdx=()=>{const n=dayIndex();return sel!=null?sel:Math.min(ND-1,Math.max
 
 const ciDate=w=>{const d=parse(S.start);d.setDate(d.getDate()+(w-1)*7);return d};
 const tDate=w=>{const d=parse(S.start);d.setDate(d.getDate()+(w-1)*7+6);return d};
-const ciName=w=>w>NW?"Final check-in":"Week "+w+" check-in";
+const ciName=w=>"Week "+w+" check-in";
 const dIdx=d=>Math.round((d-parse(S.start))/864e5);
 const ciDone=w=>{const t=S.t["w"+w]||{};return !!(t.wa||t.kg)};
 const tDone=w=>{const t=S.t["w"+w]||{};return !!(t.pu||t.pl||t.ws)};
@@ -592,7 +600,7 @@ function due(d,done){const df=dIdx(d)-dayIndex();return done?{c:"ok",t:"Done"}:d
 const pill=o=>`<span class="pill ${o.c}">${o.t}</span>`;
 const fmtL=d=>d.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"});
 function ciCard(w){const d=ciDate(w),dn=ciDone(w);
- return `<div class="panel cik"><div class="rh2"><h3>${ciName(w)}</h3>${pill(due(d,dn))}</div><p><b>${esc(fmtL(d))}</b> · in the morning, after the toilet and before eating${w>NW?"":" or working out"}. Waist at belly-button level.</p>${checkinHTML(w)}${wd0()}</div>`}
+ return `<div class="panel cik"><div class="rh2"><h3>${ciName(w)}</h3>${pill(due(d,dn))}</div><p><b>${esc(fmtL(d))}</b> · in the morning, after the toilet and before eating or working out. Waist at belly-button level.</p>${checkinHTML(w)}${wd0()}</div>`}
 function testCard(w){const d=tDate(w),t=S.t["w"+w]||{};
  return `<div class="panel cik"><div class="rh2"><h3>Fitness test · week ${w}</h3>${pill(due(d,tDone(w)))}</div><p><b>${esc(fmtL(d))}</b> · do each test once, when fresh, with good form. Use the same push-up version every time.</p>
  <div class="ci ci3"><label>Push-ups (max)<input inputmode="numeric" data-t="w${w}" data-f="pu" value="${esc(t.pu)}" placeholder="—"></label><label>Plank (sec)<input inputmode="numeric" data-t="w${w}" data-f="pl" value="${esc(t.pl)}" placeholder="—"></label><label>Wall sit (sec)<input inputmode="numeric" data-t="w${w}" data-f="ws" value="${esc(t.ws)}" placeholder="—"></label></div>
@@ -638,19 +646,18 @@ const V={
   const n=dayIndex(),idx=selIdx(),I=info(idx),wk0=(I.w-1)*7;
   let h=`<div class="strip">`+[0,1,2,3,4,5,6].map(i=>{const J=info(wk0+i),s=st(J.key);const c=J.k=="R"?"r":s.done?"d":J.idx<n&&J.k!="O"?"m":isW(J.k)?"w":"";
    return `<button class="${J.idx==idx?"sel":""}${J.idx==n?" td":""}" data-sel="${J.idx}" aria-label="${esc(fmt(J.date)+", "+label[J.k])}" aria-pressed="${J.idx==idx}">${J.date.toLocaleDateString("en-IN",{weekday:"short"})}<b>${J.date.getDate()}</b><i class="dot ${c}"></i></button>`}).join("")+`</div>`;
-  if(n>ND-1&&sel==null)h+=`<div class="banner"><span><b>All 16 weeks done.</b> Repeat Phase 4 and keep adding reps.</span></div>`;
+  if(n>=PW*7&&n<PW*7+7&&sel==null)h+=`<div class="banner"><span><b>16-week plan complete.</b> You're now in Keep-going cycles: same moves, a little harder every 4 weeks.</span></div>`;
   else if(n<0&&sel==null)h+=`<div class="banner"><span>Your plan starts <b>${esc(fmt(parse(S.start)))}</b>. Preview of day 1.</span></div>`;
   else if(idx!=Math.min(ND-1,Math.max(0,n)))h+=`<div class="banner"><span>Viewing ${esc(fmt(I.date))}</span><a href="#today" data-sel="today">Back to today</a></div>`;
   const s=st(I.key);
-  if(n>ND-1&&sel==null)h+=ciCard(NC);
-  else if(I.i==0||(I.i<=2&&!ciDone(I.w)))h+=ciDone(I.w)&&I.i==0?`<div class="cidone">${IC.check}${ciName(I.w)} done · waist ${esc((S.t["w"+I.w]||{}).wa||"—")} cm · weight ${esc((S.t["w"+I.w]||{}).kg||"—")} kg</div>`:ciCard(I.w);
+  if(I.i==0||(I.i<=2&&!ciDone(I.w)))h+=ciDone(I.w)&&I.i==0?`<div class="cidone">${IC.check}${ciName(I.w)} done · waist ${esc((S.t["w"+I.w]||{}).wa||"—")} cm · weight ${esc((S.t["w"+I.w]||{}).kg||"—")} kg</div>`:ciCard(I.w);
   if(I.wk){
    const L=ids(I),dn=L.filter(id=>(s.x||{})[id]===true).length,rv=I.wk=="C"?rRnd():rSet();
-   h+=`<div class="sess"><div class="t"><small>Week ${I.w} · day ${I.i+1}</small><h2>${label[I.k]}</h2><small>${esc(I.k=="O"?"Optional · or a "+I.m+" min walk":I.t)}</small><span class="tag" style="background:${PH[I.p].c}">${PH[I.p].n}</span></div>${ring(s.done?L.length:dn,L.length)}</div>`;
+   h+=`<div class="sess"><div class="t"><small>Week ${I.w} · day ${I.i+1}</small><h2>${label[I.k]}</h2><small>${esc(I.k=="O"?"Optional · or a "+I.m+" min walk":I.t)}</small><span class="tag" style="background:${PH[I.p].c}">${I.w>PW?"Keep going · cycle "+cyc(I.w):PH[I.p].n}</span></div>${ring(s.done?L.length:dn,L.length)}</div>`;
    h+=`<button class="big pri go" data-guide="${I.key}">${IC.play}${s.done?"Do it again in guided mode":"Start guided workout"}</button>`;
    h+=`<div class="qrow"><button class="chip" data-timer="${rv}" data-name="Rest" data-rest="1">${IC.clock}Rest timer · ${fmtS(rv)}</button><button class="chip" data-sheet="rest">Change rest</button></div>`;
    h+=`<div class="sec"><span>Warm-up</span><span>6 min</span></div>`+itemHTML(I,"warm","Warm-up","9 moves, no rest between",steps(WU),1);
-   h+=`<div class="sec"><span>${I.wk=="C"?"Circuit · "+PH[I.p].r+" rounds":"Main workout"}</span><span>${WO[I.wk].e.length} exercises</span></div><p class="hint">${I.wk=="C"?"All moves back to back, then rest. ":""}Type the reps or seconds you did in each box.</p>`+WO[I.wk].e.map(e=>itemHTML(I,e[0],e[0],e[1][I.p]+(I.wk=="C"?" per round":""),`<p>${HOW[e[0]]}</p>`,nSets(I,e[1][I.p]))).join("");
+   h+=`<div class="sec"><span>${I.wk=="C"?"Circuit · "+PH[I.p].r+" rounds":"Main workout"}</span><span>${WO[I.wk].e.length} exercises</span></div><p class="hint">${I.wk=="C"?"All moves back to back, then rest. ":""}Type the reps or seconds you did in each box.</p>`+WO[I.wk].e.map(e=>{const d=doseFor(e,I.p,I.w);return itemHTML(I,e[0],e[0],d+(I.wk=="C"?" per round":""),`<p>${HOW[e[0]]}</p>`,nSets(I,d))}).join("");
    h+=`<div class="sec"><span>Cool-down</span><span>5 min</span></div>`+itemHTML(I,"cool","Cool-down","6 stretches",steps(CD),1);
    h+=`<button class="big ${s.done?"ghost":"soft"}" data-whole="${I.key}">${s.done?"Done · tap to undo":"Mark whole workout done"}</button>`;
   }else if(I.k=="R"){
@@ -668,13 +675,13 @@ const V={
   const w=wv||=Math.min(NW,Math.max(1,Math.floor(dayIndex()/7)+1)),p=phaseOf(w);
   let done=0,tot=0;for(let i=0;i<7;i++){const J=info((w-1)*7+i);if(J.k!="R"&&J.k!="O"){tot++;if(st(J.key).done)done++}}
   return `<div class="whead"><button data-w="${w-1}" ${w==1?"disabled":""} aria-label="Previous week">‹</button><div class="wt"><h2>Week ${w}</h2><small>${done} of ${tot} done</small></div><button data-w="${w+1}" ${w==NW?"disabled":""} aria-label="Next week">›</button></div>
-  <div class="phase" style="--pc:${PH[p].c}"><b>${PH[p].n} · ${PH[p].w}</b>${PH[p].t}</div>
+  <div class="phase" style="--pc:${PH[p].c}">${w>PW?`<b>Keep going · cycle ${cyc(w)} · weeks ${PW+1+(cyc(w)-1)*4}–${PW+cyc(w)*4}</b>Same moves as Phase 4, with ${Math.min(cyc(w),5)*2} more reps (or ${Math.min(cyc(w),3)*10} more seconds on holds). Daily step goal 10,000.`:`<b>${PH[p].n} · ${PH[p].w}</b>${PH[p].t}`}</div>
   ${[0,1,2,3,4,5,6].map(i=>drow(info((w-1)*7+i))).join("")}`;
  },
  workouts(){const k=SUB.workouts;
-  return seg("workouts",[["A","Workout A"],["B","Workout B"],["C","Workout C"]])+`<p class="sub2">${WO[k].s}${k=="C"?" 2 rounds in weeks 1–4, 3 in weeks 5–8, 4 in weeks 9–16.":""}</p>`+
+  return seg("workouts",[["A","Workout A"],["B","Workout B"],["C","Workout C"]])+`<p class="sub2">${WO[k].s}${k=="C"?" 2 rounds in weeks 1–4, 3 in weeks 5–8, 4 from week 9.":""} After week 16, each 4-week cycle adds 2 reps (or 10 s on holds).</p>`+
   WO[k].e.map(e=>{const cp=phaseOf(Math.min(NW,Math.max(1,Math.floor(dayIndex()/7)+1))),key="lv|"+k+e[0],all=openHow.has(key),pr=k=="C"?" per round":"";
-   return `<div class="ex"><div class="exh"><h4>${e[0]}</h4><span class="now2">${esc(e[1][cp])}${pr}</span></div><p>${HOW[e[0]]}</p>${all?`<div class="lv">${e[1].map((x,j)=>`<div class="${cp==j?"cur":""}"><span>${PH[j].w}</span>${x}${pr}</div>`).join("")}</div>`:""}<div class="acts" style="margin-left:0"><button class="lnk" data-how="${esc(key)}" aria-expanded="${all}">${all?"Hide levels":"All 4 levels"}</button>${SW[e[0]]?`<span class="alt">Easier option: ${SW[e[0]][0]}</span>`:""}</div></div>`}).join("");
+   return `<div class="ex"><div class="exh"><h4>${e[0]}</h4><span class="now2">${esc(doseFor(e,cp,Math.max(1,Math.floor(dayIndex()/7)+1)))}${pr}</span></div><p>${HOW[e[0]]}</p>${all?`<div class="lv">${e[1].map((x,j)=>`<div class="${cp==j?"cur":""}"><span>${PH[j].w}</span>${x}${pr}</div>`).join("")}</div>`:""}<div class="acts" style="margin-left:0"><button class="lnk" data-how="${esc(key)}" aria-expanded="${all}">${all?"Hide levels":"All 4 levels"}</button>${SW[e[0]]?`<span class="alt">Easier option: ${SW[e[0]][0]}</span>`:""}</div></div>`}).join("");
  },
  warmup(){const k=SUB.warmup,M={warm:["Warm-up · 6 min","Before every workout, in order, no rest between moves.",WU],cool:["Cool-down · 5 min","After every workout. Relax into each stretch, no bouncing.",CD],desk:["Desk break · 2 min","Every 1–2 hours at work.",DESK]}[k];
   return seg("warmup",[["warm","Warm-up"],["cool","Cool-down"],["desk","Desk break"]])+`<div class="panel"><h3>${M[0]}</h3><p>${M[1]}</p>${steps(M[2])}</div>`;
@@ -686,23 +693,23 @@ const V={
    for(let w=1;w<=NW;w++){g+=`<a href="#week" data-gw="${w}">Wk ${w}</a>`;for(let i=0;i<7;i++){const I=info((w-1)*7+i),s=st(I.key);
     const c=I.k=="R"?"r":s.done?"d":I.idx<n&&I.k!="O"?"m":isW(I.k)||I.k=="O"?"w":"";g+=`<div class="sq ${c}${I.idx==n?" now":""}" title="${esc(fmt(I.date)+" · "+label[I.k])}"></div>`}}
    h+=`<div class="stats"><div class="stat hot"><span id="sS"></span><label>Workout streak</label></div><div class="stat"><span id="sW"></span><label>Workouts</label></div><div class="stat"><span id="sK"></span><label>Walk days</label></div><div class="stat"><span id="sP"></span><label>Plan done</label></div></div>
-   <div class="panel"><div class="rh2"><h3>All 16 weeks</h3><span class="muted" style="font-size:13px">Tap a week</span></div><div class="grid">${g}</div>
+   <div class="panel"><div class="rh2"><h3>All ${NW} weeks</h3><span class="muted" style="font-size:13px">Tap a week</span></div><div class="grid">${g}</div>
    <div class="leg"><span><i class="sq d"></i>Done</span><span><i class="sq m"></i>Missed</span><span><i class="sq w"></i>Workout</span><span><i class="sq"></i>Walk</span><span><i class="sq r"></i>Rest</span></div></div>`;
   }else if(k=="body"){
-   const w=ciw||=n>ND-1?NC:Math.min(NW,Math.max(1,Math.floor(n/7)+1)),rows=[];let nxt=0;
-   for(let i=1;i<=NC;i++){const t=S.t["w"+i]||{};if(t.wa||t.kg)rows.push(`<tr><td>${i>NW?"Final":"Week "+i}</td><td>${esc(fmt(ciDate(i)))}</td><td>${esc(t.wa||"—")}</td><td>${esc(t.kg||"—")}</td></tr>`);else if(!nxt&&dIdx(ciDate(i))>=n)nxt=i}
+   const w=ciw||=Math.min(NW,Math.max(1,Math.floor(n/7)+1)),rows=[];let nxt=0;
+   for(let i=1;i<=NC;i++){const t=S.t["w"+i]||{};if(t.wa||t.kg)rows.push(`<tr><td>${"Week "+i}</td><td>${esc(fmt(ciDate(i)))}</td><td>${esc(t.wa||"—")}</td><td>${esc(t.kg||"—")}</td></tr>`);else if(!nxt&&dIdx(ciDate(i))>=n)nxt=i}
    h+=`<div class="panel"><div class="rh2"><h3>${ciName(w)}</h3><span class="wn">${pill(due(ciDate(w),ciDone(w)))}<button class="ib3" data-ciw="${w-1}" ${w==1?"disabled":""} aria-label="Previous check-in">‹</button><button class="ib3" data-ciw="${w+1}" ${w==NC?"disabled":""} aria-label="Next check-in">›</button></span></div><p><b>${esc(fmtL(ciDate(w)))}</b> · morning, before eating. Every ${esc(parse(S.start).toLocaleDateString("en-IN",{weekday:"long"}))}, starting on your start date.</p>${checkinHTML(w,1)}${nxt&&nxt!=w?`<p class="hint" style="margin:10px 0 0">Next check-in: ${esc(fmtL(ciDate(nxt)))}</p>`:""}</div>
    <div class="panel"><h3>Trends</h3>${rows.length?`<p id="tlead">${wd0()||"Add another week to see the change."}</p><div class="cols"><div><div class="ch">Waist (cm)</div><div class="chart" data-chart="wa" data-u="cm"></div></div><div><div class="ch">Weight (kg)</div><div class="chart" data-chart="kg" data-u="kg"></div></div></div>`:`<p class="empty2">Your waist and weight charts appear here after your first check-in.</p>`}</div>
    ${rows.length?`<div class="panel"><h3>History</h3><table class="hist"><thead><tr><th>Check-in</th><th>Date</th><th>Waist (cm)</th><th>Weight (kg)</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`:""}`;
   }else if(k=="tests"){const t=w=>S.t["w"+w]||{};
-   h+=`<div class="panel"><h3>Fitness tests</h3><p>On the last day (rest day) of weeks 1, 6, 12 and 16, when fresh, with good form.</p><table class="tt"><thead><tr><th>Test day</th><th>Push-ups</th><th>Plank (s)</th><th>Wall sit (s)</th></tr></thead><tbody>${TESTW.map(w=>`<tr><td><b>Week ${w}</b><small class="td2">${esc(fmt(tDate(w)))}</small>${pill(due(tDate(w),tDone(w)))}</td>${["pu","pl","ws"].map(f=>`<td><input inputmode="numeric" data-t="w${w}" data-f="${f}" value="${esc(t(w)[f])}" placeholder="—" aria-label="Week ${w} ${f}"></td>`).join("")}</tr>`).join("")}</tbody></table></div>
+   h+=`<div class="panel"><h3>Fitness tests</h3><p>On the last day (rest day) of weeks 1, 6, 12 and 16, then every 6 weeks. Do them fresh, with good form.</p><table class="tt"><thead><tr><th>Test day</th><th>Push-ups</th><th>Plank (s)</th><th>Wall sit (s)</th></tr></thead><tbody>${TESTW.map(w=>`<tr><td><b>Week ${w}</b><small class="td2">${esc(fmt(tDate(w)))}</small>${pill(due(tDate(w),tDone(w)))}</td>${["pu","pl","ws"].map(f=>`<td><input inputmode="numeric" data-t="w${w}" data-f="${f}" value="${esc(t(w)[f])}" placeholder="—" aria-label="Week ${w} ${f}"></td>`).join("")}</tr>`).join("")}</tbody></table></div>
    <div class="panel"><h3>Results</h3><div class="tri"><div><b>Push-ups</b><div class="chart" data-chart="pu" data-u="reps" data-kind="bar"></div></div><div><b>Plank (s)</b><div class="chart" data-chart="pl" data-u="s" data-kind="bar"></div></div><div><b>Wall sit (s)</b><div class="chart" data-chart="ws" data-u="s" data-kind="bar"></div></div></div></div>`;
   }else h+=badgesHTML();
   return h;
  },
  settings(){
   return `<div class="lead2"><h2>Settings</h2></div>${appearanceHTML()}
-  <div class="panel"><h3>Plan</h3><label class="srow"><span><b>Start date</b><small>Day 1 of week 1</small></span><input type="date" id="start" value="${esc(S.start)}"></label><div class="srow"><span><b>Weekly check-in</b><small>Every ${esc(parse(S.start).toLocaleDateString("en-IN",{weekday:"long"}))} morning, from ${esc(fmt(parse(S.start)))} · final on ${esc(fmt(ciDate(NC)))}</small></span></div><div class="srow"><span><b>Fitness tests</b><small>${TESTW.map(w=>esc(fmt(tDate(w)))).join(" · ")}</small></span></div><div class="srow"><span><b>Saving</b><small id="sync">${esc(syncTxt)}</small></span></div></div>
+  <div class="panel"><h3>Plan</h3><label class="srow"><span><b>Start date</b><small>Day 1 of week 1</small></span><input type="date" id="start" value="${esc(S.start)}"></label><div class="srow"><span><b>Weekly check-in</b><small>Every ${esc(parse(S.start).toLocaleDateString("en-IN",{weekday:"long"}))} morning, from ${esc(fmt(parse(S.start)))} · no end date</small></span></div><div class="srow"><span><b>Fitness tests</b><small>${TESTW.slice(0,4).map(w=>esc(fmt(tDate(w)))).join(" · ")}, then every 6 weeks</small></span></div><div class="srow"><span><b>Saving</b><small id="sync">${esc(syncTxt)}</small></span></div></div>
   <div class="panel"><h3>Workouts</h3><div class="lbl">Rest between sets and exercises</div>${restPick("set",rSet())}<div class="lbl">Rest between circuit rounds</div>${restPick("round",rRnd())}<label class="srow" style="margin-top:8px"><span><b>Voice coach</b><small>Speaks cues in guided mode</small></span><input type="checkbox" class="sw" id="voice" ${S.voice!==false?"checked":""}></label></div>
   ${remHTML()}${backupHTML()}${secHTML()}
   <p class="muted foot">Check with a doctor before starting if you have heart problems, high blood pressure, a recent injury or ongoing pain.</p>`;
@@ -722,7 +729,7 @@ function route(){if(G)closeGuide();const v=cur();
  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id=="v-"+v));
  document.querySelectorAll("#tabs a,.gear").forEach(a=>a.toggleAttribute("aria-current",a.hash=="#"+v));
  draw();scrollTo(0,0)}
-function draw(){applyTheme();const v=cur();$("#v-"+v).innerHTML=V[v]();stats();if(v=="progress")charts()}
+function draw(){applyTheme();horizon();const v=cur();$("#v-"+v).innerHTML=V[v]();stats();if(v=="progress")charts()}
 function redraw(){const y=scrollY,a=document.activeElement,k=a&&a.dataset?JSON.stringify(a.dataset):null;draw();scrollTo(0,y);
  if(k)for(const el of document.querySelectorAll("#v-"+cur()+" [data-k],[data-whole],[data-sel]"))if(JSON.stringify(el.dataset)==k){el.focus({preventScroll:true});break}}
 
@@ -741,7 +748,9 @@ const BD=[
  ["test","Stronger","Beat your week 1 push-up test",x=>x.pu],
  ["w36","12 weeks strong","36 workouts done",x=>x.wd>=36],
  ["wa5","Waist down 5 cm","From your first check-in",x=>x.wdrop>=5],
- ["w48","Phase 4 finisher","48 workouts done",x=>x.wd>=48]
+ ["w48","Phase 4 finisher","48 workouts done",x=>x.wd>=48],
+ ["w72","6 months strong","72 workouts done",x=>x.wd>=72],
+ ["w100","100 workouts","Finish 100 workouts",x=>x.wd>=100]
 ];
 let ua=false,lastX=null;
 function stats(){
@@ -859,14 +868,14 @@ setInterval(tick,250);
 $("#tp").onclick=()=>{if(!T)return;if(T.pAt){T.paused+=Date.now()-T.pAt;T.pAt=0;$("#tp").textContent="II"}else{T.pAt=Date.now();$("#tp").textContent="▶"}};
 $("#tx").onclick=()=>{T=null;$("#timer").classList.remove("on")};
 
-function remHTML(){if(NP("LocalNotifications"))return `<div class="panel"><h3>Phone reminders</h3><p>Notifications 10 minutes before every workout, 20 minutes before workout time on check-in days, and at workout time on fitness-test days.</p><div class="ci" style="align-items:end"><label>Workout time<input type="time" id="rtime" value="${esc(S.rt||"07:00")}"></label><button class="pri" data-ics>Set reminders</button></div><p class="icsmsg muted" style="margin:8px 0 0;font-size:14px">If you change your start date or time, tap Set reminders again.</p></div>`;
- return `<div class="panel"><h3>Calendar reminders</h3><p>Adds every workout, each weekly check-in (20 minutes before your workout time on day 1) and the four fitness-test days to your phone or computer calendar, with alerts.</p><div class="ci" style="align-items:end"><label>Workout time<input type="time" id="rtime" value="${esc(S.rt||"07:00")}"></label><button class="pri" data-ics>Add to calendar</button></div><p class="icsmsg muted" style="margin:8px 0 0;font-size:14px">Open the downloaded file to add it to your calendar app. If you change your start date or time, add it again.</p></div>`}
+function remHTML(){if(NP("LocalNotifications"))return `<div class="panel"><h3>Phone reminders</h3><p>Notifications 10 minutes before every workout, 20 minutes before workout time on check-in days, and at workout time on fitness-test days.</p><div class="ci" style="align-items:end"><label>Workout time<input type="time" id="rtime" value="${esc(S.rt||"07:00")}"></label><button class="pri" data-ics>Set reminders</button></div><p class="icsmsg muted" style="margin:8px 0 0;font-size:14px">Reminders run to the end of the current cycle (week ${NW}). Tap again when a new cycle starts, or if you change your start date or time.</p></div>`;
+ return `<div class="panel"><h3>Calendar reminders</h3><p>Adds every workout, each weekly check-in (20 minutes before your workout time on day 1) and the four fitness-test days to your phone or computer calendar, with alerts.</p><div class="ci" style="align-items:end"><label>Workout time<input type="time" id="rtime" value="${esc(S.rt||"07:00")}"></label><button class="pri" data-ics>Add to calendar</button></div><p class="icsmsg muted" style="margin:8px 0 0;font-size:14px">Open the file to add it to your calendar app. It covers the plan up to week ${NW}; add it again when a new cycle starts or if you change your start date or time.</p></div>`}
 const icsd=d=>iso(d).replace(/-/g,"");
 const escI=s=>String(s).replace(/\\/g,"\\\\").replace(/([,;])/g,"\\$1").replace(/\n/g,"\\n");
 const fold=l=>{let o="";while(l.length>60){o+=l.slice(0,60)+"\r\n ";l=l.slice(60)}return o+l};
 function planEvents(){const[hh,mm]=(S.rt||"07:00").split(":").map(Number),out=[];const at=(d,off)=>{const x=new Date(d);x.setHours(hh,mm+off,0,0);return x};
  for(let idx=0;idx<ND;idx++){const I=info(idx);if(!I.wk)continue;
-  out.push({id:idx+1,at:at(I.date,0),dur:parseInt(PH[I.p].min.split("–")[1]),sum:label[I.k]+(I.k=="O"?" (optional)":"")+" · week "+I.w,desc:["Warm-up (6 min)",...WO[I.wk].e.map(e=>e[0]+": "+e[1][I.p]+(I.wk=="C"?" per round":"")),"Cool-down (5 min)"].join("\n")+(I.wk=="C"?"\n"+PH[I.p].r+" rounds":""),nt:label[I.k]+" in 10 minutes",nb:"Week "+I.w+" · about "+PH[I.p].min+" min. Open the app to start guided mode.",pre:10})}
+  out.push({id:idx+1,at:at(I.date,0),dur:parseInt(PH[I.p].min.split("–")[1]),sum:label[I.k]+(I.k=="O"?" (optional)":"")+" · week "+I.w,desc:["Warm-up (6 min)",...WO[I.wk].e.map(e=>e[0]+": "+doseFor(e,I.p,I.w)+(I.wk=="C"?" per round":"")),"Cool-down (5 min)"].join("\n")+(I.wk=="C"?"\n"+PH[I.p].r+" rounds":""),nt:label[I.k]+" in 10 minutes",nb:"Week "+I.w+" · about "+PH[I.p].min+" min. Open the app to start guided mode.",pre:10})}
  for(let w=1;w<=NC;w++)out.push({id:1000+w,at:at(ciDate(w),-20),dur:5,sum:ciName(w)+": waist and weight",desc:"Morning, after the toilet and before eating or working out. Measure your waist at belly-button level and weigh yourself, then enter both in the plan.",nt:ciName(w),nb:"Measure your waist and weigh yourself before eating, then enter them in the app.",pre:0});
  for(const w of TESTW)out.push({id:2000+w,at:at(tDate(w),0),dur:15,sum:"Fitness test · week "+w,desc:"Max push-ups (same version each time), longest plank, longest wall sit. Enter the results in the plan.",nt:"Fitness test today",nb:"Week "+w+": max push-ups, plank and wall sit. Enter results in the app.",pre:0});
  return out}
@@ -875,7 +884,7 @@ function buildIcs(){
  for(const E of planEvents()){const t=pad(E.at.getHours())+pad(E.at.getMinutes())+"00";
   L.push("BEGIN:VEVENT","UID:wt12-"+S.start+"-"+E.id+"@workout-plan","DTSTAMP:"+now,"DTSTART:"+icsd(E.at)+"T"+t,"DURATION:PT"+E.dur+"M","SUMMARY:"+escI(E.sum),"DESCRIPTION:"+escI(E.desc),"BEGIN:VALARM","TRIGGER:-PT"+E.pre+"M","ACTION:DISPLAY","DESCRIPTION:"+escI(E.sum),"END:VALARM","END:VEVENT")}
  L.push("END:VCALENDAR");return L.map(fold).join("\r\n")+"\r\n"}
-async function addCal(b){
+async function addCal(b){horizon();
  const m=b.closest(".panel").querySelector(".icsmsg"),LN=NP("LocalNotifications");
  if(LN){try{const p=await LN.requestPermissions();if(p.display!=="granted"){m.textContent="Allow notifications for this app in your phone settings to get reminders.";return}
    const pend=await LN.getPending();if(pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(x=>({id:x.id}))});
@@ -900,18 +909,18 @@ function drawChart(el){const W=el.clientWidth;if(!W)return;if(el.dataset.kind=="
  const X=x=>l+(x-1)/(NC-1)*(W-l-rr),Y=y=>t+(hi-y)/(hi-lo)*(H-t-b);
  let s=`<svg width="${W}" height="${H}" role="img" aria-label="${u=="cm"?"Waist":"Weight"} by week: ${P.map(p=>"week "+p.x+" "+p.y+" "+u).join(", ")}">`;
  [lo,Math.round((lo+hi)/2),hi].forEach(v=>s+=`<line x1="${l}" x2="${W-rr}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" class="ax">${v}</text>`);
- [1,5,9,13,17].forEach(w=>s+=`<text x="${X(w)}" y="${H-6}" text-anchor="middle" class="ax">${w>NW?"End":"Wk "+w}</text>`);
+ [...new Set([1,Math.round(NC*.25),Math.round(NC*.5),Math.round(NC*.75),NC])].forEach(w=>s+=`<text x="${X(w)}" y="${H-6}" text-anchor="middle" class="ax">${"Wk "+w}</text>`);
  if(P.length>1)s+=`<path d="${P.map((p,i)=>(i?"L":"M")+X(p.x).toFixed(1)+" "+Y(p.y).toFixed(1)).join("")}" class="ln"/>`;
  P.forEach(p=>s+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4.5" class="pt"/>`);
  s+=`<line class="xh" y1="${t}" y2="${H-b}" style="display:none"/><rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/></svg><div class="tip" hidden></div>`;
  el.innerHTML=s;const svg=el.querySelector("svg"),tip=el.querySelector(".tip"),xh=el.querySelector(".xh");
  const mv=ev=>{const mx=ev.clientX-svg.getBoundingClientRect().left;let q=P[0];for(const p of P)if(Math.abs(X(p.x)-mx)<Math.abs(X(q.x)-mx))q=p;
-  xh.setAttribute("x1",X(q.x));xh.setAttribute("x2",X(q.x));xh.style.display="";tip.hidden=false;tip.textContent=(q.x>NW?"Final":"Week "+q.x)+" · "+fmt(ciDate(q.x))+": "+q.y+" "+u;
+  xh.setAttribute("x1",X(q.x));xh.setAttribute("x2",X(q.x));xh.style.display="";tip.hidden=false;tip.textContent=("Week "+q.x)+" · "+fmt(ciDate(q.x))+": "+q.y+" "+u;
   tip.style.left=Math.min(W-110,Math.max(0,X(q.x)-50))+"px";tip.style.top=Math.max(-8,Y(q.y)-40)+"px"};
  svg.addEventListener("pointermove",mv);svg.addEventListener("pointerdown",mv);svg.addEventListener("pointerleave",()=>{tip.hidden=true;xh.style.display="none"})}
-function drawBars(el,W){const f=el.dataset.chart,u=el.dataset.u,H=120,t=20,b=22,D=[1,6,12,16].map(w=>({w,v:parseFloat((S.t["w"+w]||{})[f])||0})),mx=Math.max(...D.map(d=>d.v));
+function drawBars(el,W){const f=el.dataset.chart,u=el.dataset.u,H=120,t=20,b=22,D=TESTW.map(w=>({w,v:parseFloat((S.t["w"+w]||{})[f])||0})),mx=Math.max(...D.map(d=>d.v));
  if(!mx){el.innerHTML=`<div class="empty">No result yet</div>`;return}
- const bw=Math.max(12,Math.min(36,W/4-10)),gap=(W-4*bw)/5;let s=`<svg width="${W}" height="${H}" role="img" aria-label="${D.map(d=>"week "+d.w+" "+(d.v||"none")).join(", ")}">`;
+ const nb=D.length,bw=Math.max(8,Math.min(36,W/nb-10)),gap=(W-nb*bw)/(nb+1);let s=`<svg width="${W}" height="${H}" role="img" aria-label="${D.map(d=>"week "+d.w+" "+(d.v||"none")).join(", ")}">`;
  D.forEach((d,i)=>{const x=gap+i*(bw+gap),hh=d.v?Math.max(6,(H-t-b)*d.v/mx):0,y=H-b-hh;
   if(d.v)s+=`<path d="M${x} ${H-b}V${y+4}a4 4 0 0 1 4-4h${bw-8}a4 4 0 0 1 4 4V${H-b}z" class="br"><title>Week ${d.w}: ${d.v} ${u}</title></path><text x="${x+bw/2}" y="${y-5}" text-anchor="middle" class="vl">${d.v}</text>`;
   s+=`<text x="${x+bw/2}" y="${H-6}" text-anchor="middle" class="ax">W${d.w}</text>`});
@@ -935,8 +944,8 @@ function setRest(kind,v){if(kind=="round")S.rr=v;else S.rs=v;save();
 /* guided mode */
 let G=null,gInt=0,wake=null;
 function buildSteps(I){const out=[{t:"warm"}],E=WO[I.wk].e;
- if(I.wk=="C"){const R=PH[I.p].r;for(let r=0;r<R;r++){E.forEach((e,k)=>out.push({t:"set",id:e[0],j:r,n:R,k,dose:e[1][I.p]}));if(r<R-1)out.push({t:"rest",kind:"round",msg:"Round "+(r+2)+" of "+R+" next"})}}
- else E.forEach((e,k)=>{const n=nSets(I,e[1][I.p]);for(let j=0;j<n;j++){out.push({t:"set",id:e[0],j,n,k,dose:e[1][I.p]});if(j<n-1)out.push({t:"rest",kind:"set",msg:"Set "+(j+2)+" of "+n+" next"})}if(k<E.length-1)out.push({t:"rest",kind:"set",msg:"Next: "+((st(I.key).sw||{})[E[k+1][0]]?SW[E[k+1][0]][0]:E[k+1][0])})});
+ if(I.wk=="C"){const R=PH[I.p].r;for(let r=0;r<R;r++){E.forEach((e,k)=>out.push({t:"set",id:e[0],j:r,n:R,k,dose:doseFor(e,I.p,I.w)}));if(r<R-1)out.push({t:"rest",kind:"round",msg:"Round "+(r+2)+" of "+R+" next"})}}
+ else E.forEach((e,k)=>{const dd=doseFor(e,I.p,I.w),n=nSets(I,dd);for(let j=0;j<n;j++){out.push({t:"set",id:e[0],j,n,k,dose:dd});if(j<n-1)out.push({t:"rest",kind:"set",msg:"Set "+(j+2)+" of "+n+" next"})}if(k<E.length-1)out.push({t:"rest",kind:"set",msg:"Next: "+((st(I.key).sw||{})[E[k+1][0]]?SW[E[k+1][0]][0]:E[k+1][0])})});
  out.push({t:"cool"},{t:"end"});return out}
 function openGuide(k){const I=kinfo(k);G={k,I,steps:buildSteps(I),i:0,val:null,hold:null,rest:null,was:!!st(k).done,spoke:-1};
  $("#guide").hidden=false;document.body.style.overflow="hidden";$("#timer").classList.remove("on");T=null;
