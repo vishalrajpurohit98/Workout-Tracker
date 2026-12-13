@@ -512,6 +512,32 @@ table.tt .pill{margin-top:2px;font-size:11px}
 /* sheet */
 .sbox{border-radius:24px 24px 0 0}
 </style>
+<style>
+/* ---- responsive hardening: narrow screens and large system text ---- */
+.rp{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}
+.rp button{white-space:nowrap;padding:0 6px}
+.rc{grid-column:1/-1;display:flex!important;align-items:center;gap:10px}
+.rc span{font-size:13px;font-weight:700;color:var(--soft);flex:none}
+.rc input{flex:1;max-width:160px;text-align:left!important;padding:0 12px!important}
+.srow{flex-wrap:wrap;row-gap:8px}
+.srow:has(input.sw){flex-wrap:nowrap}.srow:has(input.sw)>span{flex:1 1 auto}
+.srow>span{flex:1 1 160px}
+.srow>input[type=date]{flex:0 1 180px;min-width:150px;margin-left:auto}
+.srow>.btn2{margin-left:auto}
+.ci:has(input[type=time]){grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.ci input[type=time]{min-width:0;width:100%}
+.ci .pri{white-space:nowrap}
+.row2b button,.btn2,.chip,.pri,.seg button,.rp button,.mrow b{white-space:nowrap}
+.row2b{flex-wrap:wrap}
+nav.tabs a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grid{grid-template-columns:auto repeat(7,minmax(0,1fr))}
+.grid a{white-space:nowrap;padding-right:4px}
+.htop h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini span{white-space:nowrap}
+.sess .t{min-width:0}
+.exh h4,.nm{overflow-wrap:anywhere}
+@media(max-width:340px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.bq .ci2b.c3{grid-template-columns:repeat(2,minmax(0,1fr))}.strip button{font-size:11px}.strip button b{font-size:16px}}
+</style>
 <div id="timer" role="timer" aria-live="polite"><div id="tl"><b>Timer</b><span></span></div><div id="tt">0:00</div><button id="tp" aria-label="Pause">II</button><button id="tx" aria-label="Close timer">✕</button></div>
 <div id="toast" role="status"></div>
 <div id="sheet" hidden></div>
@@ -689,7 +715,7 @@ const RP=[10,15,30,45,60,90,120];
 const rSet=()=>S.rs||60,rRnd=()=>S.rr||90;
 const restSec=Z=>Z.kind=="round"?rRnd():rSet();
 const fmtS=x=>x<=120?x+" s":(x%60?Math.floor(x/60)+" min "+x%60+" s":x/60+" min");
-function restPick(kind,val){return `<div class="rp" role="group" aria-label="Rest ${kind=="round"?"between rounds":"between sets"}">${RP.map(v=>`<button class="${v==val?"on":""}" data-rpk="${kind}" data-rpv="${v}" aria-pressed="${v==val}">${v} s</button>`).join("")}<label class="rc"><input type="number" min="5" max="600" step="5" inputmode="numeric" data-rpc="${kind}" value="${RP.includes(val)?"":val}" placeholder="Custom s" aria-label="Custom rest in seconds" class="${RP.includes(val)?"":"on"}"></label></div>`}
+function restPick(kind,val){return `<div class="rp" role="group" aria-label="Rest ${kind=="round"?"between rounds":"between sets"}">${RP.map(v=>`<button class="${v==val?"on":""}" data-rpk="${kind}" data-rpv="${v}" aria-pressed="${v==val}">${v} s</button>`).join("")}<label class="rc"><span>Custom</span><input type="number" min="5" max="600" step="5" inputmode="numeric" data-rpc="${kind}" value="${RP.includes(val)?"":val}" placeholder="seconds" aria-label="Custom rest in seconds" class="${RP.includes(val)?"":"on"}"></label></div>`}
 const ids=I=>["warm",...WO[I.wk].e.map(e=>e[0]),"cool"];
 const nums=d=>{const m=d.match(/×\s*(\d+)(?:–(\d+))?/)||d.match(/(\d+)(?:–(\d+))?/);return m?[+m[1],+(m[2]||m[1])]:null};
 const isHold=d=>/×\s*\d+(?:–\d+)?\s*s\b/.test(d);
