@@ -1,0 +1,13 @@
+{
+  "appId": "com.workoutplan.app",
+  "appName": "Workout Plan",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#14213d"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#ff5a36"
+    }
+  }
+}

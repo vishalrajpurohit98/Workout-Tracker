@@ -1,0 +1,128 @@
+# Workout Tracker: Android app
+
+**Download the latest APK:** [Releases](https://github.com/vishalrajpurohit98/Workout-Tracker/releases/latest) · Builds run in [Actions](https://github.com/vishalrajpurohit98/Workout-Tracker/actions).
+
+A 16-week beginner home workout plan (12 weeks plus a Phase 4) packaged as an Android app. It works fully offline, and everything is saved on the phone.
+
+**What's inside**
+
+- **Today screen:** week strip, progress ring, and a set-by-set log for every exercise.
+- **Guided workout mode:** one set at a time, automatic rest timer, hold timer and a **voice coach** that speaks every cue.
+- **Gentler swaps** for each exercise if something hurts (knees, wrists, back).
+- **Level-up tips** when you hit the top of the range two sessions in a row.
+- **Phone reminders:** a notification 10 minutes before every workout and on check-in day.
+- **Dated check-ins and tests:** a waist and weight check-in on the morning of day 1 of every week (week 1 = your start date, plus a final one after week 16), and fitness tests on day 7 of weeks 1, 6, 12 and 16. Each shows its real date and status (due today, done, not done yet), with reminders.
+- **Trend charts**, history and **badges**.
+- **Appearance:** System, Light or Dark theme, and 7 accent colours (Settings → Appearance).
+- **Four phases:** Show up (weeks 1–4), Build (5–8), Own it (9–12), Keep going (13–16).
+- **Adjustable rest times** between sets and between circuit rounds.
+- **PIN lock:** an optional 4-digit PIN asked on opening and after 1 minute in the background.
+- **Backup and restore:** export a backup file through the share sheet (Google Drive, WhatsApp, email), and import it on any phone.
+
+The whole app is one file, `www/index.html`, plus its bundled font in `www/fonts/`. [Capacitor](https://capacitorjs.com) wraps it in a native Android shell and adds native plugins for notifications, text-to-speech, durable storage (Preferences), and file export and sharing (Filesystem, Share).
+
+---
+
+## Get the APK without installing anything (GitHub Actions)
+
+1. Create a new **empty** repository on GitHub. It can be private.
+2. Upload everything in this folder to it (including the hidden `.github` folder), or push it with git:
+   ```bash
+   git init
+   git add .
+   git commit -m "Workout plan app"
+   git branch -M main
+   git remote add origin https://github.com/YOUR-NAME/workout-plan-app.git
+   git push -u origin main
+   ```
+3. Open the repository on GitHub and go to the **Actions** tab. The **Build Android APK** workflow starts by itself and takes about 4–6 minutes.
+4. When it shows a green tick, open the run and scroll to **Artifacts**. Download **workout-plan-apk**: a zip with `workout-plan-debug.apk` inside.
+5. You can also run it by hand: **Actions → Build Android APK → Run workflow**.
+
+### Publish a version as a GitHub Release
+
+Push a tag that starts with `v`, and the APK is attached to a release automatically:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The APK is then under **Releases** in your repository, and you can open that page from your phone to download it directly.
+
+---
+
+## Install it on your Android phone
+
+1. Copy `workout-plan-debug.apk` to your phone, or download it from the Release page on the phone.
+2. Tap the file. If Android asks, allow **Install unknown apps** for your browser or file manager. This is normal for apps that aren't from the Play Store.
+3. Open **Workout Plan**. The first time you tap **Set reminders**, allow notifications.
+4. For the voice coach, make sure a text-to-speech voice is installed: **Settings → System → Languages → Text-to-speech output**. *Speech Services by Google* works well. An English (India) voice is used when available.
+
+> Updating: install the new APK over the old one and your progress stays. The project includes a fixed debug signing key (`android/app/debug.keystore`), so every build from this repository, on GitHub or your computer, can update the installed app. For a Play Store release, use your own signed release key (below).
+
+---
+
+## Build on your own computer (optional)
+
+Requirements: **Node.js 18+**, **JDK 17**, and the **Android SDK** (installing Android Studio is the easiest way).
+
+```bash
+npm install
+npx cap sync android      # copies www/ into the Android project
+cd android
+./gradlew assembleDebug   # on Windows: gradlew.bat assembleDebug
+# APK: android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+Or open the project in Android Studio with `npx cap open android` and press **Run** with your phone connected over USB.
+
+**After you change `www/index.html`**, always run `npx cap sync android` before building.
+
+---
+
+## Signed release APK (recommended if you'll keep updating the app)
+
+A signed APK has a fixed key, so updates always install over the old version without losing data.
+
+1. Create a keystore once, and keep it safe; you need it for every future update:
+   ```bash
+   keytool -genkey -v -keystore release.keystore -alias workout -keyalg RSA -keysize 2048 -validity 10000
+   ```
+2. Turn it into text: `base64 -w0 release.keystore > keystore.txt` (on a Mac: `base64 -i release.keystore -o keystore.txt`).
+3. In GitHub: **Settings → Secrets and variables → Actions → New repository secret**. Add:
+   - `KEYSTORE_BASE64`: the contents of `keystore.txt`
+   - `KEYSTORE_PASSWORD`: the keystore password
+   - `KEY_ALIAS`: `workout` (or the alias you chose)
+   - `KEY_PASSWORD`: the key password
+4. The next workflow run also produces `workout-plan-release.apk`.
+
+Never commit the keystore file itself; `.gitignore` already blocks it.
+
+---
+
+## Project layout
+
+```
+www/index.html                    the whole app (HTML, CSS, JavaScript)
+capacitor.config.json             app name, ID and plugin settings
+package.json                      Capacitor and plugin versions
+android/                          native Android project (Capacitor 6)
+  app/src/main/res/mipmap-*/      app icons
+.github/workflows/build-apk.yml   builds the APK on GitHub
+```
+
+## Customising
+
+- **App name or ID:** edit `capacitor.config.json`, and also `android/app/build.gradle` (`applicationId`) and `android/app/src/main/res/values/strings.xml`.
+- **Exercises, doses, phases:** edit the `PH`, `WO`, `HOW` and `SW` lists near the top of the script in `www/index.html`.
+- **Icon:** replace the PNGs in `android/app/src/main/res/mipmap-*` (the `ic_launcher_foreground.png` files are used on Android 8+).
+
+## Notes and limits
+
+- **Storage:** progress is saved on the phone in two places: native app storage (Capacitor Preferences) and the web view's storage. The newest copy wins on start-up. Uninstalling the app or tapping *Clear storage* deletes it, so use **Progress → Backup and restore → Export backup file** now and then.
+- **Saved-data versions:** every save carries a format version (`v`). When the format changes, the `migrate()` function in `www/index.html` converts older saves and backup files automatically. Add a step there for each new version.
+- **PIN lock:** the PIN is stored on the device only, as a salted SHA-256 hash, and it is never exported or synced. It keeps casual users out but does **not** encrypt the data. After 5 wrong tries the keypad pauses for 30 seconds. *Forgot?* resets the app (PIN and progress) on that phone; import a backup file afterwards to restore.
+- Reminders cover every workout, check-in and fitness-test day up to the final check-in. If you change the start date or time, tap **Set reminders** again.
+- The web version of this plan (in Claude) syncs to your Claude account and offers a calendar file instead of phone notifications. The app version uses native notifications.
+- Health note: check with a doctor before starting if you have heart problems, high blood pressure, recent injuries or ongoing pain.

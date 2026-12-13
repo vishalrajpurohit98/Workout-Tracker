@@ -1,0 +1,23 @@
+{
+  "name": "workout-plan-app",
+  "version": "1.5.0",
+  "private": true,
+  "description": "16-week beginner home workout plan with guided mode, voice coach, badges and reminders, packaged as an Android app with Capacitor.",
+  "scripts": {
+    "sync": "npx cap sync android",
+    "android": "npx cap open android",
+    "build:apk": "npx cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor-community/text-to-speech": "4.1.1",
+    "@capacitor/android": "6.2.4",
+    "@capacitor/core": "6.2.4",
+    "@capacitor/filesystem": "6.0.4",
+    "@capacitor/local-notifications": "6.1.3",
+    "@capacitor/preferences": "6.0.4",
+    "@capacitor/share": "6.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.4"
+  }
+}
