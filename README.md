@@ -39,16 +39,16 @@ The whole app is one file, `www/index.html`, plus its bundled font in `www/fonts
 4. When it shows a green tick, open the run and scroll to **Artifacts**. Download **workout-plan-apk**: a zip with `workout-plan-debug.apk` inside.
 5. You can also run it by hand: **Actions → Build Android APK → Run workflow**.
 
-### Publish a version as a GitHub Release
+### Publish a new version
 
-Push a tag that starts with `v`, and the APK is attached to a release automatically:
+Every push to `main` builds the APK and publishes (or updates) a GitHub Release named after the version in `package.json`. For example, version `1.5.0` gives the release `v1.5.0`.
 
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
+To release a new version:
+1. Change `"version"` in `package.json` (for example to `1.6.0`).
+2. Change `versionCode` (add 1) and `versionName` in `android/app/build.gradle`.
+3. Commit and push to `main`.
 
-The APK is then under **Releases** in your repository, and you can open that page from your phone to download it directly.
+The APK is then under **Releases**, and you can open that page from your phone to download it. Pushing a tag such as `v1.6.0` also works.
 
 ---
 
