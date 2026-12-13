@@ -8,6 +8,7 @@ A beginner home workout plan: 16 structured weeks, then open-ended progressive c
 
 - **Today screen:** week strip, progress ring, and a set-by-set log for every exercise.
 - **Guided workout mode:** one set at a time, automatic rest timer, hold timer and a **voice coach** that speaks every cue.
+- **How-to videos:** every exercise has a short YouTube form demo (with the right variation for your level, e.g. knee vs full push-ups). In guided mode a small floating player keeps playing while you train and previews the next move during rest. Needs internet; on the web version the button opens YouTube.
 - **Gentler swaps** for each exercise if something hurts (knees, wrists, back).
 - **Level-up tips** when you hit the top of the range two sessions in a row.
 - **Phone reminders:** a notification 10 minutes before every workout and on check-in day.
