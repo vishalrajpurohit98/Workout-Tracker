@@ -338,6 +338,14 @@ h2{letter-spacing:-.01em}
 .sess h2{font-size:clamp(24px,6vw,30px)}
 .go{margin:0 0 10px;min-height:54px}
 .qrow{display:flex;gap:8px;flex-wrap:wrap}
+.qbtn{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:12px 14px;border-radius:16px;background:var(--card);border:1.5px dashed var(--line);text-align:left;color:var(--ink)}
+.qbtn .i{flex:none;width:22px;height:22px;color:var(--hot)}.qbtn span{display:flex;flex-direction:column;gap:2px}.qbtn b{font-size:15px}.qbtn small{font-size:13px;color:var(--soft);line-height:1.35}
+.qbtn.on{border-style:solid;border-color:var(--hot);background:light-dark(#fff3ef,#3a2520)}
+.pinn{display:flex;gap:8px;align-items:flex-start;margin:8px 0 2px;padding:8px 11px;border-radius:12px;background:light-dark(#fff6d6,#3b3317);color:light-dark(#5c4a00,#f5e3a3);font-size:14px;font-weight:600;line-height:1.35}
+.pinn .i{flex:none;width:16px;height:16px;margin-top:1px}
+.gpin{max-width:520px;margin:12px auto 0}
+#notetxt{width:100%;min-height:96px;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;resize:vertical}
+.gtp{text-align:center;font-weight:700;color:var(--hot);margin:8px 0 0;font-size:15px;min-height:20px}
 .chip{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:var(--card);font-size:14px}
 .chip svg{width:18px;height:18px;fill:var(--hot)}
 .sec{margin:24px 2px 8px;font-size:13px;font-weight:700;color:var(--ink)}
@@ -710,10 +718,23 @@ const CD=[
  ["Child's pose","Knees wide, sit back on your heels, arms long in front, breathe into your back.","30–60 s"]
 ];
 const DESK=[["Shoulder-blade squeeze","Sit tall, pull shoulder blades back and down, hold 3 s.","10"],["Wall angel","Back, head and arms against a wall, slide arms up and down slowly.","8"],["Neck tilts","Ear toward shoulder, slow.","5 each side"],["Shoulder rolls","Up, back and down.","10"],["Chin tucks","Pull your chin straight back, make a double chin.","5"],["Standing hip-flexor stretch","Step back into a short lunge, squeeze the back glute.","20 s per side"],["Calf raises","Rise onto your toes and lower.","10"]];
+/* short-on-time version: about 15 min. Key exercises only, 2 sets (fewer circuit rounds), shorter warm-up, cool-down and rests */
+const KEYX={A:["Squat","Push-up","Row","Plank hold"],B:["Reverse lunge","Bear crawl","Dead bug","Prone Y-T-W raise"]};
+const qOn=I=>!!(I&&I.wk&&(S.d[I.key]||{}).q);
+const exList=I=>qOn(I)&&KEYX[I.wk]?WO[I.wk].e.filter(e=>KEYX[I.wk].includes(e[0])):WO[I.wk].e;
+const dQ=(I,d)=>qOn(I)&&I.wk!="C"?d.replace(/(\d+)\s*×/,(m,a)=>Math.min(2,+a)+" ×"):d;
+const qRounds=r=>Math.max(1,Math.ceil(r/2));
+const WU_Q=[[WU[0][0],WU[0][1],"30 s"],WU[1],WU[3],WU[7],WU[8]],CD_Q=[[CD[0][0],CD[0][1],"20 s per side"],CD[2],[CD[5][0],CD[5][1],"30 s"]];
+const wuOf=I=>qOn(I)?WU_Q:WU,cdOf=I=>qOn(I)?CD_Q:CD;
+/* tempo counting: the coach counts slow reps out loud, one beat per second (Settings › Tempo counting).
+   Beat words never include a voice command ("done", "stop", "back"…), so they can't trigger one. */
+const TEMPO={"Squat":["Lower","2","3","Up"],"Push-up":["Lower","2","3","Push"],"Row":["Pull","Hold","Lower","2","3"],"Glute bridge":["Lift","Squeeze","Lower","2","3"],"Reverse lunge":["Lunge","2","3","Up"],"Calf raise":["Rise","Hold","Lower","2","3"]};
 const IC={
  w:'<svg class="i" viewBox="0 0 24 24"><path d="M1 10h2V8h3v8H3v-2H1zm22 0h-2V8h-3v8h3v-2h2zM7 11h10v2H7z"/></svg>',
  walk:'<svg class="i" viewBox="0 0 24 24"><circle cx="13.5" cy="4" r="2"/><path d="M9.8 22l1.6-7 2.1 2v5h2v-6.5l-2.1-2 .6-3A7 7 0 0 0 19 13v-2a5 5 0 0 1-4.3-2.4l-1-1.6a2 2 0 0 0-2.5-.8L6 8.3V13h2V9.6l1.8-.7L8 22z"/></svg>',
  rest:'<svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',
+ bolt:'<svg class="i" viewBox="0 0 24 24"><path d="M11 21h-1l1-7H7.5c-.9 0-.3-.8-.3-.8C8.5 10.9 10.4 7.6 13 3h1l-1 7h3.5c.5 0 .8.2.5.8C12.6 16.6 11 21 11 21z"/></svg>',
+ pin:'<svg class="i" viewBox="0 0 24 24"><path d="M16 9V4h1a1 1 0 0 0 0-2H7a1 1 0 0 0 0 2h1v5a3 3 0 0 1-3 3v2h6v7l1 1 1-1v-7h6v-2a3 3 0 0 1-3-3z"/></svg>',
  swap:'<svg class="i" viewBox="0 0 24 24"><path d="M7 7h11l-3-3 1.4-1.4L22 8l-5.6 5.4L15 12l3-3H7zm10 10H6l3 3-1.4 1.4L2 16l5.6-5.4L9 12l-3 3h11z"/></svg>',
  play:'<svg class="i" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
  medal:'<svg class="i" viewBox="0 0 24 24"><path d="M7 2h4l1 3 1-3h4l-3.4 6.2A7 7 0 1 1 10.4 8.2zm5 8.5a4.8 4.8 0 1 0 0 9.6 4.8 4.8 0 0 0 0-9.6zm0 1.5 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z"/></svg>',
@@ -774,18 +795,18 @@ function info(idx){const w=Math.floor(idx/7)+1,i=idx%7,P=plan(w,i),p=phaseOf(w),
  const date=parse(S.start);date.setDate(date.getDate()+idx);return{...P,w,i,idx,wk,p,t,key:"w"+w+"d"+(i+1),date}}
 const dayIndex=()=>Math.round((today0()-parse(S.start))/864e5);
 const st=k=>S.d[k]||{};
-const nSets=(I,dose)=>{if(I.wk=="C")return PH[I.p].r;const m=dose.match(/(\d+)\s*×/);return m?+m[1]:1};
+const nSets=(I,dose)=>{if(I.wk=="C")return qOn(I)?qRounds(PH[I.p].r):PH[I.p].r;const m=dose.match(/(\d+)\s*×/);return m?(qOn(I)?Math.min(2,+m[1]):+m[1]):1};
 const holdSec=dose=>{const m=dose.match(/×\s*(\d+)(?:–\d+)?\s*s\b/);return m?+m[1]:0};
 const steps=a=>`<ol class="steps">`+a.map(s=>`<li><b>${s[0]}<span class="amt">${s[2]}</span></b><span>${s[1]}</span></li>`).join("")+"</ol>";
 const RP=[10,15,30,45,60,90,120];
 const rSet=()=>S.rs||60,rRnd=()=>S.rr||90;
-const restSec=Z=>Z.kind=="round"?rRnd():rSet();
+const restSec=Z=>{const v=Z.kind=="round"?rRnd():rSet();return Z.q?Math.min(v,Z.kind=="round"?45:30):v};
 const fmtS=x=>x<=120?x+" s":(x%60?Math.floor(x/60)+" min "+x%60+" s":x/60+" min");
 function restPick(kind,val){return `<div class="rp" role="group" aria-label="Rest ${kind=="round"?"between rounds":"between sets"}">${RP.map(v=>`<button class="${v==val?"on":""}" data-rpk="${kind}" data-rpv="${v}" aria-pressed="${v==val}">${v} s</button>`).join("")}<label class="rc"><span>Custom</span><input type="number" min="5" max="600" step="5" inputmode="numeric" data-rpc="${kind}" value="${RP.includes(val)?"":val}" placeholder="seconds" aria-label="Custom rest in seconds" class="${RP.includes(val)?"":"on"}"></label></div>`}
-const ids=I=>["warm",...WO[I.wk].e.map(e=>e[0]),"cool"];
+const ids=I=>["warm",...exList(I).map(e=>e[0]),"cool"];
 const nums=d=>{const m=d.match(/×\s*(\d+)(?:–(\d+))?/)||d.match(/(\d+)(?:–(\d+))?/);return m?[+m[1],+(m[2]||m[1])]:null};
 const isHold=d=>/×\s*\d+(?:–\d+)?\s*s\b/.test(d);
-const doseOf=(I,id)=>{const e=WO[I.wk].e.find(x=>x[0]==id);return e?doseFor(e,I.p,I.w):""};
+const doseOf=(I,id)=>{const e=WO[I.wk].e.find(x=>x[0]==id);return e?dQ(I,doseFor(e,I.p,I.w)):""};
 const setsFor=(I,id)=>nSets(I,doseOf(I,id));
 const filled=a=>(a||[]).filter(v=>v!==""&&v!=null).length;
 function lvCheck(I,id){
@@ -837,13 +858,17 @@ function seg(key,opts){return `<div class="seg${opts.length>4?" g3":""}" role="t
 function ring(done,total){const C=2*Math.PI*40,f=total?done/total:0;
  return `<div class="ring" role="img" aria-label="${done} of ${total} done"><svg viewBox="0 0 92 92"><circle class="bg" cx="46" cy="46" r="40"/><circle class="fg" cx="46" cy="46" r="40" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}"/></svg><span>${done}/${total}<em>done</em></span></div>`}
 
+/* pinned notes: one per exercise, shown on its card, in guided mode, and read out by the coach on the first set */
+const noteOf=id=>((S.notes||{})[id]||"").trim();
+const noteHTML=id=>{const t=noteOf(id);return t?`<div class="pinn">${IC.pin}<span>${esc(t)}</span></div>`:""};
+let NS=null;
 function itemHTML(I,id,name,dose,howHTML,sets){
  const s=st(I.key),x=s.x||{},done=x[id]===true,isEx=!!WO[I.wk].e.find(e=>e[0]==id),alt=isEx&&SW[id],sw=alt&&(s.sw||{})[id];
  const L=(s.l||{})[id]||[],hs=holdSec(dose),n=nums(dose),u=isHold(dose)?"sec":"reps",nm=sw?alt[0]:name,hk=I.key+"|"+id,open=openHow.has(hk);
  const setsH=isEx?`<div class="ib"><div class="sets" role="group" aria-label="Log each ${I.wk=="C"?"round":"set"}">${Array.from({length:sets},(_,j)=>`<label class="sl${L[j]!=null&&L[j]!==""?" on":""}"><span>${I.wk=="C"?"R":"Set "}${j+1}</span><input inputmode="decimal" data-log="${I.key}" data-id="${esc(id)}" data-j="${j}" value="${esc(L[j]??"")}" placeholder="${n?n[0]:"✓"}" aria-label="${esc(nm)} ${I.wk=="C"?"round":"set"} ${j+1}, ${u}"></label>`).join("")}<span class="unit">${u}</span></div></div>`:"";
- const acts=`<div class="acts"><button class="lnk" data-how="${esc(hk)}" aria-expanded="${open}">${open?"Hide":isEx?"How to do it":"Show steps"}</button>${hs&&!sw?`<button class="lnk" data-timer="${hs}" data-name="${esc(nm)}">${IC.clock}${hs} s timer</button>`:""}${isEx?vidBtn(id,dose,nm,sw):""}${alt?`<button class="lnk" data-swap="${I.key}" data-id="${esc(id)}">${IC.swap}${sw?"Use original":"Easier option"}</button>`:""}</div>`;
+ const acts=`<div class="acts"><button class="lnk" data-how="${esc(hk)}" aria-expanded="${open}">${open?"Hide":isEx?"How to do it":"Show steps"}</button>${hs&&!sw?`<button class="lnk" data-timer="${hs}" data-name="${esc(nm)}">${IC.clock}${hs} s timer</button>`:""}${isEx?vidBtn(id,dose,nm,sw):""}${isEx?`<button class="lnk" data-note="${esc(id)}">${IC.pin}${noteOf(id)?"Edit note":"Add note"}</button>`:""}${alt?`<button class="lnk" data-swap="${I.key}" data-id="${esc(id)}">${IC.swap}${sw?"Use original":"Easier option"}</button>`:""}</div>`;
  const how=open?`<div class="howtxt">${sw?`<p>${esc(alt[2])}</p>`:howHTML}</div>`:"";
- return `<div class="item${done?" done":""}"><div class="ih"><input type="checkbox" data-k="${I.key}" data-x="${esc(id)}" ${done?"checked":""} aria-label="${esc(nm)} done"><div class="t"><span class="nm">${esc(nm)}</span><span class="ds">${esc(dose)}${(()=>{const b=isEx&&!sw&&prFor(I,id);return b?` <span class="best">Best ${b.v}${b.u=="s"?" s":""}</span>`:""})()}</span></div></div>${setsH}${acts}${how}${sw?`<div class="swn">Gentler swap for ${esc(name)} · same sets and reps</div>`:""}${isEx?lvl(I,id):""}</div>`;
+ return `<div class="item${done?" done":""}"><div class="ih"><input type="checkbox" data-k="${I.key}" data-x="${esc(id)}" ${done?"checked":""} aria-label="${esc(nm)} done"><div class="t"><span class="nm">${esc(nm)}</span><span class="ds">${esc(dose)}${(()=>{const b=isEx&&!sw&&prFor(I,id);return b?` <span class="best">Best ${b.v}${b.u=="s"?" s":""}</span>`:""})()}</span></div></div>${isEx?noteHTML(id):""}${setsH}${acts}${how}${sw?`<div class="swn">Gentler swap for ${esc(name)} · same sets and reps</div>`:""}${isEx?lvl(I,id):""}</div>`;
 }
 function checkinHTML(w,full){const tw=S.t["w"+w]||{};
  return `<div class="ci"><label>Waist (cm)<input inputmode="decimal" data-t="w${w}" data-f="wa" value="${esc(tw.wa)}" placeholder="—"></label><label>Weight (kg)<input inputmode="decimal" data-t="w${w}" data-f="kg" value="${esc(tw.kg)}" placeholder="—"></label>${full?`<label class="cin">Note<input data-n="w${w}" value="${esc(S.n["w"+w])}" placeholder="How did the week feel?"></label>`:""}</div>`}
@@ -853,6 +878,7 @@ function backupHTML(){return `<div class="panel"><h3>Backup and restore</h3><p>P
  <button class="lnk" data-tog="cp" style="margin-top:4px">${openHow.has("cp")?"Hide copy and paste":"Other way: copy and paste"}</button>${openHow.has("cp")?`<div class="howtxt" style="margin-left:0"><p>Copy your progress as text and keep it in a note. To restore, paste it below.</p><button id="copy">Copy my progress</button><textarea id="paste" placeholder="Paste a copied backup here"></textarea><button id="restore">Restore from pasted text</button></div>`:""}</div>`}
 function sheetRender(){const el=$("#sheet");if(!SH){el.hidden=true;el.innerHTML="";document.body.style.overflow="";return}el.hidden=false;document.body.style.overflow="hidden";
  if(SH=="vid"&&VS){el.innerHTML=`<div class="sbg" data-shx="1"></div><div class="sbox" role="dialog" aria-modal="true" aria-label="${esc(VS.name)} video"><div class="grab"></div><h3>${esc(VS.name)}</h3><div class="vbox">${ytFrame(VS.id,false,VS.name)}</div><p class="muted" style="font-size:13px;margin:0 0 10px">Short form demo from YouTube · needs internet. In guided mode a small player can stay open while you train.</p><div class="row2b"><button data-ext="${ytUrl(VS.id)}">${IC.play}Open in YouTube</button><button class="pri" data-shx="1">Done</button></div></div>`;return}
+ if(SH=="note"&&NS){const t=noteOf(NS);el.innerHTML=`<div class="sbg" data-shx="1"></div><div class="sbox" role="dialog" aria-modal="true" aria-label="Note for ${esc(NS)}"><div class="grab"></div><h3>${IC.pin} Note for ${esc(NS)}</h3><p class="muted" style="margin:2px 0 10px;font-size:14px">Pinned to this exercise. It shows on its card and in guided mode, and the coach reads it out on your first set.</p><textarea id="notetxt" maxlength="200" placeholder="e.g. Keep elbows at 45°, squeeze the glutes at the top">${esc(t)}</textarea><div class="row2b" style="margin-top:14px">${t?`<button data-ndel="1">Remove note</button>`:`<button data-shx="1">Cancel</button>`}<button class="pri" data-nsave="1">Save note</button></div></div>`;setTimeout(()=>{const a=$("#notetxt");if(a&&!t)a.focus()},60);return}
  if(SH=="base"){el.innerHTML=`<div class="sbg" data-shx="1"></div><div class="sbox" role="dialog" aria-modal="true" aria-label="Starting level"><div class="grab"></div>${baseForm()}</div>`;return}
  el.innerHTML=`<div class="sbg" data-shx="1"></div><div class="sbox" role="dialog" aria-modal="true" aria-label="Rest time"><div class="grab"></div><h3>Rest time</h3><p class="muted" style="margin:2px 0 4px;font-size:14px">Used by the rest timer and guided mode, for every workout.</p><div class="lbl">Between sets and exercises</div>${restPick("set",rSet())}<div class="lbl">Between circuit rounds (Workout C)</div>${restPick("round",rRnd())}<button class="big pri" data-shx="1" style="margin-top:20px">Done</button></div>`}
 
@@ -1041,13 +1067,13 @@ const V={
   if(I.i==0&&I.w>1&&sel==null)h+=summaryHTML(I.w-1);
   if(I.i==0||(I.i<=2&&!ciDone(I.w)))h+=ciDone(I.w)&&I.i==0?`<div class="cidone">${IC.check}${ciName(I.w)} done · waist ${esc((S.t["w"+I.w]||{}).wa||"—")} cm · weight ${esc((S.t["w"+I.w]||{}).kg||"—")} kg</div>`:ciCard(I.w);
   if(I.wk){
-   const L=ids(I),dn=L.filter(id=>(s.x||{})[id]===true).length,rv=I.wk=="C"?rRnd():rSet();
-   h+=`<div class="sess"><div class="t"><small>Week ${I.w} · day ${I.i+1}</small><h2>${label[I.k]}</h2><small>${esc(I.k=="O"?"Optional · or a "+I.m+" min walk":I.t)}</small><span class="tag" style="background:${PH[I.p].c}">${I.w>PW?"Keep going · cycle "+cyc(I.w):PH[I.p].n}</span></div>${ring(s.done?L.length:dn,L.length)}</div>`;
+   const L=ids(I),dn=L.filter(id=>(s.x||{})[id]===true).length,q=qOn(I),rv=restSec({kind:I.wk=="C"?"round":"set",q}),R=nSets(I,"");
+   h+=`<div class="sess"><div class="t"><small>Week ${I.w} · day ${I.i+1}</small><h2>${label[I.k]}</h2><small>${esc(q?"Short version · about 15 min":I.k=="O"?"Optional · or a "+I.m+" min walk":I.t)}</small><span class="tag" style="background:${PH[I.p].c}">${I.w>PW?"Keep going · cycle "+cyc(I.w):PH[I.p].n}</span></div>${ring(s.done?L.length:dn,L.length)}</div>`;
    h+=`<button class="big pri go" data-guide="${I.key}">${IC.play}${s.done?"Do it again in guided mode":"Start guided workout"}</button>`;
-   h+=`<div class="qrow"><button class="chip" data-timer="${rv}" data-name="Rest" data-rest="1">${IC.clock}Rest timer · ${fmtS(rv)}</button><button class="chip" data-sheet="rest">Change rest</button></div>`;
-   h+=`<div class="sec"><span>Warm-up</span><span>6 min</span></div>`+itemHTML(I,"warm","Warm-up","9 moves, no rest between",steps(WU),1);
-   h+=`<div class="sec"><span>${I.wk=="C"?"Circuit · "+PH[I.p].r+" rounds":"Main workout"}</span><span>${WO[I.wk].e.length} exercises</span></div><p class="hint">${I.wk=="C"?"All moves back to back, then rest. ":""}Type the reps or seconds you did in each box.</p>`+WO[I.wk].e.map(e=>{const d=doseFor(e,I.p,I.w);return itemHTML(I,e[0],e[0],d+(I.wk=="C"?" per round":""),guideHTML(e[0]),nSets(I,d))}).join("");
-   h+=`<div class="sec"><span>Cool-down</span><span>5 min</span></div>`+itemHTML(I,"cool","Cool-down","6 stretches",steps(CD),1);
+   h+=`<div class="qrow"><button class="chip" data-timer="${rv}" data-name="Rest" data-rest="1">${IC.clock}Rest timer · ${fmtS(rv)}</button><button class="chip" data-sheet="rest">Change rest</button></div><button class="qbtn${q?" on":""}" data-short="${I.key}" aria-pressed="${q}">${IC.bolt}<span><b>${q?"Short version is on":"Short on time? Do the 15-min version"}</b><small>${q?"Key exercises, 2 sets, shorter rests · tap for the full workout":"Key exercises, 2 sets each, quick warm-up and cool-down. Still counts toward your streak."}</small></span></button>`;
+   h+=`<div class="sec"><span>Warm-up</span><span>${q?"2–3":6} min</span></div>`+itemHTML(I,"warm","Warm-up",wuOf(I).length+" moves, no rest between",steps(wuOf(I)),1);
+   h+=`<div class="sec"><span>${I.wk=="C"?"Circuit · "+R+" round"+(R>1?"s":""):"Main workout"}</span><span>${exList(I).length} exercises</span></div><p class="hint">${I.wk=="C"?"All moves back to back, then rest. ":""}Type the reps or seconds you did in each box.</p>`+exList(I).map(e=>{const d=dQ(I,doseFor(e,I.p,I.w));return itemHTML(I,e[0],e[0],d+(I.wk=="C"?" per round":""),guideHTML(e[0]),nSets(I,d))}).join("");
+   h+=`<div class="sec"><span>Cool-down</span><span>${q?2:5} min</span></div>`+itemHTML(I,"cool","Cool-down",cdOf(I).length+" stretches",steps(cdOf(I)),1);
    h+=`<button class="big ${s.done?"ghost":"soft"}" data-whole="${I.key}">${s.done?"Done · tap to undo":"Mark whole workout done"}</button>`;
   }else if(I.k=="R"){
    if(TESTW.includes(I.w))h+=testCard(I.w);
@@ -1070,7 +1096,7 @@ const V={
  workouts(){const k=SUB.workouts;
   return seg("workouts",[["A","Workout A"],["B","Workout B"],["C","Workout C"]])+`<p class="sub2">${WO[k].s.replace(/([^.])$/,"$1.")}${k=="C"?" 2 rounds in weeks 1–4, 3 in weeks 5–8, 4 from week 9.":""} After week 16, each 4-week cycle adds 2 reps (or 10 s on holds).</p>`+
   WO[k].e.map(e=>{const cp=phaseOf(Math.min(NW,Math.max(1,Math.floor(dayIndex()/7)+1))),key="lv|"+k+e[0],all=openHow.has(key),pr=k=="C"?" per round":"";
-   return `<div class="ex"><div class="exh"><h4>${e[0]}</h4></div><span class="now2">Your level · ${esc(doseFor(e,cp,Math.max(1,Math.floor(dayIndex()/7)+1)))}${pr}</span><p>${HOW[e[0]]}</p>${TIPS[e[0]]?`<ul class="tips"><li class="do">${IC.check}<span>${esc(TIPS[e[0]][0])}</span></li><li class="no">${IC.x}<span>${esc(TIPS[e[0]][1])}</span></li></ul>`:""}${all?`<div class="lv">${e[1].map((x,j)=>`<div class="${Math.min(3,lvOf(e,cp,Math.max(1,Math.floor(dayIndex()/7)+1)))==j?"cur":""}"><span>Level ${j+1}</span>${x}${pr}</div>`).join("")}</div>`:""}<div class="acts" style="margin-left:0"><button class="lnk" data-how="${esc(key)}" aria-expanded="${all}">${all?"Hide levels":"All 4 levels"}</button>${vidBtn(e[0],doseFor(e,cp,Math.max(1,Math.floor(dayIndex()/7)+1)),e[0],false)}${SW[e[0]]?`<span class="alt">Easier option: ${SW[e[0]][0]}</span>`:""}</div></div>`}).join("");
+   return `<div class="ex"><div class="exh"><h4>${e[0]}</h4></div><span class="now2">Your level · ${esc(doseFor(e,cp,Math.max(1,Math.floor(dayIndex()/7)+1)))}${pr}</span><p>${HOW[e[0]]}</p>${noteHTML(e[0])}${TIPS[e[0]]?`<ul class="tips"><li class="do">${IC.check}<span>${esc(TIPS[e[0]][0])}</span></li><li class="no">${IC.x}<span>${esc(TIPS[e[0]][1])}</span></li></ul>`:""}${all?`<div class="lv">${e[1].map((x,j)=>`<div class="${Math.min(3,lvOf(e,cp,Math.max(1,Math.floor(dayIndex()/7)+1)))==j?"cur":""}"><span>Level ${j+1}</span>${x}${pr}</div>`).join("")}</div>`:""}<div class="acts" style="margin-left:0"><button class="lnk" data-how="${esc(key)}" aria-expanded="${all}">${all?"Hide levels":"All 4 levels"}</button>${vidBtn(e[0],doseFor(e,cp,Math.max(1,Math.floor(dayIndex()/7)+1)),e[0],false)}<button class="lnk" data-note="${esc(e[0])}">${IC.pin}${noteOf(e[0])?"Edit note":"Add note"}</button>${SW[e[0]]?`<span class="alt">Easier option: ${SW[e[0]][0]}</span>`:""}</div></div>`}).join("");
  },
  warmup(){const k=SUB.warmup,M={warm:["Warm-up · 6 min","Before every workout, in order, no rest between moves.",WU],cool:["Cool-down · 5 min","After every workout. Relax into each stretch, no bouncing.",CD],desk:["Desk break · 2 min","Every 1–2 hours at work.",DESK]}[k];
   return seg("warmup",[["warm","Warm-up"],["cool","Cool-down"],["desk","Desk break"]])+`<div class="panel"><h3>${M[0]}</h3><p>${M[1]}</p>${steps(M[2])}</div>`;
@@ -1099,7 +1125,7 @@ const V={
  settings(){
   return `<div class="lead2"><h2>Settings</h2></div>${appearanceHTML()}
   <div class="panel"><h3>Plan</h3><div class="srow"><span><b>Starting level</b><small>${baseSummary()}</small></span><button class="btn2 sm" data-sheet="base">${S.base?"Change":"Set"}</button></div><label class="srow"><span><b>Start date</b><small>Day 1 of week 1</small></span><input type="date" id="start" value="${esc(S.start)}"></label><div class="srow"><span><b>Weekly check-in</b><small>Every ${esc(parse(S.start).toLocaleDateString("en-IN",{weekday:"long"}))} morning, from ${esc(fmt(parse(S.start)))} · no end date</small></span></div><div class="srow"><span><b>Fitness tests</b><small>${TESTW.slice(0,4).map(w=>esc(fmt(tDate(w)))).join(" · ")}, then every 6 weeks</small></span></div><div class="srow"><span><b>Saving</b><small id="sync">${esc(syncTxt)}</small></span></div></div>
-  <div class="panel"><h3>Workouts</h3><div class="lbl">Rest between sets and exercises</div>${restPick("set",rSet())}<div class="lbl">Rest between circuit rounds</div>${restPick("round",rRnd())}<label class="srow" style="margin-top:8px"><span><b>Voice coach</b><small>Speaks cues in guided mode</small></span><input type="checkbox" class="sw" id="voice" ${S.voice!==false?"checked":""}></label><label class="srow"><span><b>Motivation lines</b><small>The coach cheers you on during rests and halfway through holds</small></span><input type="checkbox" class="sw" id="mot" ${S.mot!==false?"checked":""}></label>${vcSupported()?`<label class="srow"><span><b>Voice commands</b><small>In guided mode, say “done”, “skip” or “back”, and “start” / “stop” for timers. Uses the microphone.</small></span><input type="checkbox" class="sw" id="vcmd" ${S.vcmd!==false?"checked":""}></label>`:""}</div>
+  <div class="panel"><h3>Workouts</h3><div class="lbl">Rest between sets and exercises</div>${restPick("set",rSet())}<div class="lbl">Rest between circuit rounds</div>${restPick("round",rRnd())}<label class="srow" style="margin-top:8px"><span><b>Voice coach</b><small>Speaks cues in guided mode</small></span><input type="checkbox" class="sw" id="voice" ${S.voice!==false?"checked":""}></label><label class="srow"><span><b>Motivation lines</b><small>The coach cheers you on during rests and halfway through holds</small></span><input type="checkbox" class="sw" id="mot" ${S.mot!==false?"checked":""}></label><label class="srow"><span><b>Tempo counting</b><small>On squats, push-ups, rows, glute bridges, lunges and calf raises, the coach counts slow reps out loud (3 s down, then up) and fills in your reps. Start it from the set screen in guided mode.</small></span><input type="checkbox" class="sw" id="tempo" ${S.tempo?"checked":""}></label>${vcSupported()?`<label class="srow"><span><b>Voice commands</b><small>In guided mode, say “done”, “skip” or “back”, and “start” / “stop” for timers. Uses the microphone.</small></span><input type="checkbox" class="sw" id="vcmd" ${S.vcmd!==false?"checked":""}></label>`:""}</div>
   ${remHTML()}${backupHTML()}${secHTML()}
   <p class="muted foot">Check with a doctor before starting if you have heart problems, high blood pressure, a recent injury or ongoing pain.</p>`;
  }
@@ -1227,6 +1253,7 @@ document.addEventListener("change",e=>{
  if(t.id=="voice"){S.voice=t.checked;save();if(t.checked)speak("Voice coach on");else hush();return}
  if(t.id=="vcmd"){S.vcmd=t.checked;save();return}
  if(t.id=="mot"){S.mot=t.checked;save();return}
+ if(t.id=="tempo"){S.tempo=t.checked;save();if(t.checked&&S.voice===false)toast("Turn on the voice coach to hear the count");return}
  if(t.id=="impf"&&t.files&&t.files[0]){readImport(t.files[0]);t.value="";return}
  if(t.dataset.rpc){const v=Math.round(+t.value);if(v>=5&&v<=600)setRest(t.dataset.rpc,v);return}
  if(t.dataset.log){hap();const k=t.dataset.log;checkPR(kinfo(k),t.dataset.id,t.value);upd(k,s=>logSet(s,kinfo(k),t.dataset.id,+t.dataset.j,t.value));return}
@@ -1272,6 +1299,9 @@ document.addEventListener("click",async e=>{
  if(D.k2!==undefined){lockKey(D.k2);return}
  if(D.g){gAct(D.g,b);return}
  if(D.swap){const id=D.id;upd(D.swap,s=>{s.sw[id]=!s.sw[id]});return}
+ if(D.short){hap();const k=D.short,I=kinfo(k);upd(k,s=>{s.q=!s.q;s.done=false;for(const e of WO[I.wk].e){const id=e[0],L=s.l[id];if(filled(L))s.x[id]=filled(L)>=setsFor(I,id)}});toast(st(k).q?"15-min version on":"Back to the full workout");return}
+ if(D.note){hap();NS=D.note;SH="note";sheetRender();return}
+ if(D.nsave||D.ndel){const t=D.ndel?"":($("#notetxt").value||"").trim().slice(0,200);S.notes=Object.assign({},S.notes);if(t)S.notes[NS]=t;else delete S.notes[NS];save();SH=null;sheetRender();redraw();if(G)gRender();toast(t?"Note pinned":"Note removed");return}
  if(D.guide){openGuide(D.guide);return}
  if(D.ics!==undefined){addCal(b);return}
  if(D.set){const n=+D.set,id=D.id;upd(D.k,s=>{const c=s.s[id]||0;s.s[id]=c==n?n-1:n;
@@ -1413,15 +1443,16 @@ function awake(on){const K=NP("KeepAwake");if(!K)return;try{(on?K.keepAwake():K.
   if(cur()!="today"){location.hash="today";return}
   if(sel!=null){sel=null;draw();scrollTo(0,0);return}
   A.minimizeApp()})}catch(e){}}})();
-function speak(t){if(S.voice===false)return;const P=NP("TextToSpeech"),end=vcTalk(t);
- if(P){try{P.stop().catch(()=>{}).finally(()=>P.speak({text:t,lang:"en-IN",rate:1,pitch:1,volume:1}).catch(()=>{}).finally(end))}catch(e){end()}return}
+function speak(t,free){if(S.voice===false)return;const P=NP("TextToSpeech"),end=free?()=>{}:vcTalk(t),rate=free?1.15:1;
+ if(P){try{P.stop().catch(()=>{}).finally(()=>P.speak({text:t,lang:"en-IN",rate,pitch:1,volume:1}).catch(()=>{}).finally(end))}catch(e){end()}return}
  try{const ss=window.speechSynthesis;if(!ss){end();return}ss.cancel();const u=new SpeechSynthesisUtterance(t),vs=voices.length?voices:ss.getVoices();
-  u.voice=vs.find(v=>/en[-_]IN/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;u.lang=u.voice?u.voice.lang:"en-IN";u.rate=1;u.onend=u.onerror=end;ss.speak(u)}catch(e){end()}}
+  u.voice=vs.find(v=>/en[-_]IN/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;u.lang=u.voice?u.voice.lang:"en-IN";u.rate=rate;u.onend=u.onerror=end;ss.speak(u)}catch(e){end()}}
 function hush(){vcTalkEnd();const P=NP("TextToSpeech");if(P){try{P.stop().catch(()=>{})}catch(e){}}try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}}
 function say(Z,I,s){const sw=(s.sw||{})[Z.id],nm=sw?SW[Z.id][0]:(Z.dose.includes(" · ")?Z.dose.split(" · ")[0]:Z.id),n=nums(Z.dose),hold=isHold(Z.dose),side=/per side/.test(Z.dose)?" per side":"";
  const tg=n?(n[0]==n[1]?n[0]:n[0]+" to "+n[1])+(hold?" seconds":/taps/.test(Z.dose)?" taps":I.wk=="C"&&!/×/.test(Z.dose)?"":" reps")+side:"";
  const head=I.wk=="C"?(Z.k==0?"Round "+(Z.j+1)+" of "+Z.n+". ":""):"Set "+(Z.j+1)+" of "+Z.n+". ";
- return head+nm+". "+tg+"."+(hold?(vcOn()?" Say start when you're in position, and stop when you're done.":" Tap start when you're in position."):"")}
+ const nt=Z.j==0?noteOf(Z.id):"",tp=!hold&&G&&tFor(Z);
+ return head+nm+". "+tg+"."+(nt?" Your note: "+nt+(/[.!?]$/.test(nt)?"":"."):"")+(hold?(vcOn()?" Say start when you're in position, and stop when you're done.":" Tap start when you're in position."):tp?(vcOn()?" Say start for the tempo count.":" Tap start for the tempo count."):"")}
 function sayMv(Z){const W=Z.part=="warm",vc=vcOn();
  let t=Z.i==0?(W?"Let's start with the warm-up. "+Z.n+" moves, no rest between. ":"Great work. Time to cool down. "+Z.n+" slow stretches. "):"";
  t+=(W?"Move ":"Stretch ")+(Z.i+1)+" of "+Z.n+". "+Z.name+". "+spkDose(Z.dose)+".";
@@ -1496,13 +1527,14 @@ function vcRun(c){const Z=G.steps[G.i],hold=Z.t=="set"&&isHold(Z.dose);let ok=tr
  else if(c.a=="start"){
   if(Z.t=="mv"&&Z.sec&&!G.mt)act=()=>gAct("mvt");
   else if(hold&&!G.hold)act=()=>gAct("hold");
+  else if(Z.t=="set"&&!hold&&tFor(Z)&&!G.tp)act=()=>gAct("tempo");
   else if(Z.t=="rest")act=()=>gAct("skip");
   else ok=false}
  else{ // done or stop
   if(Z.t=="rest")act=()=>gAct("skip");
   else if(Z.t=="end")act=()=>gAct("finish");
   else if(Z.t=="mv")act=()=>{G.mt=null;gAct("mvdone")};
-  else if(Z.t=="set")act=()=>{if(G.hold)gAct("hold");else if(c.n!=null){const i=$("#gval");if(i){i.value=c.n;G.val=String(c.n)}}gAct("done")}}
+  else if(Z.t=="set")act=()=>{if(G.hold)gAct("hold");else if(G.tp){/* "done" reads the count */}else if(c.n!=null){const i=$("#gval");if(i){i.value=c.n;G.val=String(c.n)}}gAct("done")}}
  VC.heard=c.a=="done"&&c.n!=null?"done "+c.n:c.a;VC.ok=ok;VC.heardT=Date.now();setTimeout(vcPaint,2700);
  if(act)act();else{hap("err");vcPaint()}}
 function vcHint(){const Z=G.steps[G.i];
@@ -1510,6 +1542,7 @@ function vcHint(){const Z=G.steps[G.i];
  if(Z.t=="end")return "Say “done” to finish and save";
  if(Z.t=="mv")return Z.sec?(G.mt?"Say “stop” to finish and move on":"Say “start” for the timer · “done” · “skip” · “back”"):"Say “done” · “skip” · “back”";
  if(isHold(Z.dose))return G.hold?"Say “stop” when you're done":"Say “start” to begin the timer · “skip” · “back”";
+ if(tFor(Z))return G.tp?"Say “done” or “stop” to finish the set":"Say “start” for the tempo count · “done” · “skip”";
  return "Say “done” or “done 12” · “skip” · “back”"}
 function vcPaint(){if(!G)return;const el=$("#gvc"),mb=$("#gmic"),on=vcOn(),live=on&&!VC.talking&&!VC.msg&&(!!vcPlug()||VC.live);
  if(mb){mb.innerHTML=on?IC.mic:IC.micoff;mb.setAttribute("aria-pressed",String(on));mb.setAttribute("aria-label",on?"Turn voice commands off":"Turn voice commands on");mb.classList.toggle("live",live)}
@@ -1528,10 +1561,10 @@ const mvSec=d=>{let m=d.match(/(\d+)\s*min\b/);if(m)return +m[1]*60;m=d.match(/(
 const mvSteps=(part,L)=>L.map((m,i)=>({t:"mv",part,i,n:L.length,name:m[0],how:m[1],dose:m[2],sec:mvSec(m[2]),side:/per side/.test(m[2])}));
 const mvTot=Z=>Z.sec*(Z.side?2:1),mmss=s=>Math.floor(s/60)+":"+pad(s%60);
 const spkDose=d=>d.replace(/(\d+)–(\d+)/g,"$1 to $2").replace(/(\d+)\s*s\b/g,"$1 seconds").replace(/(\d+)\s*min\b/g,(m,n)=>n+(n=="1"?" minute":" minutes"));
-function buildSteps(I){const out=mvSteps("warm",WU),E=WO[I.wk].e;
- if(I.wk=="C"){const R=PH[I.p].r;for(let r=0;r<R;r++){E.forEach((e,k)=>out.push({t:"set",id:e[0],j:r,n:R,k,dose:doseFor(e,I.p,I.w)}));if(r<R-1)out.push({t:"rest",kind:"round",msg:"Round "+(r+2)+" of "+R+" next"})}}
- else E.forEach((e,k)=>{const dd=doseFor(e,I.p,I.w),n=nSets(I,dd);for(let j=0;j<n;j++){out.push({t:"set",id:e[0],j,n,k,dose:dd});if(j<n-1)out.push({t:"rest",kind:"set",msg:"Set "+(j+2)+" of "+n+" next"})}if(k<E.length-1)out.push({t:"rest",kind:"set",msg:"Next: "+((st(I.key).sw||{})[E[k+1][0]]?SW[E[k+1][0]][0]:E[k+1][0])})});
- out.push(...mvSteps("cool",CD),{t:"end"});return out}
+function buildSteps(I){const out=mvSteps("warm",wuOf(I)),E=exList(I),q=qOn(I);
+ if(I.wk=="C"){const R=nSets(I,"");for(let r=0;r<R;r++){E.forEach((e,k)=>out.push({t:"set",id:e[0],j:r,n:R,k,dose:doseFor(e,I.p,I.w)}));if(r<R-1)out.push({t:"rest",kind:"round",q,msg:"Round "+(r+2)+" of "+R+" next"})}}
+ else E.forEach((e,k)=>{const dd=dQ(I,doseFor(e,I.p,I.w)),n=nSets(I,dd);for(let j=0;j<n;j++){out.push({t:"set",id:e[0],j,n,k,dose:dd});if(j<n-1)out.push({t:"rest",kind:"set",q,msg:"Set "+(j+2)+" of "+n+" next"})}if(k<E.length-1)out.push({t:"rest",kind:"set",q,msg:"Next: "+((st(I.key).sw||{})[E[k+1][0]]?SW[E[k+1][0]][0]:E[k+1][0])})});
+ out.push(...mvSteps("cool",cdOf(I)),{t:"end"});return out}
 /* guided-mode video: a small floating player that keeps playing while you train (Android). During rest it previews the next move. */
 function gVidBtn(Z,sw,nm){if(!isNat())return `<p class="gvp">${vidBtn(Z.id,Z.dose,nm,sw,"tbtn gvb","Watch how")}</p>`;
  if(sw||!vidFor(Z.id,Z.dose))return `<p class="gvp">${vidBtn(Z.id,Z.dose,nm,true,"tbtn gvb")}</p>`;
@@ -1563,7 +1596,7 @@ const mOn=()=>S.mot!==false;
 /* picks lines in a shuffled order, so nothing repeats until the whole list has been used */
 function pickLine(L,key){G.cq=G.cq||{};let q=G.cq[key];if(!q||!q.length){q=G.cq[key]=L.map((_,i)=>i).sort(()=>Math.random()-.5)}return L[q.pop()]}
 /* the line for a rest: milestones first (halfway, last exercise, last round), otherwise a random cheer */
-function restLine(){const Z=G.steps[G.i],nx=G.steps.slice(G.i+1).find(x=>x.t=="set"),prev=G.steps.slice(0,G.i).reverse().find(x=>x.t=="set"),E=WO[G.I.wk].e;
+function restLine(){const Z=G.steps[G.i],nx=G.steps.slice(G.i+1).find(x=>x.t=="set"),prev=G.steps.slice(0,G.i).reverse().find(x=>x.t=="set"),E=exList(G.I);
  const pc=G.i/(G.steps.length-1);
  if(!G.half&&pc>=.5){G.half=1;return "You're halfway through the workout. Keep it going!"}
  if(Z.kind=="round"&&nx&&nx.j==nx.n-1)return "Last round coming up. Give it everything you've got!";
@@ -1572,11 +1605,28 @@ function restLine(){const Z=G.steps[G.i],nx=G.steps.slice(G.i+1).find(x=>x.t=="s
  if(prev&&G.I.wk!="C"&&prev.j==prev.n-1&&Math.random()<.5){const s=st(G.I.key),nm=(s.sw||{})[prev.id]?SW[prev.id][0]:prev.id;return nm+" done. Nice work! "+pickLine(CHEER,"c")}
  return pickLine(CHEER,"c")}
 
+const tOn=()=>!!S.tempo&&S.voice!==false;
+const tFor=Z=>Z&&Z.t=="set"&&tOn()&&G.I.wk!="C"&&!isHold(Z.dose)&&!(st(G.k).sw||{})[Z.id]&&nums(Z.dose)?TEMPO[Z.id]||null:null;
+/* one beat per second: "Lower, 2, 3, Up 1" … counts up to the target, offers to keep going to the top of the range, then stops.
+   Per-side moves count one side, say "switch sides", then count the other. The reps box fills in as you go. */
+function tpStart(Z){const n=nums(Z.dose);G.tp={seq:tFor(Z),b:0,rep:0,lo:n[0],hi:n[1],sides:/per side/.test(Z.dose)?2:1,side:1,wait:2,d1:0};G.tpEnd=false;speak("Ready",true);gRender()}
+function tpStop(){const T=G.tp;if(!T)return;G.val=String(T.sides==2&&T.side==2?(T.rep?Math.min(T.d1,T.rep):T.d1):T.rep||($("#gval")||{}).value||"");G.tp=null}
+function tpTick(){const T=G&&G.tp;if(!T)return;
+ if(T.wait>0){T.wait--;return}
+ const L=T.seq.length,i=T.b%L;T.b++;
+ if(i<L-1){speak(T.seq[i],true);return}
+ T.rep++;G.val=String(T.rep);const v=$("#gval");if(v)v.value=T.rep;const c=$("#gtpc");if(c)c.textContent=(T.sides==2?"Side "+T.side+" · ":"")+"rep "+T.rep;
+ speak(T.seq[i]+", "+T.rep,true);
+ const fin=T.sides==2?T.side==2&&T.rep>=T.lo:T.rep>=T.hi;
+ if(T.sides==2&&T.side==1&&T.rep>=T.lo){T.d1=T.rep;T.side=2;T.rep=0;T.b=0;T.wait=3;setTimeout(()=>{if(G&&G.tp===T)speak("Switch sides")},900);return}
+ if(fin){tpStop();G.tpEnd=true;clearInterval(gInt);setTimeout(()=>{if(G)speak(vcOn()?"Great set! Say done when you're ready.":"Great set! Tap set done.")},900);gRender();return}
+ if(T.rep==T.lo&&T.hi>T.lo){T.wait=3;setTimeout(()=>{if(G&&G.tp===T)speak("That's "+T.rep+". Keep going if you can.")},900)}}
+
 /* tick off the warm-up or cool-down once you've done at least one of its moves */
 function mvMark(part){if((G.mvc[part]||0)>0)gUpd(s=>{s.x[part]=true})}
-function gNext(){G.i=Math.min(G.steps.length-1,G.i+1);G.val=null;G.hold=null;G.mt=null;G.mtEnd=false;if(G.steps[G.i].t=="rest")G.rest={t0:Date.now(),extra:0,line:mOn()?restLine():""};gRender();$("#guide").scrollTo(0,0)}
+function gNext(){G.i=Math.min(G.steps.length-1,G.i+1);G.val=null;G.hold=null;G.mt=null;G.mtEnd=false;G.tp=null;G.tpEnd=false;if(G.steps[G.i].t=="rest")G.rest={t0:Date.now(),extra:0,line:mOn()?restLine():""};gRender();$("#guide").scrollTo(0,0)}
 function gRender(){
- clearInterval(gInt);const Z=G.steps[G.i],I=G.I,s=st(I.key),E=WO[I.wk].e,pc=Math.round(G.i/(G.steps.length-1)*100);
+ clearInterval(gInt);const Z=G.steps[G.i],I=G.I,s=st(I.key),E=exList(I),pc=Math.round(G.i/(G.steps.length-1)*100);
  let body="",bar="";
  if(Z.t=="mv"){const W=Z.part=="warm",last=Z.i==Z.n-1,tot=mvTot(Z),nx=G.steps[G.i+1];
   const left=G.mt?Math.max(0,G.mt.dur-Math.floor((Date.now()-G.mt.t0)/1000)):tot;
@@ -1593,10 +1643,13 @@ function gRender(){
    if(l<=0){G.mt=null;G.mtEnd=true;beep();setTimeout(()=>speak(vcOn()?"Time. Say done for the next "+(W?"move.":"stretch."):"Time. Tap done for the next "+(W?"move.":"stretch.")),400);gRender()}},250)}
  else if(Z.t=="set"){const sw=(s.sw||{})[Z.id],alt=SW[Z.id],nm=sw?alt[0]:Z.id,n=nums(Z.dose),hold=isHold(Z.dose),L=(s.l||{})[Z.id]||[],v=G.val!=null?G.val:(L[Z.j]||(n?n[0]:""));
   const tag=I.wk=="C"?`Round ${Z.j+1} of ${Z.n} · move ${Z.k+1} of ${E.length}`:`Exercise ${Z.k+1} of ${E.length} · set ${Z.j+1} of ${Z.n}`;
-  body=`<span class="gk">${tag}</span><h2>${esc(nm)}</h2><div class="gd">${esc(Z.dose)}${I.wk=="C"?" this round":""}</div>${gVidBtn(Z,sw,nm)}<div class="gh">${esc(sw?alt[2]:HOW[Z.id])}${!sw&&TIPS[Z.id]?`<br><b class="gtip">Tip:</b> ${esc(TIPS[Z.id][0])}`:""}</div>
+  body=`<span class="gk">${tag}</span><h2>${esc(nm)}</h2><div class="gd">${esc(Z.dose)}${I.wk=="C"?" this round":""}</div>${gVidBtn(Z,sw,nm)}<div class="gh">${esc(sw?alt[2]:HOW[Z.id])}${!sw&&TIPS[Z.id]?`<br><b class="gtip">Tip:</b> ${esc(TIPS[Z.id][0])}`:""}</div>${noteOf(Z.id)?`<div class="gpin">${noteHTML(Z.id)}</div>`:""}
+  ${tFor(Z)?`<button class="hold${G.tp?" on":""}" data-g="tempo">${G.tp?"Stop tempo count":G.tpEnd?"Count again":"Start tempo count · 3 s down"}</button><p class="gtp" id="gtpc">${G.tp?(G.tp.sides==2?"Side "+G.tp.side+" · ":"")+"rep "+G.tp.rep:G.tpEnd?"Set counted ✓":""}</p>`:""}
   ${hold?`<button class="hold${G.hold?" on":""}" data-g="hold" id="ghold">${G.hold?"Stop · 0 s":"Start "+n[0]+" s hold timer"}</button>`:""}
   <div class="gstep"><button data-g="minus" aria-label="Less">−</button><input id="gval" inputmode="decimal" value="${esc(v)}" aria-label="${hold?"Seconds held":"Reps done"}"><button data-g="plus" aria-label="More">+</button></div><div class="glab">${hold?"Seconds held":"Reps done"}${/per side/.test(Z.dose)?" (per side)":""}</div>
-  ${alt?`<p style="text-align:center;margin-top:16px"><button class="tbtn" data-g="swap" style="margin:0 auto">${IC.swap}${sw?"Back to "+esc(Z.id):"Easier option: "+esc(alt[0])}</button></p>`:""}`;
+  ${alt?`<p style="text-align:center;margin-top:16px"><button class="tbtn" data-g="swap" style="margin:0 auto">${IC.swap}${sw?"Back to "+esc(Z.id):"Easier option: "+esc(alt[0])}</button></p>`:""}
+  <p style="text-align:center;margin-top:10px"><button class="tbtn" data-note="${esc(Z.id)}" style="margin:0 auto">${IC.pin}${noteOf(Z.id)?"Edit note":"Pin a note to this exercise"}</button></p>`;
+  if(G.tp)gInt=setInterval(tpTick,1000);
   bar=`<button data-g="prev" aria-label="Back">‹</button><button data-g="skip">Skip</button><button class="pri" data-g="done">${I.wk=="C"&&Z.k<E.length-1?"Done · next move":"Set done"}</button>`;
   if(G.hold)gInt=setInterval(()=>{const e=Math.floor((Date.now()-G.hold)/1000),b=$("#ghold");if(b)b.textContent="Stop · "+e+" s";
    if(mOn()&&n&&n[0]>=30&&e==Math.floor(n[0]/2)&&!G.hh){G.hh=1;speak(pickLine(PUSH,"p"))}
@@ -1611,7 +1664,7 @@ function gRender(){
   bar=`<button data-g="prev">Back</button><button class="pri" data-g="finish">Finish and save</button>`}
  if(G.spoke!==G.i){G.spoke=G.i;
   speak(Z.t=="mv"?sayMv(Z):Z.t=="end"?(mOn()?"Workout complete! You did it. That's one more workout in the bank. Well done!":"Workout complete. Well done!"):Z.t=="rest"?(G.rest.line&&restSec(Z)+G.rest.extra<18?(G.rest.sm=1,G.rest.line+" "):"")+"Rest "+restSec(Z)+" seconds."+((()=>{const nx=G.steps.slice(G.i+1).find(x=>x.t=="set");return nx?" Next up, "+((s.sw||{})[nx.id]?SW[nx.id][0]:nx.id)+".":""})()):(mOn()&&Z.t=="set"&&G.i>0&&G.steps[G.i-1].t=="mv"?"Warm-up done. Your body is ready. Let's go! ":"")+say(Z,I,s))}
- $("#guide").innerHTML=`<div class="gtop"><button data-g="close" aria-label="Close guided mode">✕</button><b>${label[I.k]} · week ${I.w}</b><button data-g="voice" aria-label="${S.voice===false?"Turn voice coach on":"Turn voice coach off"}" aria-pressed="${S.voice!==false}">${S.voice===false?IC.mute:IC.spk}</button>${vcSupported()?`<button data-g="mic" id="gmic" class="mic" aria-label="${vcOn()?"Turn voice commands off":"Turn voice commands on"}" aria-pressed="${vcOn()}">${vcOn()?IC.mic:IC.micoff}</button>`:""}<span>${pc}%</span></div><div class="gp"><i style="width:${pc}%"></i></div><div class="gbody">${body}</div><div class="gbar"><p class="gvc" id="gvc" hidden></p><div>${bar}</div></div>`;
+ $("#guide").innerHTML=`<div class="gtop"><button data-g="close" aria-label="Close guided mode">✕</button><b>${label[I.k]} · ${qOn(I)?"15-min version":"week "+I.w}</b><button data-g="voice" aria-label="${S.voice===false?"Turn voice coach on":"Turn voice coach off"}" aria-pressed="${S.voice!==false}">${S.voice===false?IC.mute:IC.spk}</button>${vcSupported()?`<button data-g="mic" id="gmic" class="mic" aria-label="${vcOn()?"Turn voice commands off":"Turn voice commands on"}" aria-pressed="${vcOn()}">${vcOn()?IC.mic:IC.micoff}</button>`:""}<span>${pc}%</span></div><div class="gp"><i style="width:${pc}%"></i></div><div class="gbody">${body}</div><div class="gbar"><p class="gvc" id="gvc" hidden></p><div>${bar}</div></div>`;
  gPlayer();vcPaint();
 }
 function gAct(a,b){const Z=G&&G.steps[G.i];if(!G)return;
@@ -1619,7 +1672,7 @@ function gAct(a,b){const Z=G&&G.steps[G.i];if(!G)return;
  if(a=="vid"){hap();G.vid=!G.vid;S.gvid=G.vid;save();gRender();return}
  if(a=="vbig"){G.vbig=!G.vbig;gPlayer();return}
  if(a=="mark"){const id=b.dataset.id;gUpd(s=>{s.x[id]=true});gNext();return}
- if(a=="prev"){if(G.i>0){G.i--;while(G.i>0&&G.steps[G.i].t=="rest")G.i--;G.val=null;G.hold=null;G.mt=null;G.mtEnd=false;gRender()}return}
+ if(a=="prev"){if(G.i>0){G.i--;while(G.i>0&&G.steps[G.i].t=="rest")G.i--;G.val=null;G.hold=null;G.mt=null;G.mtEnd=false;G.tp=null;G.tpEnd=false;gRender()}return}
  if(a=="skip"){if(Z.t=="mv"&&Z.i==Z.n-1)mvMark(Z.part);gNext();return}
  if(a=="mic"){hap();if(vcOn()){S.vcmd=false;vcStop()}else{S.vcmd=true;VC.msg="";vcStart()}save();gRender();return}
  if(a=="mvt"){hap();if(G.mt){G.mt=null}else{G.mt={t0:Date.now(),dur:mvTot(Z)};G.mtEnd=false;speak("Go")}gRender();return}
@@ -1628,9 +1681,10 @@ function gAct(a,b){const Z=G&&G.steps[G.i];if(!G)return;
  if(a=="add15"){G.rest.extra+=15;G.rest.s10=0;G.rest.s3=0;return}
  if(a=="voice"){S.voice=S.voice===false;if(S.voice===false)hush();else speak("Voice coach on");save();gRender();return}
  if(a=="minus"||a=="plus"){const i=$("#gval"),step=isHold(Z.dose)?5:1;i.value=Math.max(0,(parseFloat(i.value)||0)+(a=="plus"?step:-step));G.val=i.value;return}
+ if(a=="tempo"){hap();if(G.tp){tpStop();gRender()}else tpStart(Z);return}
  if(a=="hold"){if(!G.hold){G.hold=Date.now();G.hb=0;G.h10=0;G.hh=0;speak("Go");G.val=$("#gval").value;gRender()}else{G.val=String(Math.floor((Date.now()-G.hold)/1000));G.hold=null;gRender()}return}
  if(a=="swap"){G.val=$("#gval").value;gUpd(s=>{s.sw[Z.id]=!s.sw[Z.id]});gRender();return}
- if(a=="done"){hap("med");const v=($("#gval").value||"").trim()||"✓";checkPR(G.I,Z.id,v);gUpd(s=>logSet(s,G.I,Z.id,Z.j,v));gNext();return}
+ if(a=="done"){hap("med");if(G.tp){tpStop();const i=$("#gval");if(i)i.value=G.val}const v=($("#gval").value||"").trim()||"✓";checkPR(G.I,Z.id,v);gUpd(s=>logSet(s,G.I,Z.id,Z.j,v));gNext();return}
  if(a=="finish"){hap("ok");const k=G.k,was=G.was;gUpd(s=>{s.done=true});closeGuide();finish(k,was)}
 }
 /* backup files */
