@@ -344,6 +344,12 @@ h2{letter-spacing:-.01em}
 .pinn{display:flex;gap:8px;align-items:flex-start;margin:8px 0 2px;padding:8px 11px;border-radius:12px;background:light-dark(#fff6d6,#3b3317);color:light-dark(#5c4a00,#f5e3a3);font-size:14px;font-weight:600;line-height:1.35}
 .pinn .i{flex:none;width:16px;height:16px;margin-top:1px}
 .gpin{max-width:520px;margin:12px auto 0}
+.mmfig{display:flex;justify-content:center;gap:18px;margin:6px 0 4px}.mmf{margin:0;text-align:center}.mmf svg{width:130px;height:auto;display:block}
+.mmfig.sm .mmf svg{width:96px}.mmf figcaption{font-size:12px;font-weight:700;color:var(--soft);margin-top:2px;letter-spacing:.04em;text-transform:uppercase}
+.mmb{fill:light-dark(#e3e7ee,#2b3345)}.mm0{fill:light-dark(#cdd3de,#3d475c)}.mm1,.mm2,.mm3{fill:var(--hot)}
+.mmleg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:12.5px;color:var(--soft);margin:8px 0 2px}.mmleg span{display:flex;align-items:center;gap:5px}
+.mmleg i{width:12px;height:12px;border-radius:4px;display:inline-block}.mmleg i.mm1{opacity:.38;background:var(--hot)}.mmleg i.mm2{opacity:.68;background:var(--hot)}.mmleg i.mm3{background:var(--hot)}.mmleg i.mm0{background:light-dark(#cdd3de,#3d475c)}
+.mmtxt{font-size:14px;line-height:1.5;margin:10px 0 0;text-align:center}.mmwk{font-size:13px;font-weight:700;min-width:72px;text-align:center}
 #notetxt{width:100%;min-height:96px;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;resize:vertical}
 .gtp{text-align:center;font-weight:700;color:var(--hot);margin:8px 0 0;font-size:15px;min-height:20px}
 .chip{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:var(--card);font-size:14px}
@@ -858,6 +864,44 @@ function seg(key,opts){return `<div class="seg${opts.length>4?" g3":""}" role="t
 function ring(done,total){const C=2*Math.PI*40,f=total?done/total:0;
  return `<div class="ring" role="img" aria-label="${done} of ${total} done"><svg viewBox="0 0 92 92"><circle class="bg" cx="46" cy="46" r="40"/><circle class="fg" cx="46" cy="46" r="40" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}"/></svg><span>${done}/${total}<em>done</em></span></div>`}
 
+/* muscle map: which muscles each exercise works. [main muscles, helping muscles].
+   A set counts 1 for a main muscle and ½ for a helping one. Settings › Muscle map turns it off. */
+const MUS={chest:"Chest",shoulders:"Shoulders",arms:"Arms",abs:"Abs",obliques:"Obliques",quads:"Quads",upperback:"Upper back",lats:"Lats",lowerback:"Lower back",glutes:"Glutes",hamstrings:"Hamstrings",calves:"Calves"};
+const MMX={"Squat":[["quads","glutes"],["hamstrings","calves"]],"Push-up":[["chest","arms"],["shoulders","abs"]],"Row":[["upperback","lats"],["arms","shoulders"]],
+ "Inchworm walk-out":[["shoulders","abs"],["hamstrings","chest"]],"Glute bridge":[["glutes","hamstrings"],["lowerback"]],"Plank hold":[["abs"],["shoulders","obliques"]],"Wall sit hold":[["quads"],["glutes"]],
+ "Reverse lunge":[["quads","glutes"],["hamstrings","calves"]],"Bear crawl":[["shoulders","abs"],["quads","arms"]],"Dead bug":[["abs"],["obliques"]],"Calf raise":[["calves"],[]],
+ "Side plank hold":[["obliques"],["abs","shoulders","glutes"]],"Bear hold":[["abs","shoulders"],["quads"]],"Prone Y-T-W raise":[["upperback","shoulders"],["lowerback"]],"Superman hold":[["lowerback"],["glutes","upperback"]],
+ "Step-back burpee":[["quads"],["chest","shoulders","abs"]],"Mountain climber, slow":[["abs"],["shoulders","quads"]],"Plank to down-dog":[["shoulders"],["abs","hamstrings"]],"Crab reach":[["glutes"],["shoulders","obliques","arms"]],
+ "Skater step":[["glutes","quads"],["calves"]],"Squat to reach":[["quads"],["glutes","shoulders"]],"Glute bridge march":[["glutes"],["hamstrings","abs"]],"Standing knee-to-elbow":[["obliques","abs"],[]]};
+const mmOn=()=>S.mmap!==false;
+/* sets done per exercise on a day: logged sets, or the planned sets if the exercise (or the whole workout) was ticked off */
+function mmAdd(sc,k){const I=kinfo(k),s=st(k);if(!I.wk)return;const L=s.l||{},x=s.x||{};
+ for(const e of exList(I)){const id=e[0],m=MMX[id];if(!m)continue;const n=filled(L[id])||(x[id]===true||s.done?setsFor(I,id):0);if(!n)continue;
+  for(const g of m[0])sc[g]=(sc[g]||0)+n;for(const g of m[1])sc[g]=(sc[g]||0)+n/2}}
+const mmLv=v=>!v?0:v>=6?3:v>=3?2:1;
+function mmWeek(w){const sc={};for(let i=0;i<7;i++){const I=info((w-1)*7+i);if(I.wk)mmAdd(sc,I.key)}return sc}
+/* simple front and back outlines; each muscle is drawn on the left and mirrored to the right */
+const MMF={front:[["shoulders",'<ellipse cx="32" cy="54" rx="9" ry="8"/>',1],["chest",'<path d="M37 54Q47 50 58 53L58 74Q47 79 37 72Z"/>',1],["arms",'<ellipse cx="24" cy="76" rx="6" ry="15"/>',1],
+  ["abs",'<rect x="49" y="80" width="22" height="38" rx="6"/>',0],["obliques",'<path d="M40 80L47 82L47 116L42 114Q37 98 40 80Z"/>',1],["quads",'<ellipse cx="48" cy="164" rx="9" ry="25"/>',1],["calves",'<ellipse cx="46.5" cy="216" rx="4" ry="13"/>',1]],
+ back:[["shoulders",'<ellipse cx="32" cy="54" rx="9" ry="8"/>',1],["upperback",'<path d="M44 47L76 47L72 72L60 79L48 72Z"/>',0],["lats",'<path d="M37 62L47 76L50 104L41 108Q35 86 37 62Z"/>',1],["arms",'<ellipse cx="24" cy="76" rx="6" ry="15"/>',1],
+  ["lowerback",'<rect x="51" y="88" width="18" height="26" rx="5"/>',0],["glutes",'<ellipse cx="49" cy="141" rx="11" ry="10"/>',1],["hamstrings",'<ellipse cx="48" cy="174" rx="8.5" ry="19"/>',1],["calves",'<ellipse cx="48" cy="215" rx="6.5" ry="15"/>',1]]};
+const MMBODY='<circle cx="60" cy="21" r="13"/><rect x="54" y="31" width="12" height="14" rx="4"/><path d="M30 50Q32 44 44 43L76 43Q88 44 90 50L86 96Q82 112 84 134L36 134Q38 112 34 96Z"/>'
+ +'<g id="mmL"><rect x="16" y="47" width="15" height="57" rx="7.5"/><rect x="14" y="100" width="12" height="48" rx="6"/><circle cx="20" cy="153" r="6"/><rect x="37" y="126" width="22" height="72" rx="10"/><rect x="40" y="194" width="16" height="56" rx="8"/><ellipse cx="48" cy="252" rx="9" ry="4"/></g>';
+function bodySVG(sc,view,lab){const op=[0,.38,.68,1];let m="";
+ for(const[g,sh,mir]of MMF[view]){const l=mmLv(sc[g]),a=`class="mm${l}" fill-opacity="${l?op[l]:1}"`,t=`<title>${MUS[g]}: ${["not trained","light","worked","well worked"][l]}${sc[g]?" ("+(Math.round(sc[g]*2)/2)+" sets)":""}</title>`;
+  m+=`<g ${a}>${t}${sh}</g>`+(mir?`<g ${a} transform="translate(120 0) scale(-1 1)">${t}${sh}</g>`:"")}
+ const body=MMBODY.replace('<g id="mmL">','<g>');const left=MMBODY.match(/<g id="mmL">(.*)<\/g>/)[1];
+ return `<figure class="mmf"><svg viewBox="0 4 120 254" role="img" aria-label="${view=="front"?"Front":"Back"} of body, muscles trained"><g class="mmb">${body}<g transform="translate(120 0) scale(-1 1)">${left}</g></g>${m}</svg><figcaption>${lab||(view=="front"?"Front":"Back")}</figcaption></figure>`}
+function mmText(sc){const got=Object.keys(MUS).filter(g=>sc[g]).sort((a,b)=>sc[b]-sc[a]),miss=Object.keys(MUS).filter(g=>!sc[g]);return{got,miss}}
+let mmw=null;
+function mmPanel(){const cw=Math.min(NW,Math.max(1,Math.floor(dayIndex()/7)+1)),w=Math.min(cw,Math.max(1,mmw||cw)),sc=mmWeek(w),{got,miss}=mmText(sc);
+ return `<div class="panel"><div class="rh2"><h3>Muscles worked</h3><span class="wn"><button class="ib3" data-mmw="${w-1}" ${w==1?"disabled":""} aria-label="Previous week">‹</button><span class="mmwk">${w==cw?"This week":"Week "+w}</span><button class="ib3" data-mmw="${w+1}" ${w>=cw?"disabled":""} aria-label="Next week">›</button></span></div>
+ <div class="mmfig">${bodySVG(sc,"front")}${bodySVG(sc,"back")}</div>
+ <div class="mmleg"><span><i class="mm0"></i>Not yet</span><span><i class="mm1"></i>Light</span><span><i class="mm2"></i>Worked</span><span><i class="mm3"></i>Well worked</span></div>
+ ${got.length?`<p class="mmtxt"><b>Most worked:</b> ${got.slice(0,3).map(g=>MUS[g]).join(", ")}${miss.length?`<br><b>Not trained ${w==cw?"yet ":""}${w==cw?"this week":"that week"}:</b> ${miss.map(g=>MUS[g]).join(", ")}`:"<br>Every muscle group got some work. Great balance!"}</p>`:`<p class="mmtxt">${w==cw?"Log a workout and the muscles you trained light up here.":"No workouts logged that week."}</p>`}</div>`}
+function mmCel(k){if(!mmOn())return "";const sc={};mmAdd(sc,k);const{got}=mmText(sc);if(!got.length)return "";
+ return `<div class="cels"><h3>Muscles you worked today</h3><div class="mmfig sm">${bodySVG(sc,"front")}${bodySVG(sc,"back")}</div><p class="mmtxt" style="margin-top:4px">${got.map(g=>MUS[g]).join(" · ")}</p></div>`}
+
 /* pinned notes: one per exercise, shown on its card, in guided mode, and read out by the coach on the first set */
 const noteOf=id=>((S.notes||{})[id]||"").trim();
 const noteHTML=id=>{const t=noteOf(id);return t?`<div class="pinn">${IC.pin}<span>${esc(t)}</span></div>`:""};
@@ -1107,7 +1151,7 @@ const V={
    let g=`<div></div>`+[1,2,3,4,5,6,7].map(d=>`<div class="h">${d}</div>`).join("");
    for(let w=1;w<=NW;w++){g+=`<a href="#week" data-gw="${w}">Wk ${w}</a>`;for(let i=0;i<7;i++){const I=info((w-1)*7+i),s=st(I.key);
     const c=I.k=="R"?"r":s.done?"d":I.idx<n&&I.k!="O"?"m":isW(I.k)||I.k=="O"?"w":"";g+=`<div class="sq ${c}${I.idx==n?" now":""}" title="${esc(fmt(I.date)+" · "+label[I.k])}"></div>`}}
-   h+=`<div class="stats"><div class="stat hot"><span id="sS"></span><label>Workout streak</label></div><div class="stat"><span id="sW"></span><label>Workouts</label></div><div class="stat"><span id="sK"></span><label>Walk days</label></div><div class="stat"><span id="sP"></span><label>Plan done</label></div></div>
+   h+=`<div class="stats"><div class="stat hot"><span id="sS"></span><label>Workout streak</label></div><div class="stat"><span id="sW"></span><label>Workouts</label></div><div class="stat"><span id="sK"></span><label>Walk days</label></div><div class="stat"><span id="sP"></span><label>Plan done</label></div></div>${mmOn()?mmPanel():""}
    <div class="panel"><div class="rh2"><h3>All ${NW} weeks</h3><span class="muted" style="font-size:13px">Tap a week</span></div><div class="grid">${g}</div>
    <div class="leg"><span><i class="sq d"></i>Done</span><span><i class="sq m"></i>Missed</span><span><i class="sq w"></i>Workout</span><span><i class="sq"></i>Walk</span><span><i class="sq r"></i>Rest</span></div></div>`;
   }else if(k=="body"){
@@ -1125,7 +1169,7 @@ const V={
  settings(){
   return `<div class="lead2"><h2>Settings</h2></div>${appearanceHTML()}
   <div class="panel"><h3>Plan</h3><div class="srow"><span><b>Starting level</b><small>${baseSummary()}</small></span><button class="btn2 sm" data-sheet="base">${S.base?"Change":"Set"}</button></div><label class="srow"><span><b>Start date</b><small>Day 1 of week 1</small></span><input type="date" id="start" value="${esc(S.start)}"></label><div class="srow"><span><b>Weekly check-in</b><small>Every ${esc(parse(S.start).toLocaleDateString("en-IN",{weekday:"long"}))} morning, from ${esc(fmt(parse(S.start)))} · no end date</small></span></div><div class="srow"><span><b>Fitness tests</b><small>${TESTW.slice(0,4).map(w=>esc(fmt(tDate(w)))).join(" · ")}, then every 6 weeks</small></span></div><div class="srow"><span><b>Saving</b><small id="sync">${esc(syncTxt)}</small></span></div></div>
-  <div class="panel"><h3>Workouts</h3><div class="lbl">Rest between sets and exercises</div>${restPick("set",rSet())}<div class="lbl">Rest between circuit rounds</div>${restPick("round",rRnd())}<label class="srow" style="margin-top:8px"><span><b>Voice coach</b><small>Speaks cues in guided mode</small></span><input type="checkbox" class="sw" id="voice" ${S.voice!==false?"checked":""}></label><label class="srow"><span><b>Motivation lines</b><small>The coach cheers you on during rests and halfway through holds</small></span><input type="checkbox" class="sw" id="mot" ${S.mot!==false?"checked":""}></label><label class="srow"><span><b>Tempo counting</b><small>On squats, push-ups, rows, glute bridges, lunges and calf raises, the coach counts slow reps out loud (3 s down, then up) and fills in your reps. Start it from the set screen in guided mode.</small></span><input type="checkbox" class="sw" id="tempo" ${S.tempo?"checked":""}></label>${vcSupported()?`<label class="srow"><span><b>Voice commands</b><small>In guided mode, say “done”, “skip” or “back”, and “start” / “stop” for timers. Uses the microphone.</small></span><input type="checkbox" class="sw" id="vcmd" ${S.vcmd!==false?"checked":""}></label>`:""}</div>
+  <div class="panel"><h3>Workouts</h3><div class="lbl">Rest between sets and exercises</div>${restPick("set",rSet())}<div class="lbl">Rest between circuit rounds</div>${restPick("round",rRnd())}<label class="srow" style="margin-top:8px"><span><b>Voice coach</b><small>Speaks cues in guided mode</small></span><input type="checkbox" class="sw" id="voice" ${S.voice!==false?"checked":""}></label><label class="srow"><span><b>Motivation lines</b><small>The coach cheers you on during rests and halfway through holds</small></span><input type="checkbox" class="sw" id="mot" ${S.mot!==false?"checked":""}></label><label class="srow"><span><b>Tempo counting</b><small>On squats, push-ups, rows, glute bridges, lunges and calf raises, the coach counts slow reps out loud (3 s down, then up) and fills in your reps. Start it from the set screen in guided mode.</small></span><input type="checkbox" class="sw" id="tempo" ${S.tempo?"checked":""}></label><label class="srow"><span><b>Muscle map</b><small>A front and back body outline that lights up the muscles you trained, on Progress › Overview and after each workout</small></span><input type="checkbox" class="sw" id="mmap" ${S.mmap!==false?"checked":""}></label>${vcSupported()?`<label class="srow"><span><b>Voice commands</b><small>In guided mode, say “done”, “skip” or “back”, and “start” / “stop” for timers. Uses the microphone.</small></span><input type="checkbox" class="sw" id="vcmd" ${S.vcmd!==false?"checked":""}></label>`:""}</div>
   ${remHTML()}${backupHTML()}${secHTML()}
   <p class="muted foot">Check with a doctor before starting if you have heart problems, high blood pressure, a recent injury or ongoing pain.</p>`;
  }
@@ -1219,7 +1263,7 @@ function celRender(){const el=$("#cel");if(!CEL){el.hidden=true;el.innerHTML="";
  const bdg=bd.length?`<div class="cels"><h3>Badge${bd.length>1?"s":""} unlocked</h3>${bd.map(id=>{const b=BD.find(z=>z[0]==id);return `<div class="celr">${IC.medal}<span><b>${esc(b[1])}</b><small>${esc(b[2])}</small></span></div>`}).join("")}</div>`:"";
  const lv=D.lv.length?`<div class="cels"><h3>Ready to level up</h3>${D.lv.map(c=>{const st2=CEL.done[c.id];return `<div class="cellv"><p><b>${esc(c.q)}</b><small>You hit the top of the range two sessions in a row. Next time: ${esc(c.nx)}${I.wk=="C"?" per round":""}</small></p>${st2?`<span class="celok">${st2=="up"?IC.check+"Levelled up":"Staying at this level"}</span>`:`<span class="lvb"><button class="pri" data-lvup="${esc(c.id)}" data-k="${CEL.k}">Level up</button><button data-lvno="${esc(c.id)}" data-k="${CEL.k}">Not yet</button></span>`}</div>`}).join("")}</div>`:"";
  el.hidden=false;document.body.style.overflow="hidden";
- el.innerHTML=`<canvas id="cfx" aria-hidden="true"></canvas><div class="celb"><div class="celh"><div class="celm">${IC.check}</div><h2>${label[I.k]} done!</h2><p>${r.wd} workout${r.wd==1?"":"s"} so far${r.streak>1?` · <b>${r.streak} in a row</b>`:""}</p></div>${lv}${rec}${bdg}${cmp}<button class="big pri" data-celx="1" style="width:100%;margin-top:6px">Done</button></div>`}
+ el.innerHTML=`<canvas id="cfx" aria-hidden="true"></canvas><div class="celb"><div class="celh"><div class="celm">${IC.check}</div><h2>${label[I.k]} done!</h2><p>${r.wd} workout${r.wd==1?"":"s"} so far${r.streak>1?` · <b>${r.streak} in a row</b>`:""}</p></div>${lv}${rec}${bdg}${mmCel(CEL.k)}${cmp}<button class="big pri" data-celx="1" style="width:100%;margin-top:6px">Done</button></div>`}
 function confetti(){const c=$("#cfx");if(!c||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const x=c.getContext("2d"),W=c.width=innerWidth,H=c.height=innerHeight,
  col=[getComputedStyle(document.documentElement).getPropertyValue("--hot").trim()||"#f04d2a","#2f6bff","#16a34a","#d97706","#db2777","#0d9488"],P=[];
  for(let i=0;i<140;i++)P.push({x:W/2+(Math.random()-.5)*W*.3,y:H*.28,vx:(Math.random()-.5)*9,vy:-Math.random()*11-4,r:Math.random()*6+4,a:Math.random()*6,va:(Math.random()-.5)*.3,c:col[i%col.length]});
@@ -1253,6 +1297,7 @@ document.addEventListener("change",e=>{
  if(t.id=="voice"){S.voice=t.checked;save();if(t.checked)speak("Voice coach on");else hush();return}
  if(t.id=="vcmd"){S.vcmd=t.checked;save();return}
  if(t.id=="mot"){S.mot=t.checked;save();return}
+ if(t.id=="mmap"){S.mmap=t.checked;save();return}
  if(t.id=="tempo"){S.tempo=t.checked;save();if(t.checked&&S.voice===false)toast("Turn on the voice coach to hear the count");return}
  if(t.id=="impf"&&t.files&&t.files[0]){readImport(t.files[0]);t.value="";return}
  if(t.dataset.rpc){const v=Math.round(+t.value);if(v>=5&&v<=600)setRest(t.dataset.rpc,v);return}
@@ -1300,6 +1345,7 @@ document.addEventListener("click",async e=>{
  if(D.g){gAct(D.g,b);return}
  if(D.swap){const id=D.id;upd(D.swap,s=>{s.sw[id]=!s.sw[id]});return}
  if(D.short){hap();const k=D.short,I=kinfo(k);upd(k,s=>{s.q=!s.q;s.done=false;for(const e of WO[I.wk].e){const id=e[0],L=s.l[id];if(filled(L))s.x[id]=filled(L)>=setsFor(I,id)}});toast(st(k).q?"15-min version on":"Back to the full workout");return}
+ if(D.mmw){hap();mmw=+D.mmw;redraw();return}
  if(D.note){hap();NS=D.note;SH="note";sheetRender();return}
  if(D.nsave||D.ndel){const t=D.ndel?"":($("#notetxt").value||"").trim().slice(0,200);S.notes=Object.assign({},S.notes);if(t)S.notes[NS]=t;else delete S.notes[NS];save();SH=null;sheetRender();redraw();if(G)gRender();toast(t?"Note pinned":"Note removed");return}
  if(D.guide){openGuide(D.guide);return}
