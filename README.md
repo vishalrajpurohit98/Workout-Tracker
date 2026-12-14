@@ -7,7 +7,8 @@ A beginner home workout plan: 16 structured weeks, then open-ended progressive c
 **What's inside**
 
 - **Today screen:** week strip, progress ring, and a set-by-set log for every exercise.
-- **Guided workout mode:** one set at a time, automatic rest timer, hold timer and a **voice coach** that speaks every cue.
+- **Guided workout mode:** the warm-up, every set and the cool-down one step at a time, with an automatic rest timer, hold timer, countdowns for timed warm-up and cool-down moves, and a **voice coach** that speaks every cue.
+- **Hands-free voice commands:** in guided mode the microphone listens, so you can say **“done”** (or **“done 12”** to log 12 reps), **“skip”** and **“back”** instead of tapping, and **“start”** / **“stop”** for the plank, wall-sit and other timers. “Stop” stops the timer, logs the time and moves on. Turn it off with the mic button in guided mode or in Settings.
 - **How-to videos:** every exercise has a short YouTube form demo (with the right variation for your level, e.g. knee vs full push-ups). In guided mode a small floating player keeps playing while you train and previews the next move during rest. Needs internet; on the web version the button opens YouTube.
 - **Motivation:** a daily motivation card on Today, a celebration screen after each workout (vs last time, new records, badges), one-tap level-up suggestions, smart reminder messages, an evening nudge if a workout isn't ticked (warns when your streak is at stake), and optional desk-break posture pings during work hours.
 - **Gentler swaps** for each exercise if something hurts (knees, wrists, back).
@@ -65,7 +66,8 @@ The APK is then under **Releases**, and you can open that page from your phone t
 1. Copy `workout-plan-debug.apk` to your phone, or download it from the Release page on the phone.
 2. Tap the file. If Android asks, allow **Install unknown apps** for your browser or file manager. This is normal for apps that aren't from the Play Store.
 3. Open **Workout Plan**. The first time you tap **Set reminders**, allow notifications.
-4. For the voice coach, make sure a text-to-speech voice is installed: **Settings → System → Languages → Text-to-speech output**. *Speech Services by Google* works well. An English (India) voice is used when available.
+4. The first time you open guided mode, Android asks to use the microphone (for voice commands). Allow it, or tap the mic button later to be asked again.
+5. For the voice coach, make sure a text-to-speech voice is installed: **Settings → System → Languages → Text-to-speech output**. *Speech Services by Google* works well. An English (India) voice is used when available.
 
 > Updating: install the new APK over the old one and your progress stays. The project includes a fixed debug signing key (`android/app/debug.keystore`), so every build from this repository, on GitHub or your computer, can update the installed app. For a Play Store release, use your own signed release key (below).
 
@@ -135,4 +137,5 @@ android/                          native Android project (Capacitor 6)
 - **PIN lock:** the PIN is stored on the device only, as a salted SHA-256 hash, and it is never exported or synced. It keeps casual users out but does **not** encrypt the data. After 5 wrong tries the keypad pauses for 30 seconds. *Forgot?* resets the app (PIN and progress) on that phone; import a backup file afterwards to restore.
 - Reminders cover every workout, check-in and fitness-test day up to the final check-in. If you change the start date or time, tap **Set reminders** again.
 - The web version of this plan (in Claude) syncs to your Claude account and offers a calendar file instead of phone notifications. The app version uses native notifications.
+- **Voice commands** use the phone's own speech recogniser (Speech Services by Google on most phones), so the phone sends the sound it hears to that service. Some phones only recognise speech with an internet connection. Listening pauses while the coach talks, and while the app is in the background or the screen is locked. Only short phrases of up to 5 words count, so background talk is ignored. The recogniser restarts every few seconds; the app mutes its start-up beep when no music is playing. With music playing, some phones may play the beep or briefly lower the music.
 - Health note: check with a doctor before starting if you have heart problems, high blood pressure, recent injuries or ongoing pain.

@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(WidgetBridgePlugin.class);
+        registerPlugin(VoiceCommandsPlugin.class);
         super.onCreate(savedInstanceState);
         // Follow the phone's font size, but cap the enlargement at 115% so
         // buttons and grids keep their layout on "Large"/"Huge" font settings.

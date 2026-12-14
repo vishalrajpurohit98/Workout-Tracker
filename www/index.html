@@ -238,19 +238,27 @@ textarea{min-height:80px;margin:10px 0}
 .lvb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.lvb button{min-height:40px;padding:0 14px;border-radius:12px;font-weight:600;font-size:14px;background:var(--card2);color:var(--ink)}.lvb button.pri,.lvl .lvb button:first-child{background:var(--hot);color:#fff}
 .celok{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;color:light-dark(#17603f,#8be3b6)}.celok svg{width:16px;height:16px;fill:currentColor}
 .dsk{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))!important;margin:4px 0 6px}.dsk select{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:0 10px;font:inherit}
-#gplayer{position:fixed;z-index:62;right:12px;bottom:calc(94px + env(safe-area-inset-bottom));width:min(58vw,340px);background:#000;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px #0007}
+#gplayer{position:fixed;z-index:62;right:12px;bottom:calc(124px + env(safe-area-inset-bottom));width:min(58vw,340px);background:#000;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px #0007}
 #gplayer[hidden]{display:none}#gplayer.big{left:12px;right:12px;width:auto;margin:0 auto;max-width:600px}
 .gph{display:flex;align-items:center;gap:4px;padding:4px 4px 4px 10px;background:var(--navy);color:#fff;font-size:13px}
 .gph b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .gph button{min-height:36px;min-width:36px;padding:0 8px;background:#ffffff1f;color:#fff;font-size:13px;border-radius:8px}.gph svg{width:16px;height:16px;fill:#fff}
 .gpv{position:relative;aspect-ratio:16/9}.gpv iframe,.vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-#guide.hasv .gbody{padding-bottom:calc(160px + 34vw)}
+#guide.hasv .gbody{padding-bottom:calc(190px + 34vw)}
 .vbox{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;margin:10px 0}
 .gvp{display:flex;justify-content:center;margin:0 0 14px}a.tbtn,a.lnk{text-decoration:none}a.tbtn{border-radius:12px;color:var(--ink);background:var(--card2);font-weight:600}.gvb.on{background:var(--hot);color:#fff}.gvb.on svg{fill:#fff}
 .gtop{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--navy);color:#fff;z-index:2}
 .gtop b{flex:1;font-size:16px}.gtop svg{fill:#fff}.gtop button{background:#ffffff1f;color:#fff;min-width:44px;padding:0 12px}
 .gp{height:6px;background:#ffffff22}.gp i{display:block;height:100%;background:var(--hot);transition:width .3s}
-.gbody{max-width:620px;margin:0 auto;padding:22px 16px 130px}
+.gbody{max-width:620px;margin:0 auto;padding:22px 16px 160px}
+.gvc{max-width:620px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;line-height:1.3;color:var(--soft);font-weight:600;text-align:center}
+.gvc[hidden]{display:none}.gvc i{width:9px;height:9px;border-radius:50%;background:var(--line);flex:none}
+.gvc.live i{background:var(--hot);animation:vcp 1.6s ease-in-out infinite}.gvc.ok{color:light-dark(#17603f,#8be3b6)}.gvc.ok i{background:currentColor}
+.gvc.warn{color:var(--hot)}.gvc.warn i{background:var(--hot)}
+@keyframes vcp{50%{opacity:.3;transform:scale(.7)}}
+@media (prefers-reduced-motion:reduce){.gvc.live i{animation:none}}
+.gtop button.mic.live{background:var(--hot)}
+.gmt{font-size:clamp(56px,16vw,88px);margin:18px 0 4px}
 .gk{display:block;color:var(--hot);font-weight:700;font-size:14px;margin-bottom:6px}
 .gbody h2{font-size:clamp(30px,8vw,42px)}
 .gd{font-size:22px;font-weight:700;color:var(--hot);margin:8px 0 12px}
@@ -716,6 +724,8 @@ const IC={
  finger:'<svg class="i" viewBox="0 0 24 24"><path d="M17.8 4.5a.9.9 0 0 1-.5-.1A11.6 11.6 0 0 0 12 3a11.4 11.4 0 0 0-5.3 1.4.8.8 0 0 1-.8-1.4A13 13 0 0 1 12 1.5c2.1 0 4 .5 6.1 1.6a.8.8 0 0 1-.3 1.4zM3.5 9.7a.8.8 0 0 1-.6-1.2 10.3 10.3 0 0 1 3.7-3.3A11.1 11.1 0 0 1 12 3.9c1.9 0 3.7.5 5.4 1.3a10.3 10.3 0 0 1 3.7 3.3.8.8 0 0 1-1.3.9 8.8 8.8 0 0 0-3.1-2.8A9.6 9.6 0 0 0 12 5.4a9.6 9.6 0 0 0-4.7 1.2 8.8 8.8 0 0 0-3.1 2.8.8.8 0 0 1-.7.3zm5.9 12.1a.7.7 0 0 1-.5-.2 9.2 9.2 0 0 1-2-2.9 9.5 9.5 0 0 1-.7-3.7c0-1.9.7-3.5 2-4.7A6.9 6.9 0 0 1 12 8.5c1.8 0 3.4.6 4.7 1.8a6.4 6.4 0 0 1 2 4.7.8.8 0 0 1-1.5 0c0-1.4-.5-2.6-1.5-3.6A5.4 5.4 0 0 0 12 10a5.4 5.4 0 0 0-3.7 1.4 4.8 4.8 0 0 0-1.5 3.6c0 1.1.2 2.2.6 3.1.4.8 1 1.6 1.9 2.4a.8.8 0 0 1-.6 1.3zm7.3-1.6c-1.4 0-2.6-.4-3.6-1.1a5 5 0 0 1-2.2-4.1.8.8 0 0 1 1.5 0c0 1.1.5 2.1 1.5 2.9.7.5 1.6.8 2.8.8l.8-.1a.8.8 0 0 1 .3 1.5l-1.1.1zM14.9 22h-.2a6.6 6.6 0 0 1-3.6-2 7.1 7.1 0 0 1-1.9-5c0-1.2 1-2.2 2.3-2.2s2.3 1 2.3 2.2c0 .4.4.7.8.7s.8-.3.8-.7c0-2.3-1.7-4.2-4-4.2s-4 1.9-4 4.2c0 .9.2 1.7.5 2.5a.8.8 0 0 1-1.4.6 7.6 7.6 0 0 1-.6-3.1c0-3.1 2.4-5.7 5.5-5.7s5.5 2.6 5.5 5.7c0 1.2-1 2.2-2.3 2.2s-2.3-1-2.3-2.2c0-.4-.4-.7-.8-.7s-.8.3-.8.7c0 1.5.5 2.9 1.5 4a5 5 0 0 0 2.8 1.6.8.8 0 0 1-.1 1.4z"/></svg>',
  del:'<svg class="i" viewBox="0 0 24 24"><path d="M22 4H8L1 12l7 8h14zm-3.6 11.6L17 17l-3-3-3 3-1.4-1.4 3-3-3-3L11 8.2l3 3 3-3 1.4 1.4-3 3z"/></svg>',
  x:'<svg class="i" viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>',
+ mic:'<svg class="i" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5.3-3a5.3 5.3 0 0 1-10.6 0H5a7 7 0 0 0 6 6.9V21h2v-3.1a7 7 0 0 0 6-6.9z"/></svg>',
+ micoff:'<svg class="i" viewBox="0 0 24 24"><path d="M19 11h-1.7c0 .7-.2 1.4-.4 2l1.2 1.3c.6-1 .9-2.1.9-3.3zm-4 .2V5a3 3 0 0 0-6-.2zM4.3 3 3 4.3l6 6v.7a3 3 0 0 0 3.7 2.9l1.6 1.7a5.3 5.3 0 0 1-7.6-4.6H5a7 7 0 0 0 6 6.7V21h2v-3.3c.9-.1 1.8-.4 2.5-.9l4.2 4.2 1.3-1.3z"/></svg>',
  clock:'<svg class="i" viewBox="0 0 24 24"><path d="M9 1h6v2H9zm3 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm1 9.4-3.6 2.2-1-1.7 2.6-1.6V8h2z"/></svg>'
 };
 
@@ -1088,7 +1098,7 @@ const V={
  settings(){
   return `<div class="lead2"><h2>Settings</h2></div>${appearanceHTML()}
   <div class="panel"><h3>Plan</h3><div class="srow"><span><b>Starting level</b><small>${baseSummary()}</small></span><button class="btn2 sm" data-sheet="base">${S.base?"Change":"Set"}</button></div><label class="srow"><span><b>Start date</b><small>Day 1 of week 1</small></span><input type="date" id="start" value="${esc(S.start)}"></label><div class="srow"><span><b>Weekly check-in</b><small>Every ${esc(parse(S.start).toLocaleDateString("en-IN",{weekday:"long"}))} morning, from ${esc(fmt(parse(S.start)))} · no end date</small></span></div><div class="srow"><span><b>Fitness tests</b><small>${TESTW.slice(0,4).map(w=>esc(fmt(tDate(w)))).join(" · ")}, then every 6 weeks</small></span></div><div class="srow"><span><b>Saving</b><small id="sync">${esc(syncTxt)}</small></span></div></div>
-  <div class="panel"><h3>Workouts</h3><div class="lbl">Rest between sets and exercises</div>${restPick("set",rSet())}<div class="lbl">Rest between circuit rounds</div>${restPick("round",rRnd())}<label class="srow" style="margin-top:8px"><span><b>Voice coach</b><small>Speaks cues in guided mode</small></span><input type="checkbox" class="sw" id="voice" ${S.voice!==false?"checked":""}></label></div>
+  <div class="panel"><h3>Workouts</h3><div class="lbl">Rest between sets and exercises</div>${restPick("set",rSet())}<div class="lbl">Rest between circuit rounds</div>${restPick("round",rRnd())}<label class="srow" style="margin-top:8px"><span><b>Voice coach</b><small>Speaks cues in guided mode</small></span><input type="checkbox" class="sw" id="voice" ${S.voice!==false?"checked":""}></label>${vcSupported()?`<label class="srow"><span><b>Voice commands</b><small>In guided mode, say “done”, “skip” or “back”, and “start” / “stop” for timers. Uses the microphone.</small></span><input type="checkbox" class="sw" id="vcmd" ${S.vcmd!==false?"checked":""}></label>`:""}</div>
   ${remHTML()}${backupHTML()}${secHTML()}
   <p class="muted foot">Check with a doctor before starting if you have heart problems, high blood pressure, a recent injury or ongoing pain.</p>`;
  }
@@ -1214,6 +1224,7 @@ document.addEventListener("change",e=>{
  if(t.id=="dsk"){const D=DSK();D.on=t.checked;S.desk=D;if(t.checked&&!S.rem&&NP("LocalNotifications")){S.rem=true;save();syncNotifs(true)}else save();redraw();return}
  if(t.dataset.dsk){const D=DSK(),f=t.dataset.dsk;D[f]=f=="wd"?t.checked:f=="n"?+t.value:t.value;if((f=="from"||f=="to")&&!t.value)return;S.desk=D;save();return}
  if(t.id=="voice"){S.voice=t.checked;save();if(t.checked)speak("Voice coach on");else hush();return}
+ if(t.id=="vcmd"){S.vcmd=t.checked;save();return}
  if(t.id=="impf"&&t.files&&t.files[0]){readImport(t.files[0]);t.value="";return}
  if(t.dataset.rpc){const v=Math.round(+t.value);if(v>=5&&v<=600)setRest(t.dataset.rpc,v);return}
  if(t.dataset.log){hap();const k=t.dataset.log;checkPR(kinfo(k),t.dataset.id,t.value);upd(k,s=>logSet(s,kinfo(k),t.dataset.id,+t.dataset.j,t.value));return}
@@ -1400,24 +1411,125 @@ function awake(on){const K=NP("KeepAwake");if(!K)return;try{(on?K.keepAwake():K.
   if(cur()!="today"){location.hash="today";return}
   if(sel!=null){sel=null;draw();scrollTo(0,0);return}
   A.minimizeApp()})}catch(e){}}})();
-function speak(t){if(S.voice===false)return;const P=NP("TextToSpeech");
- if(P){try{P.stop().catch(()=>{}).finally(()=>P.speak({text:t,lang:"en-IN",rate:1,pitch:1,volume:1}).catch(()=>{}))}catch(e){}return}
- try{const ss=window.speechSynthesis;if(!ss)return;ss.cancel();const u=new SpeechSynthesisUtterance(t),vs=voices.length?voices:ss.getVoices();
-  u.voice=vs.find(v=>/en[-_]IN/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;u.lang=u.voice?u.voice.lang:"en-IN";u.rate=1;ss.speak(u)}catch(e){}}
-function hush(){const P=NP("TextToSpeech");if(P){try{P.stop().catch(()=>{})}catch(e){}}try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}}
+function speak(t){if(S.voice===false)return;const P=NP("TextToSpeech"),end=vcTalk(t);
+ if(P){try{P.stop().catch(()=>{}).finally(()=>P.speak({text:t,lang:"en-IN",rate:1,pitch:1,volume:1}).catch(()=>{}).finally(end))}catch(e){end()}return}
+ try{const ss=window.speechSynthesis;if(!ss){end();return}ss.cancel();const u=new SpeechSynthesisUtterance(t),vs=voices.length?voices:ss.getVoices();
+  u.voice=vs.find(v=>/en[-_]IN/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;u.lang=u.voice?u.voice.lang:"en-IN";u.rate=1;u.onend=u.onerror=end;ss.speak(u)}catch(e){end()}}
+function hush(){vcTalkEnd();const P=NP("TextToSpeech");if(P){try{P.stop().catch(()=>{})}catch(e){}}try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}}
 function say(Z,I,s){const sw=(s.sw||{})[Z.id],nm=sw?SW[Z.id][0]:(Z.dose.includes(" · ")?Z.dose.split(" · ")[0]:Z.id),n=nums(Z.dose),hold=isHold(Z.dose),side=/per side/.test(Z.dose)?" per side":"";
  const tg=n?(n[0]==n[1]?n[0]:n[0]+" to "+n[1])+(hold?" seconds":/taps/.test(Z.dose)?" taps":I.wk=="C"&&!/×/.test(Z.dose)?"":" reps")+side:"";
  const head=I.wk=="C"?(Z.k==0?"Round "+(Z.j+1)+" of "+Z.n+". ":""):"Set "+(Z.j+1)+" of "+Z.n+". ";
- return head+nm+". "+tg+"."+(hold?" Tap start when you're in position.":"")}
+ return head+nm+". "+tg+"."+(hold?(vcOn()?" Say start when you're in position, and stop when you're done.":" Tap start when you're in position."):"")}
+function sayMv(Z){const W=Z.part=="warm",vc=vcOn();
+ let t=Z.i==0?(W?"Let's start with the warm-up. "+Z.n+" moves, no rest between. ":"Great work. Time to cool down. "+Z.n+" slow stretches. "):"";
+ t+=(W?"Move ":"Stretch ")+(Z.i+1)+" of "+Z.n+". "+Z.name+". "+spkDose(Z.dose)+".";
+ if(Z.sec)t+=vc?" Say start to begin the timer.":" Tap start to begin the timer.";
+ else if(Z.i==0)t+=vc?" Say done after each move.":" Tap done after each move.";
+ return t}
 
 function setRest(kind,v){if(kind=="round")S.rr=v;else S.rs=v;save();
  if(G&&G.steps[G.i].t=="rest"){G.rest.s10=0;G.rest.s3=0;gRender()}else if(SH){sheetRender()}else{redraw();toast("Rest set to "+fmtS(v)+(kind=="round"?" between rounds":" between sets"))}}
+/* voice commands: in guided mode the mic listens for "done" (or "done 12"), "skip", "back",
+   and "start" / "stop" for the plank, wall-sit and other timers.
+   Android uses the app's own VoiceCommands plugin; browsers with speech recognition (Chrome) use the Web Speech API.
+   Listening pauses while the voice coach talks, so the coach's own words are never taken as commands. */
+const VC={on:false,live:false,msg:"",heard:"",ok:true,heardT:0,acted:"",tk:0,talking:false,talkTill:0,held:false,web:null,wrun:0,subs:false};
+const vcPlug=()=>isNat()?NP("VoiceCommands"):null;
+const vcWebSR=()=>isNat()?null:(window.SpeechRecognition||window.webkitSpeechRecognition||null);
+const vcSupported=()=>!!(vcPlug()||vcWebSR());
+const vcOn=()=>!!(VC.on&&S.vcmd!==false);
+function vcTalk(t){if(!VC.on)return()=>{};const tk=++VC.tk;VC.talking=true;vcHold(true);let fin=false;
+ const end=()=>{if(fin)return;fin=true;if(tk===VC.tk)vcTalkEnd()};setTimeout(end,2500+t.length*90);return end}
+function vcTalkEnd(){VC.tk++;if(!VC.talking)return;VC.talking=false;VC.talkTill=Date.now()+400;vcHold(false);vcPaint()}
+function vcHold(on){if(VC.held===on)return;VC.held=on;const P=vcPlug();
+ if(P){if(VC.on){try{P.hold({on}).catch(()=>{})}catch(e){}}}else if(!on&&VC.on&&G&&!VC.web)vcWebGo();
+ vcPaint()}
+async function vcStart(){if(!G||S.vcmd===false||VC.on||!vcSupported())return;
+ VC.on=true;VC.msg="";VC.held=false;const P=vcPlug();
+ if(!P){vcWebGo();vcPaint();return}
+ try{let r=await P.checkMic();
+  if(!r.granted){VC.msg="Allow the microphone so you can say “done” instead of tapping";vcPaint();r=await P.requestMic();VC.msg=""}
+  if(!G||!VC.on)return;
+  if(!r.granted){VC.on=false;VC.msg="Microphone not allowed. Tap the mic button to try again, or allow it in Android Settings › Apps › My workout plan.";vcPaint();return}
+  if(!VC.subs){VC.subs=true;
+   await P.addListener("heard",d=>vcHeard(d.matches||[],!!d.final,"n"+d.session));
+   await P.addListener("error",d=>{if(d.code=="PERMISSION"){VC.on=false;VC.msg="Microphone not allowed. Tap the mic button to try again."}else VC.msg="Having trouble hearing you. Check your internet connection.";vcPaint()})}
+  await P.start({language:"en-IN"});
+  if(VC.held)P.hold({on:true}).catch(()=>{});
+  vcPaint()}
+ catch(e){VC.on=false;VC.msg="Voice commands aren't available on this phone. Use the buttons instead.";vcPaint()}}
+function vcStop(){const P=vcPlug();if(P){try{P.stop().catch(()=>{})}catch(e){}}
+ VC.on=false;VC.live=false;VC.held=false;VC.talking=false;VC.tk++;const w=VC.web;VC.web=null;if(w){try{w.abort()}catch(e){}}}
+function vcWebGo(){const R=vcWebSR();if(!R||!VC.on||!G||VC.web)return;let r,err=false;
+ try{r=new R()}catch(e){VC.on=false;vcPaint();return}
+ const run=++VC.wrun;VC.web=r;r.lang="en-IN";r.continuous=true;r.interimResults=true;r.maxAlternatives=3;
+ r.onstart=()=>{VC.live=true;vcPaint()};
+ r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];vcHeard(Array.from(x,a=>a.transcript),x.isFinal,"w"+run+"."+i)}};
+ r.onerror=e=>{err=true;if(e.error=="not-allowed"||e.error=="service-not-allowed"){VC.on=false;VC.msg="Microphone not allowed. Tap the mic button to try again."}else if(e.error=="network")VC.msg="Voice commands need an internet connection in this browser.";vcPaint()};
+ r.onend=()=>{if(VC.web===r)VC.web=null;VC.live=false;vcPaint();if(VC.on&&G)setTimeout(()=>{if(VC.on&&G&&!VC.web)vcWebGo()},err?2000:250)};
+ try{r.start()}catch(e){VC.web=null}}
+const NUMW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+function vcNum(w){for(let i=0;i<w.length;i++){if(/^\d+$/.test(w[i]))return +w[i];
+ if(w[i] in NUMW){let v=NUMW[w[i]];const u=NUMW[w[i+1]];if(v>=20&&u>0&&u<10)v+=u;return v}}return null}
+/* short phrases only (up to 5 words), so a conversation or the TV in the background doesn't trigger anything */
+function vcParse(t){const w=String(t||"").toLowerCase().replace(/[^a-z0-9\s]/g," ").trim().split(/\s+/).filter(Boolean);
+ if(!w.length||w.length>5)return null;const has=(...k)=>w.some(x=>k.includes(x));
+ if(has("back","previous"))return{a:"back"};
+ if(has("skip","skipped"))return{a:"skip"};
+ if(has("stop","stopped"))return{a:"stop"};
+ if(has("start","started","begin"))return{a:"start"};
+ if(has("done","dun","finished","finish","next","complete","completed"))return{a:"done",n:vcNum(w)};
+ return null}
+function vcHeard(m,fin,sid){if(!G||!vcOn())return;
+ if(VC.talking||Date.now()<VC.talkTill||VC.acted===sid)return;
+ if(VC.msg){VC.msg="";vcPaint()}
+ let c=null;for(const t of m){c=vcParse(t);if(c)break}
+ if(!c)return;
+ if(c.a=="done"&&!fin)return; // wait for the full phrase so "done 12" keeps its number
+ VC.acted=sid;vcRun(c)}
+/* "stop" stops whatever timer is running and moves on; with no timer running it works like "done" */
+function vcRun(c){const Z=G.steps[G.i],hold=Z.t=="set"&&isHold(Z.dose);let ok=true,act=null;
+ if(c.a=="back"){if(G.i>0)act=()=>gAct("prev");else ok=false}
+ else if(c.a=="skip"){if(Z.t!="end")act=()=>gAct("skip");else ok=false}
+ else if(c.a=="start"){
+  if(Z.t=="mv"&&Z.sec&&!G.mt)act=()=>gAct("mvt");
+  else if(hold&&!G.hold)act=()=>gAct("hold");
+  else if(Z.t=="rest")act=()=>gAct("skip");
+  else ok=false}
+ else{ // done or stop
+  if(Z.t=="rest")act=()=>gAct("skip");
+  else if(Z.t=="end")act=()=>gAct("finish");
+  else if(Z.t=="mv")act=()=>{G.mt=null;gAct("mvdone")};
+  else if(Z.t=="set")act=()=>{if(G.hold)gAct("hold");else if(c.n!=null){const i=$("#gval");if(i){i.value=c.n;G.val=String(c.n)}}gAct("done")}}
+ VC.heard=c.a=="done"&&c.n!=null?"done "+c.n:c.a;VC.ok=ok;VC.heardT=Date.now();setTimeout(vcPaint,2700);
+ if(act)act();else{hap("err");vcPaint()}}
+function vcHint(){const Z=G.steps[G.i];
+ if(Z.t=="rest")return "Say “skip” to end the rest early";
+ if(Z.t=="end")return "Say “done” to finish and save";
+ if(Z.t=="mv")return Z.sec?(G.mt?"Say “stop” to finish and move on":"Say “start” for the timer · “done” · “skip” · “back”"):"Say “done” · “skip” · “back”";
+ if(isHold(Z.dose))return G.hold?"Say “stop” when you're done":"Say “start” to begin the timer · “skip” · “back”";
+ return "Say “done” or “done 12” · “skip” · “back”"}
+function vcPaint(){if(!G)return;const el=$("#gvc"),mb=$("#gmic"),on=vcOn(),live=on&&!VC.talking&&!VC.msg&&(!!vcPlug()||VC.live);
+ if(mb){mb.innerHTML=on?IC.mic:IC.micoff;mb.setAttribute("aria-pressed",String(on));mb.setAttribute("aria-label",on?"Turn voice commands off":"Turn voice commands on");mb.classList.toggle("live",live)}
+ if(!el)return;
+ if(!vcSupported()||(!on&&!VC.msg)){el.hidden=true;return}
+ let txt,cls="";
+ if(VC.msg){txt=VC.msg;cls="warn"}
+ else if(Date.now()-VC.heardT<2500){txt=VC.ok?"Heard “"+VC.heard+"” ✓":"Heard “"+VC.heard+"”, but there's nothing to "+VC.heard+" here";cls=VC.ok?"ok":"warn"}
+ else{txt=vcHint();cls=live?"live":""}
+ el.hidden=false;el.className="gvc "+cls;el.innerHTML=`<i></i><span>${esc(txt)}</span>`}
+
 /* guided mode */
 let G=null,gInt=0,wake=null;
-function buildSteps(I){const out=[{t:"warm"}],E=WO[I.wk].e;
+/* warm-up and cool-down moves get one guided step each; timed ones ("1 min", "30 s per side") get a countdown */
+const mvSec=d=>{let m=d.match(/(\d+)\s*min\b/);if(m)return +m[1]*60;m=d.match(/(\d+)(?:–\d+)?\s*s\b/);return m?+m[1]:0};
+const mvSteps=(part,L)=>L.map((m,i)=>({t:"mv",part,i,n:L.length,name:m[0],how:m[1],dose:m[2],sec:mvSec(m[2]),side:/per side/.test(m[2])}));
+const mvTot=Z=>Z.sec*(Z.side?2:1),mmss=s=>Math.floor(s/60)+":"+pad(s%60);
+const spkDose=d=>d.replace(/(\d+)–(\d+)/g,"$1 to $2").replace(/(\d+)\s*s\b/g,"$1 seconds").replace(/(\d+)\s*min\b/g,(m,n)=>n+(n=="1"?" minute":" minutes"));
+function buildSteps(I){const out=mvSteps("warm",WU),E=WO[I.wk].e;
  if(I.wk=="C"){const R=PH[I.p].r;for(let r=0;r<R;r++){E.forEach((e,k)=>out.push({t:"set",id:e[0],j:r,n:R,k,dose:doseFor(e,I.p,I.w)}));if(r<R-1)out.push({t:"rest",kind:"round",msg:"Round "+(r+2)+" of "+R+" next"})}}
  else E.forEach((e,k)=>{const dd=doseFor(e,I.p,I.w),n=nSets(I,dd);for(let j=0;j<n;j++){out.push({t:"set",id:e[0],j,n,k,dose:dd});if(j<n-1)out.push({t:"rest",kind:"set",msg:"Set "+(j+2)+" of "+n+" next"})}if(k<E.length-1)out.push({t:"rest",kind:"set",msg:"Next: "+((st(I.key).sw||{})[E[k+1][0]]?SW[E[k+1][0]][0]:E[k+1][0])})});
- out.push({t:"cool"},{t:"end"});return out}
+ out.push(...mvSteps("cool",CD),{t:"end"});return out}
 /* guided-mode video: a small floating player that keeps playing while you train (Android). During rest it previews the next move. */
 function gVidBtn(Z,sw,nm){if(!isNat())return `<p class="gvp">${vidBtn(Z.id,Z.dose,nm,sw,"tbtn gvb","Watch how")}</p>`;
  if(sw||!vidFor(Z.id,Z.dose))return `<p class="gvp">${vidBtn(Z.id,Z.dose,nm,true,"tbtn gvb")}</p>`;
@@ -1426,7 +1538,7 @@ let GPV=null;
 function gPlayer(){const el=$("#gplayer");if(!el)return;let v=null,t="",nm="";
  if(G&&G.vid){const Z=G.steps[G.i],sw=st(G.I.key).sw||{};
   if(Z.t=="set"&&!sw[Z.id]){v=vidFor(Z.id,Z.dose);nm=Z.id;t=Z.id}
-  else if(Z.t=="rest"){const nx=G.steps.slice(G.i+1).find(x=>x.t=="set"||x.t=="cool");if(nx&&nx.t=="set"&&!sw[nx.id]){v=vidFor(nx.id,nx.dose);nm=nx.id;t="Up next · "+nx.id}}}
+  else if(Z.t=="rest"){const nx=G.steps.slice(G.i+1).find(x=>x.t=="set"||x.t=="mv");if(nx&&nx.t=="set"&&!sw[nx.id]){v=vidFor(nx.id,nx.dose);nm=nx.id;t="Up next · "+nx.id}}}
  const g=$("#guide");if(g)g.classList.toggle("hasv",!!v);
  if(!v){el.hidden=true;el.innerHTML="";GPV=null;return}
  el.hidden=false;el.classList.toggle("big",!!G.vbig);
@@ -1436,16 +1548,28 @@ function openGuide(k){const I=kinfo(k);G={k,I,steps:buildSteps(I),i:0,val:null,h
  $("#guide").hidden=false;document.body.style.overflow="hidden";$("#timer").classList.remove("on");T=null;
  awake(true);try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>wake=w).catch(()=>{})}catch(e){}
  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
- gRender()}
-function closeGuide(){clearInterval(gInt);G=null;gPlayer();hush();awake(false);$("#guide").hidden=true;document.body.style.overflow="";try{wake&&wake.release()}catch(e){}wake=null;redraw()}
+ G.mvc={};G.mt=null;G.mtEnd=false;vcStart();gRender()}
+function closeGuide(){clearInterval(gInt);G=null;vcStop();gPlayer();hush();awake(false);$("#guide").hidden=true;document.body.style.overflow="";try{wake&&wake.release()}catch(e){}wake=null;redraw()}
 function gUpd(fn){const k=G.k,s=S.d[k]=Object.assign({},S.d[k]);s.x=Object.assign({},s.x);s.l=Object.assign({},s.l);s.sw=Object.assign({},s.sw);fn(s);
  if(ids(G.I).every(id=>s.x[id]===true))s.done=true;save();ua=true;stats();ua=false}
-function gNext(){G.i=Math.min(G.steps.length-1,G.i+1);G.val=null;G.hold=null;if(G.steps[G.i].t=="rest")G.rest={t0:Date.now(),extra:0};gRender();$("#guide").scrollTo(0,0)}
+/* tick off the warm-up or cool-down once you've done at least one of its moves */
+function mvMark(part){if((G.mvc[part]||0)>0)gUpd(s=>{s.x[part]=true})}
+function gNext(){G.i=Math.min(G.steps.length-1,G.i+1);G.val=null;G.hold=null;G.mt=null;G.mtEnd=false;if(G.steps[G.i].t=="rest")G.rest={t0:Date.now(),extra:0};gRender();$("#guide").scrollTo(0,0)}
 function gRender(){
  clearInterval(gInt);const Z=G.steps[G.i],I=G.I,s=st(I.key),E=WO[I.wk].e,pc=Math.round(G.i/(G.steps.length-1)*100);
  let body="",bar="";
- if(Z.t=="warm"){body=`<span class="gk">Warm-up · about 6 min</span><h2>Warm up first</h2><p class="gc" style="text-align:left">Do these in order with no rest. Tap below when you're done.</p>${steps(WU)}`;bar=`<button class="pri" data-g="mark" data-id="warm">Warm-up done · start</button>`}
- else if(Z.t=="cool"){body=`<span class="gk">Cool-down · about 5 min</span><h2>Cool down</h2><p class="gc" style="text-align:left">Breathe slowly and relax into each stretch.</p>${steps(CD)}`;bar=`<button data-g="prev">Back</button><button class="pri" data-g="mark" data-id="cool">Cool-down done</button>`}
+ if(Z.t=="mv"){const W=Z.part=="warm",last=Z.i==Z.n-1,tot=mvTot(Z),nx=G.steps[G.i+1];
+  const left=G.mt?Math.max(0,G.mt.dur-Math.floor((Date.now()-G.mt.t0)/1000)):tot;
+  let up="";if(nx&&nx.t=="mv")up=`<b>${esc(nx.name)}</b> · ${esc(nx.dose)}`;else if(nx&&nx.t=="set")up=`<b>${esc((s.sw||{})[nx.id]?SW[nx.id][0]:nx.id)}</b> · ${esc(nx.dose)}`;
+  body=`<span class="gk">${W?"Warm-up · move":"Cool-down · stretch"} ${Z.i+1} of ${Z.n}</span><h2>${esc(Z.name)}</h2><div class="gd">${esc(Z.dose)}</div><div class="gh">${esc(Z.how)}</div>
+  ${Z.sec?`<div class="gbig gmt" id="gmt">${mmss(left)}</div><button class="hold${G.mt?" on":""}" data-g="mvt" id="gmtb">${G.mt?"Stop timer":G.mtEnd?"Time's up · run it again":"Start "+mmss(tot)+" timer"}</button>${Z.side?`<p class="glab" style="margin-top:8px">${Z.sec} s each side · the coach tells you when to switch</p>`:""}`:""}
+  ${up?`<p class="gc" style="margin-top:18px">Up next: ${up}</p>`:""}
+  ${!last?`<p style="text-align:center;margin-top:10px"><button class="tbtn" data-g="mvskipall" style="margin:0 auto">Skip the rest of the ${W?"warm-up":"cool-down"}</button></p>`:""}`;
+  bar=`${G.i>0?`<button data-g="prev" aria-label="Back">‹</button>`:""}<button data-g="skip">Skip</button><button class="pri" data-g="mvdone">${last?(W?"Warm-up done · start":"Cool-down done"):"Done · next"}</button>`;
+  if(G.mt)gInt=setInterval(()=>{const e=Math.floor((Date.now()-G.mt.t0)/1000),l=Math.max(0,G.mt.dur-e),el=$("#gmt");if(el)el.textContent=mmss(l);
+   if(Z.side&&!G.mt.sw&&e>=Z.sec){G.mt.sw=1;beep();setTimeout(()=>speak("Switch sides"),400)}
+   if(l==10&&G.mt.dur>=30&&!G.mt.s10){G.mt.s10=1;speak("10 seconds left")}
+   if(l<=0){G.mt=null;G.mtEnd=true;beep();setTimeout(()=>speak(vcOn()?"Time. Say done for the next "+(W?"move.":"stretch."):"Time. Tap done for the next "+(W?"move.":"stretch.")),400);gRender()}},250)}
  else if(Z.t=="set"){const sw=(s.sw||{})[Z.id],alt=SW[Z.id],nm=sw?alt[0]:Z.id,n=nums(Z.dose),hold=isHold(Z.dose),L=(s.l||{})[Z.id]||[],v=G.val!=null?G.val:(L[Z.j]||(n?n[0]:""));
   const tag=I.wk=="C"?`Round ${Z.j+1} of ${Z.n} · move ${Z.k+1} of ${E.length}`:`Exercise ${Z.k+1} of ${E.length} · set ${Z.j+1} of ${Z.n}`;
   body=`<span class="gk">${tag}</span><h2>${esc(nm)}</h2><div class="gd">${esc(Z.dose)}${I.wk=="C"?" this round":""}</div>${gVidBtn(Z,sw,nm)}<div class="gh">${esc(sw?alt[2]:HOW[Z.id])}${!sw&&TIPS[Z.id]?`<br><b class="gtip">Tip:</b> ${esc(TIPS[Z.id][0])}`:""}</div>
@@ -1455,8 +1579,8 @@ function gRender(){
   bar=`<button data-g="prev" aria-label="Back">‹</button><button data-g="skip">Skip</button><button class="pri" data-g="done">${I.wk=="C"&&Z.k<E.length-1?"Done · next move":"Set done"}</button>`;
   if(G.hold)gInt=setInterval(()=>{const e=Math.floor((Date.now()-G.hold)/1000),b=$("#ghold");if(b)b.textContent="Stop · "+e+" s";
    if(n&&n[0]>=20&&e==n[0]-10&&!G.h10){G.h10=1;speak("10 seconds left")}
-   if(n&&e==n[0]&&!G.hb){G.hb=1;beep();setTimeout(()=>speak("Time! Keep going if you can, or stop."),400)}},200)}
- else if(Z.t=="rest"){const nxt=G.steps.slice(G.i+1).find(x=>x.t=="set"||x.t=="cool");
+   if(n&&e==n[0]&&!G.hb){G.hb=1;beep();setTimeout(()=>speak(vcOn()?"Time! Keep going if you can, or say stop.":"Time! Keep going if you can, or stop."),400)}},200)}
+ else if(Z.t=="rest"){const nxt=G.steps.slice(G.i+1).find(x=>x.t=="set"||x.t=="mv");
   body=`<span class="gk">Rest</span><h2>Breathe</h2><div class="gbig" id="grest">0:00</div><p class="gc">${esc(Z.msg)}</p>${nxt&&nxt.t=="set"?`<p class="gc">Up next: <b>${esc((s.sw||{})[nxt.id]?SW[nxt.id][0]:nxt.id)}</b> · ${esc(nxt.dose)}</p>`:""}<div class="grp"><p class="glab">Rest length ${Z.kind=="round"?"between rounds":"between sets"} · saved for next time</p>${restPick(Z.kind,restSec(Z))}</div>`;
   bar=`<button data-g="add15">+15 s</button><button class="pri" data-g="skip">Skip rest</button>`;
   const tk=()=>{const left=restSec(Z)+G.rest.extra-Math.floor((Date.now()-G.rest.t0)/1000),e=$("#grest");if(e)e.textContent=Math.floor(Math.max(0,left)/60)+":"+pad(Math.max(0,left)%60);if(left==10&&restSec(Z)+G.rest.extra>15&&!G.rest.s10){G.rest.s10=1;speak("10 seconds")}if(left==3&&!G.rest.s3){G.rest.s3=1;speak("3, 2, 1")}if(left<=0){beep();gNext()}};tk();gInt=setInterval(tk,250)}
@@ -1464,17 +1588,21 @@ function gRender(){
   body=`<span class="gk">${esc(fmt(I.date))}</span><h2>${label[I.k]} complete</h2><p class="gc" style="text-align:left">Well done. That's the habit getting stronger.</p><div class="gsum"><div class="stat"><span>${logged}</span><label>${I.wk=="C"?"moves":"sets"} logged</label></div><div class="stat"><span>${stats().wd+(s.done?0:1)}</span><label>workouts in your plan</label></div></div>`;
   bar=`<button data-g="prev">Back</button><button class="pri" data-g="finish">Finish and save</button>`}
  if(G.spoke!==G.i){G.spoke=G.i;
-  speak(Z.t=="warm"?"Let's start with the warm-up. Nine moves, about six minutes. Tap done when you're finished.":Z.t=="cool"?"Great work. Time to cool down. Six slow stretches.":Z.t=="end"?"Workout complete. Well done!":Z.t=="rest"?"Rest "+restSec(Z)+" seconds."+((()=>{const nx=G.steps.slice(G.i+1).find(x=>x.t=="set");return nx?" Next up, "+((s.sw||{})[nx.id]?SW[nx.id][0]:nx.id)+".":""})()):say(Z,I,s))}
- $("#guide").innerHTML=`<div class="gtop"><button data-g="close" aria-label="Close guided mode">✕</button><b>${label[I.k]} · week ${I.w}</b><button data-g="voice" aria-label="${S.voice===false?"Turn voice coach on":"Turn voice coach off"}" aria-pressed="${S.voice!==false}">${S.voice===false?IC.mute:IC.spk}</button><span>${pc}%</span></div><div class="gp"><i style="width:${pc}%"></i></div><div class="gbody">${body}</div><div class="gbar"><div>${bar}</div></div>`;
- gPlayer();
+  speak(Z.t=="mv"?sayMv(Z):Z.t=="end"?"Workout complete. Well done!":Z.t=="rest"?"Rest "+restSec(Z)+" seconds."+((()=>{const nx=G.steps.slice(G.i+1).find(x=>x.t=="set");return nx?" Next up, "+((s.sw||{})[nx.id]?SW[nx.id][0]:nx.id)+".":""})()):say(Z,I,s))}
+ $("#guide").innerHTML=`<div class="gtop"><button data-g="close" aria-label="Close guided mode">✕</button><b>${label[I.k]} · week ${I.w}</b><button data-g="voice" aria-label="${S.voice===false?"Turn voice coach on":"Turn voice coach off"}" aria-pressed="${S.voice!==false}">${S.voice===false?IC.mute:IC.spk}</button>${vcSupported()?`<button data-g="mic" id="gmic" class="mic" aria-label="${vcOn()?"Turn voice commands off":"Turn voice commands on"}" aria-pressed="${vcOn()}">${vcOn()?IC.mic:IC.micoff}</button>`:""}<span>${pc}%</span></div><div class="gp"><i style="width:${pc}%"></i></div><div class="gbody">${body}</div><div class="gbar"><p class="gvc" id="gvc" hidden></p><div>${bar}</div></div>`;
+ gPlayer();vcPaint();
 }
 function gAct(a,b){const Z=G&&G.steps[G.i];if(!G)return;
  if(a=="close"){closeGuide();return}
  if(a=="vid"){hap();G.vid=!G.vid;S.gvid=G.vid;save();gRender();return}
  if(a=="vbig"){G.vbig=!G.vbig;gPlayer();return}
  if(a=="mark"){const id=b.dataset.id;gUpd(s=>{s.x[id]=true});gNext();return}
- if(a=="prev"){if(G.i>0){G.i--;while(G.i>0&&G.steps[G.i].t=="rest")G.i--;G.val=null;G.hold=null;gRender()}return}
- if(a=="skip"){gNext();return}
+ if(a=="prev"){if(G.i>0){G.i--;while(G.i>0&&G.steps[G.i].t=="rest")G.i--;G.val=null;G.hold=null;G.mt=null;G.mtEnd=false;gRender()}return}
+ if(a=="skip"){if(Z.t=="mv"&&Z.i==Z.n-1)mvMark(Z.part);gNext();return}
+ if(a=="mic"){hap();if(vcOn()){S.vcmd=false;vcStop()}else{S.vcmd=true;VC.msg="";vcStart()}save();gRender();return}
+ if(a=="mvt"){hap();if(G.mt){G.mt=null}else{G.mt={t0:Date.now(),dur:mvTot(Z)};G.mtEnd=false;speak("Go")}gRender();return}
+ if(a=="mvdone"){hap("med");G.mvc[Z.part]=(G.mvc[Z.part]||0)+1;if(Z.i==Z.n-1)mvMark(Z.part);gNext();return}
+ if(a=="mvskipall"){let j=G.i;while(j+1<G.steps.length&&G.steps[j+1].t=="mv"&&G.steps[j+1].part==Z.part)j++;mvMark(Z.part);G.i=j;gNext();return}
  if(a=="add15"){G.rest.extra+=15;G.rest.s10=0;G.rest.s3=0;return}
  if(a=="voice"){S.voice=S.voice===false;if(S.voice===false)hush();else speak("Voice coach on");save();gRender();return}
  if(a=="minus"||a=="plus"){const i=$("#gval"),step=isHold(Z.dose)?5:1;i.value=Math.max(0,(parseFloat(i.value)||0)+(a=="plus"?step:-step));G.val=i.value;return}
