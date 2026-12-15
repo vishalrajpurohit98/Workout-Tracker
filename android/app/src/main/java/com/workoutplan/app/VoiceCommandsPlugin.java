@@ -22,6 +22,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 import java.util.ArrayList;
+import java.util.Arrays;
 
 /**
  * Hands-free commands for guided mode ("done", "skip", "back", "start", "stop").
@@ -31,6 +32,8 @@ import java.util.ArrayList;
  * coach is talking, so the coach's own words are never taken as a command.
  *
  * Events: "heard" {session, final, matches[]}, "state" {listening}, "error" {code, message}.
+ * "state" {listening:true} is sent only once the recogniser is ready for speech, so the app's listening dot
+ * shows when a command will actually be heard.
  */
 @CapacitorPlugin(
     name = "VoiceCommands",
@@ -52,6 +55,11 @@ public class VoiceCommandsPlugin extends Plugin {
     private int session = 0;
     private int fails = 0;
     private long startedAt = 0;
+
+    /** command words, given to recognisers that support biasing (Android 13+), so short commands are recognised more reliably */
+    private static final ArrayList<String> BIAS = new ArrayList<>(
+        Arrays.asList("done", "skip", "back", "start", "stop", "next", "done 10", "done 12", "done 15")
+    );
 
     private final Runnable restartTask = this::listen;
     private final Runnable unmuteTask = this::unmute;
@@ -174,11 +182,11 @@ public class VoiceCommandsPlugin extends Plugin {
             i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
             i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
             i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getContext().getPackageName());
+            if (Build.VERSION.SDK_INT >= 33) i.putStringArrayListExtra("android.speech.extra.BIASING_STRINGS", BIAS);
             muteForBeep();
             running = true;
             startedAt = SystemClock.elapsedRealtime();
             rec.startListening(i);
-            emitState(true);
         } catch (Exception e) {
             running = false;
             destroyRec();
@@ -287,10 +295,14 @@ public class VoiceCommandsPlugin extends Plugin {
             // let the start beep finish before turning media volume back on
             main.removeCallbacks(unmuteTask);
             main.postDelayed(unmuteTask, 300);
+            emitState(true);
         }
 
         @Override
-        public void onBeginningOfSpeech() {}
+        public void onBeginningOfSpeech() {
+            if (stale()) return;
+            fails = 0;
+        }
 
         @Override
         public void onRmsChanged(float rmsdB) {}
@@ -316,7 +328,7 @@ public class VoiceCommandsPlugin extends Plugin {
             emitHeard(sid, true, b);
             emitState(false);
             // a short pause gives the web app time to hold() us if the coach is about to speak
-            schedule(350);
+            schedule(250);
         }
 
         @Override
@@ -337,7 +349,14 @@ public class VoiceCommandsPlugin extends Plugin {
             boolean quick = SystemClock.elapsedRealtime() - startedAt < 1500;
             if (quiet && !quick) {
                 fails = 0;
-                schedule(150);
+                schedule(100);
+                return;
+            }
+            if (quiet) {
+                // some recognisers return "no match" straight away now and then; restart soon instead of
+                // backing off for seconds, which made the mic deaf right when the user spoke
+                fails++;
+                schedule(Math.min(1200, 150L * fails));
                 return;
             }
             // errors that come straight back (no network, busy service): back off so we don't spin

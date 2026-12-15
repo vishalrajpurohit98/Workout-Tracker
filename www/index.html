@@ -822,9 +822,26 @@ function lvCheck(I,id){
  if(hits.length<2||!hits.every(Boolean))return null;
  const e=WO[I.wk].e.find(x=>x[0]==id),nx=doseAt(e,lvOf(e,I.p,I.w)+1),vn=varName(id,nx),vo=varName(id,d);
  return{id,cur:d,nx,q:vn!=vo?"Ready for "+niceName(id,nx).replace(/^(.*) · /,"$1: ")+"?":"Ready for more "+id.toLowerCase()+"?"}}
+/* step back: the latest logged session of this exercise (up to day I) fell well short of the low end of its range,
+   e.g. a 15 s wall sit when the plan asks for 30–40 s. Offers the next easier level from this week on. */
+function lvDown(I,id){if(I.wk=="C")return null;const e=WO[I.wk].e.find(x=>x[0]==id);if(!e)return null;const lo=upLast(id);
+ for(let j=I.idx;j>lo;j--){const J=info(j);if(J.wk!=I.wk)continue;const s=st(J.key);if((s.sw||{})[id])continue;const L=(s.l||{})[id];if(!filled(L))continue;
+  const d=doseOf(J,id),n=nums(d);if(!n)return null;const best=Math.max(...L.map(v=>parseFloat(v)||0));
+  if(!(best>0&&best<n[0]*0.8))return null;
+  // go down until the low end of the target is within what was managed (same version of the move), at least one step
+  const L0=lvOf(e,I.p,I.w),cur=doseAt(e,L0);let k=0,nx=cur;
+  for(;;){const t=doseAt(e,L0-k-1);if(t==nx)break;const sameV=varName(id,t)==varName(id,nx);k++;nx=t;const tn=nums(t);if(!sameV||!tn||tn[0]<=best)break}
+  if(!k)return null;
+  return{id,at:J.idx,best,u:isHold(d)?"s":"reps",was:d,cur,nx,k,q:varName(id,nx)!=varName(id,d)?"Switch to "+niceName(id,nx).replace(/^(.*) · /,"$1: ")+" for now?":"Make "+id.replace(/ hold$/,"").toLowerCase()+" easier for now?"}}
+ return null}
+function lvDownAccept(k,id,at,n){const I=kinfo(k);S.up=Object.assign({},S.up);S.up[id]=[...(S.up[id]||[]),{w:I.w,at:+at,d:-Math.max(1,+n||1)}];save()}
+function lvDownDecline(id,at){S.upNo=Object.assign({},S.upNo,{[id]:Math.max(+at,(S.upNo||{})[id]??-1)});save()}
+const lvDownWhy=c=>"Your best was "+c.best+(c.u=="s"?" s":" reps")+", well short of the "+c.was.replace(/^.*·\s*/,"").replace(/^\d+\s*×\s*/,"")+" target. Build up from an easier step first.";
 function lvAccept(k,id){const I=kinfo(k);S.up=Object.assign({},S.up);S.up[id]=[...(S.up[id]||[]),{w:I.w,at:I.idx}];save()}
 function lvDecline(k,id){const I=kinfo(k);S.upNo=Object.assign({},S.upNo,{[id]:I.idx});save()}
-function lvl(I,id){const c=lvCheck(I,id);if(!c)return "";
+function lvl(I,id){const c=lvCheck(I,id);
+ if(!c){const dn=lvDown(I,id);if(!dn)return "";
+  return `<div class="lvl">${esc(lvDownWhy(dn))} ${esc(dn.q)} From now: ${esc(dn.nx)}.<span class="lvb"><button data-lvdn="${esc(id)}" data-k="${I.key}" data-at="${dn.at}" data-n="${dn.k}">Step back</button><button data-lvdnno="${esc(id)}" data-at="${dn.at}">Keep this level</button></span></div>`}
  return `<div class="lvl">You hit the top of the range two sessions in a row. ${esc(c.q)} Next: ${esc(c.nx)}${I.wk=="C"?" per round":""}.<span class="lvb"><button data-lvup="${esc(id)}" data-k="${I.key}">Level up</button><button data-lvno="${esc(id)}" data-k="${I.key}">Not yet</button></span></div>`}
 
 let sel=null,wv=null;
@@ -930,19 +947,22 @@ function sheetRender(){const el=$("#sheet");if(!SH){el.hidden=true;el.innerHTML=
 const GRP={"Push-up":"up","Inchworm walk-out":"up","Row":"up","Prone Y-T-W raise":"up","Squat":"legs","Reverse lunge":"legs","Glute bridge":"legs","Calf raise":"legs","Wall sit hold":"ws","Plank hold":"core","Side plank hold":"core","Bear hold":"core","Bear crawl":"core","Dead bug":"core","Superman hold":"core"};
 /* push-ups: two plain counts. kn = knee push-ups, fu = full push-ups on toes (older saves used pv + pu) */
 const pushOf=b=>{let kn=+b.kn||0,fu=+b.fu||0;if(b.pv&&b.pu&&!b.kn&&!b.fu){if(b.pv=="full")fu=+b.pu;else if(b.pv=="knee")kn=+b.pu}return{kn,fu}};
-function shiftsOf(b){if(!b)return{up:0,legs:0,ws:0,core:0};const{kn,fu}=pushOf(b),ws=+b.ws||0,pl=+b.pl||0,sq=+b.sq||0;
+function shiftsOf(b){if(!b)return{up:0,legs:0,ws:0,core:0};const{kn,fu}=pushOf(b),ws=+b.ws||0,pl=+b.pl||0,sq=+b.sq||0,wsT=b.ws!=null&&b.ws!=="";
  const up=fu>=12?3:fu>=6?2:(fu>=1||kn>=8)?1:0;
- return{up,legs:sq>=50?3:sq>=35?2:sq>=20?1:0,ws:ws>=120?3:ws>=75?2:ws>=45?1:0,core:pl>=110?3:pl>=75?2:pl>=45?1:0}}
+ /* wall sit below 30 s starts on the easier starter steps (PRE) instead of level 1 */
+ return{up,legs:sq>=50?3:sq>=35?2:sq>=20?1:0,ws:ws>=120?3:ws>=75?2:ws>=45?1:!wsT||ws>=30?0:ws>=20?-1:ws>=10?-2:-3,core:pl>=110?3:pl>=75?2:pl>=45?1:0}}
 let SHF=shiftsOf(null);
-/* S.up[name] = list of level-ups the user accepted, each {w: week it starts, at: day index} */
-const upN=(id,w)=>((S.up||{})[id]||[]).filter(u=>u.w<=w).length;
+/* S.up[name] = list of level changes the user accepted, each {w: week it starts, at: day index, d: levels moved (negative = step back; missing = +1)} */
+const upN=(id,w)=>((S.up||{})[id]||[]).filter(u=>u.w<=w).reduce((a,u)=>a+(u.d||1),0);
 const upLast=id=>Math.max(-1,...((S.up||{})[id]||[]).map(u=>u.at),(S.upNo||{})[id]??-1);
 const lvOf=(e,p,w)=>(w>PW?3+cyc(w):p)+(SHF[GRP[e[0]]]||0)+upN(e[0],w);
-const doseAt=(e,L)=>L<=3?e[1][L]:bump(e[1][3],L-3);
+/* starter steps below level 1, for when level 1 is still too much (levels -3, -2, -1) */
+const PRE={"Wall sit hold":["3 × 5–10 s","3 × 10–15 s","3 × 20–25 s"]};
+const doseAt=(e,L)=>L<0?(PRE[e[0]]?PRE[e[0]][Math.max(0,PRE[e[0]].length+L)]:e[1][0]):L<=3?e[1][L]:bump(e[1][3],L-3);
 const doseFor=(e,p,w)=>doseAt(e,lvOf(e,p,w));
 let BT=null;
 function basePreview(b){const sh=shiftsOf(b),ex=[["Push-up","A","up"],["Squat","A","legs"],["Wall sit hold","A","ws"],["Plank hold","A","core"]];
- return `<div class="bprev">${ex.map(([id,k,g])=>{const e=WO[k].e.find(x=>x[0]==id);return `<div><span>${id.replace(" hold","")} · level ${sh[g]+1} of 4</span><b>${esc(doseAt(e,sh[g]))}</b></div>`}).join("")}</div>`}
+ return `<div class="bprev">${ex.map(([id,k,g])=>{const e=WO[k].e.find(x=>x[0]==id);return `<div><span>${id.replace(" hold","")} · ${sh[g]<0?"easier starter level":"level "+(sh[g]+1)+" of 4"}</span><b>${esc(doseAt(e,sh[g]))}</b></div>`}).join("")}</div>`}
 function baseForm(){const b=BT||(BT=Object.assign({},S.base||{},pushOf(S.base||{})));const v=f=>b[f]?esc(b[f]):"";
  return `<h3>Your starting level</h3><p class="muted" style="margin:2px 0 6px;font-size:14px">Do each test once, fresh, with good form, and type how many you managed. Leave a box empty if you haven't tried it.</p>
  <div class="bq"><div class="lbl">Push-ups</div><div class="ci ci2b"><label>On your knees<input inputmode="numeric" data-b="kn" value="${v("kn")}" placeholder="reps"><small>Knees on the floor, body straight from knees to head</small></label><label>On your toes<input inputmode="numeric" data-b="fu" value="${v("fu")}" placeholder="reps"><small>A normal push-up. Type 0 if you can't do one yet</small></label></div></div>
@@ -1140,7 +1160,8 @@ const V={
  workouts(){const k=SUB.workouts;
   return seg("workouts",[["A","Workout A"],["B","Workout B"],["C","Workout C"]])+`<p class="sub2">${WO[k].s.replace(/([^.])$/,"$1.")}${k=="C"?" 2 rounds in weeks 1–4, 3 in weeks 5–8, 4 from week 9.":""} After week 16, each 4-week cycle adds 2 reps (or 10 s on holds).</p>`+
   WO[k].e.map(e=>{const cp=phaseOf(Math.min(NW,Math.max(1,Math.floor(dayIndex()/7)+1))),key="lv|"+k+e[0],all=openHow.has(key),pr=k=="C"?" per round":"";
-   return `<div class="ex"><div class="exh"><h4>${e[0]}</h4></div><span class="now2">Your level · ${esc(doseFor(e,cp,Math.max(1,Math.floor(dayIndex()/7)+1)))}${pr}</span><p>${HOW[e[0]]}</p>${noteHTML(e[0])}${TIPS[e[0]]?`<ul class="tips"><li class="do">${IC.check}<span>${esc(TIPS[e[0]][0])}</span></li><li class="no">${IC.x}<span>${esc(TIPS[e[0]][1])}</span></li></ul>`:""}${all?`<div class="lv">${e[1].map((x,j)=>`<div class="${Math.min(3,lvOf(e,cp,Math.max(1,Math.floor(dayIndex()/7)+1)))==j?"cur":""}"><span>Level ${j+1}</span>${x}${pr}</div>`).join("")}</div>`:""}<div class="acts" style="margin-left:0"><button class="lnk" data-how="${esc(key)}" aria-expanded="${all}">${all?"Hide levels":"All 4 levels"}</button>${vidBtn(e[0],doseFor(e,cp,Math.max(1,Math.floor(dayIndex()/7)+1)),e[0],false)}<button class="lnk" data-note="${esc(e[0])}">${IC.pin}${noteOf(e[0])?"Edit note":"Add note"}</button>${SW[e[0]]?`<span class="alt">Easier option: ${SW[e[0]][0]}</span>`:""}</div></div>`}).join("");
+   return `<div class="ex"><div class="exh"><h4>${e[0]}</h4></div><span class="now2">Your level · ${esc(doseFor(e,cp,Math.max(1,Math.floor(dayIndex()/7)+1)))}${pr}</span><p>${HOW[e[0]]}</p>${noteHTML(e[0])}${TIPS[e[0]]?`<ul class="tips"><li class="do">${IC.check}<span>${esc(TIPS[e[0]][0])}</span></li><li class="no">${IC.x}<span>${esc(TIPS[e[0]][1])}</span></li></ul>`:""}${all?(()=>{const L=Math.min(3,lvOf(e,cp,Math.max(1,Math.floor(dayIndex()/7)+1))),pre=L<0&&PRE[e[0]]?PRE[e[0]]:[],o=pre.length;
+    return `<div class="lv">${pre.map((x,j)=>`<div class="${Math.max(-o,L)==j-o?"cur":""}"><span>Starter ${j+1}</span>${x}${pr}</div>`).join("")}${e[1].map((x,j)=>`<div class="${L==j?"cur":""}"><span>Level ${j+1}</span>${x}${pr}</div>`).join("")}</div>`})():""}<div class="acts" style="margin-left:0"><button class="lnk" data-how="${esc(key)}" aria-expanded="${all}">${all?"Hide levels":"All 4 levels"}</button>${vidBtn(e[0],doseFor(e,cp,Math.max(1,Math.floor(dayIndex()/7)+1)),e[0],false)}<button class="lnk" data-note="${esc(e[0])}">${IC.pin}${noteOf(e[0])?"Edit note":"Add note"}</button>${SW[e[0]]?`<span class="alt">Easier option: ${SW[e[0]][0]}</span>`:""}</div></div>`}).join("");
  },
  warmup(){const k=SUB.warmup,M={warm:["Warm-up · 6 min","Before every workout, in order, no rest between moves.",WU],cool:["Cool-down · 5 min","After every workout. Relax into each stretch, no bouncing.",CD],desk:["Desk break · 2 min","Every 1–2 hours at work.",DESK]}[k];
   return seg("warmup",[["warm","Warm-up"],["cool","Cool-down"],["desk","Desk break"]])+`<div class="panel"><h3>${M[0]}</h3><p>${M[1]}</p>${steps(M[2])}</div>`;
@@ -1245,15 +1266,15 @@ function finish(k,was){const s=S.d[k];if(!was&&s.done){hap("ok");const[,w,d]=k.m
 /* ---------- celebration after a finished workout ---------- */
 let freshB=[],CEL=null;
 const sumL=a=>(a||[]).reduce((t,v)=>t+(parseFloat(v)>0?parseFloat(v):0),0);
-function celData(k){const I=kinfo(k),s=st(k),rows=[],recs=[],lv=[];let prev=null;
+function celData(k){const I=kinfo(k),s=st(k),rows=[],recs=[],lv=[],dw=[];let prev=null;
  for(let j=I.idx-1;j>=0;j--){const J=info(j);if(J.wk!=I.wk)continue;const t=st(J.key);if(Object.values(t.l||{}).some(a=>filled(a))){prev={I:J,s:t};break}}
  const before=allPRs(I.idx);
  for(const e of WO[I.wk].e){const id=e[0];if((s.sw||{})[id])continue;const L=(s.l||{})[id];if(!filled(L))continue;const d=doseFor(e,I.p,I.w),u=isHold(d)?"s":"reps",cur=sumL(L);
   let dl=null;if(prev&&!(prev.s.sw||{})[id]){const pd=doseFor(e,prev.I.p,prev.I.w),pl=(prev.s.l||{})[id];if(filled(pl)&&varKey(id,pd)==varKey(id,d))dl=cur-sumL(pl)}
   rows.push({n:niceName(id,d),cur,u,dl});
   const mx=Math.max(...L.map(v=>parseFloat(v)||0)),b=before[varKey(id,d)];if(mx>0&&(!b||mx>b.v)&&b)recs.push({n:niceName(id,d),v:mx,u,old:b.v});
-  const c=lvCheck(I,id);if(c)lv.push(c)}
- return{I,rows,recs,lv,prev}}
+  const c=lvCheck(I,id);if(c)lv.push(c);else{const dn=lvDown(I,id);if(dn)dw.push(dn)}}
+ return{I,rows,recs,lv,dw,prev}}
 function celebrate(k,r){const D=celData(k),bd=freshB.splice(0);CEL={k,D,r,bd,done:{}};celRender();confetti()}
 function celRender(){const el=$("#cel");if(!CEL){el.hidden=true;el.innerHTML="";document.body.style.overflow="";return}
  const{D,r,bd}=CEL,I=D.I,nb=n=>n>0?"+"+n:n<0?"−"+Math.abs(n):"same";
@@ -1262,8 +1283,9 @@ function celRender(){const el=$("#cel");if(!CEL){el.hidden=true;el.innerHTML="";
  const rec=D.recs.length?`<div class="cels"><h3>New records</h3>${D.recs.map(x=>`<div class="celr">${IC.medal}<span>${esc(x.n)}</span><b>${x.v} ${x.u}</b><i class="up">was ${x.old}</i></div>`).join("")}</div>`:"";
  const bdg=bd.length?`<div class="cels"><h3>Badge${bd.length>1?"s":""} unlocked</h3>${bd.map(id=>{const b=BD.find(z=>z[0]==id);return `<div class="celr">${IC.medal}<span><b>${esc(b[1])}</b><small>${esc(b[2])}</small></span></div>`}).join("")}</div>`:"";
  const lv=D.lv.length?`<div class="cels"><h3>Ready to level up</h3>${D.lv.map(c=>{const st2=CEL.done[c.id];return `<div class="cellv"><p><b>${esc(c.q)}</b><small>You hit the top of the range two sessions in a row. Next time: ${esc(c.nx)}${I.wk=="C"?" per round":""}</small></p>${st2?`<span class="celok">${st2=="up"?IC.check+"Levelled up":"Staying at this level"}</span>`:`<span class="lvb"><button class="pri" data-lvup="${esc(c.id)}" data-k="${CEL.k}">Level up</button><button data-lvno="${esc(c.id)}" data-k="${CEL.k}">Not yet</button></span>`}</div>`}).join("")}</div>`:"";
+ const dw=D.dw.length?`<div class="cels"><h3>Too hard today?</h3>${D.dw.map(c=>{const st2=CEL.done["dn|"+c.id];return `<div class="cellv"><p><b>${esc(c.q)}</b><small>${esc(lvDownWhy(c))} Next time: ${esc(c.nx)}</small></p>${st2?`<span class="celok">${st2=="dn"?IC.check+"Stepped back":"Staying at this level"}</span>`:`<span class="lvb"><button class="pri" data-lvdn="${esc(c.id)}" data-k="${CEL.k}" data-at="${c.at}" data-n="${c.k}">Step back</button><button data-lvdnno="${esc(c.id)}" data-at="${c.at}">Keep this level</button></span>`}</div>`}).join("")}</div>`:"";
  el.hidden=false;document.body.style.overflow="hidden";
- el.innerHTML=`<canvas id="cfx" aria-hidden="true"></canvas><div class="celb"><div class="celh"><div class="celm">${IC.check}</div><h2>${label[I.k]} done!</h2><p>${r.wd} workout${r.wd==1?"":"s"} so far${r.streak>1?` · <b>${r.streak} in a row</b>`:""}</p></div>${lv}${rec}${bdg}${mmCel(CEL.k)}${cmp}<button class="big pri" data-celx="1" style="width:100%;margin-top:6px">Done</button></div>`}
+ el.innerHTML=`<canvas id="cfx" aria-hidden="true"></canvas><div class="celb"><div class="celh"><div class="celm">${IC.check}</div><h2>${label[I.k]} done!</h2><p>${r.wd} workout${r.wd==1?"":"s"} so far${r.streak>1?` · <b>${r.streak} in a row</b>`:""}</p></div>${lv}${dw}${rec}${bdg}${mmCel(CEL.k)}${cmp}<button class="big pri" data-celx="1" style="width:100%;margin-top:6px">Done</button></div>`}
 function confetti(){const c=$("#cfx");if(!c||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const x=c.getContext("2d"),W=c.width=innerWidth,H=c.height=innerHeight,
  col=[getComputedStyle(document.documentElement).getPropertyValue("--hot").trim()||"#f04d2a","#2f6bff","#16a34a","#d97706","#db2777","#0d9488"],P=[];
  for(let i=0;i<140;i++)P.push({x:W/2+(Math.random()-.5)*W*.3,y:H*.28,vx:(Math.random()-.5)*9,vy:-Math.random()*11-4,r:Math.random()*6+4,a:Math.random()*6,va:(Math.random()-.5)*.3,c:col[i%col.length]});
@@ -1325,6 +1347,8 @@ document.addEventListener("click",async e=>{
  if(D.tog){openHow.has(D.tog)?openHow.delete(D.tog):openHow.add(D.tog);redraw();return}
  if(D.celx){CEL=null;celRender();redraw();return}
  if(D.lvup){hap("ok");lvAccept(D.k,D.lvup);if(CEL){CEL.done[D.lvup]="up";celRender()}else{redraw();toast("Levelled up. Your next "+D.lvup.toLowerCase()+" sets are a step harder.")}return}
+ if(D.lvdn){hap("ok");lvDownAccept(D.k,D.lvdn,D.at,D.n);if(CEL){CEL.done["dn|"+D.lvdn]="dn";celRender()}else{redraw();toast("Done. Your "+D.lvdn.toLowerCase()+" sets are a step easier from now on.")}return}
+ if(D.lvdnno){lvDownDecline(D.lvdnno,D.at);if(CEL){CEL.done["dn|"+D.lvdnno]="no";celRender()}else{redraw();toast("OK. Staying at this level.")}return}
  if(D.lvno){lvDecline(D.k,D.lvno);if(CEL){CEL.done[D.lvno]="no";celRender()}else{redraw();toast("No problem. Staying at this level for now.")}return}
  if(D.vid){hap();VS={id:D.vid,name:D.vn||""};SH="vid";sheetRender();return}
  if(D.ext){openExt(D.ext);return}
@@ -1512,15 +1536,15 @@ function setRest(kind,v){if(kind=="round")S.rr=v;else S.rs=v;save();
    and "start" / "stop" for the plank, wall-sit and other timers.
    Android uses the app's own VoiceCommands plugin; browsers with speech recognition (Chrome) use the Web Speech API.
    Listening pauses while the voice coach talks, so the coach's own words are never taken as commands. */
-const VC={on:false,live:false,msg:"",heard:"",ok:true,heardT:0,acted:"",tk:0,talking:false,talkTill:0,held:false,web:null,wrun:0,subs:false};
+const VC={on:false,live:false,msg:"",heard:"",ok:true,heardT:0,acted:"",tk:0,talking:false,talkTill:0,held:false,web:null,wrun:0,subs:false,wait:0};
 const vcPlug=()=>isNat()?NP("VoiceCommands"):null;
 const vcWebSR=()=>isNat()?null:(window.SpeechRecognition||window.webkitSpeechRecognition||null);
 const vcSupported=()=>!!(vcPlug()||vcWebSR());
 const vcOn=()=>!!(VC.on&&S.vcmd!==false);
 function vcTalk(t){if(!VC.on)return()=>{};const tk=++VC.tk;VC.talking=true;vcHold(true);let fin=false;
  const end=()=>{if(fin)return;fin=true;if(tk===VC.tk)vcTalkEnd()};setTimeout(end,2500+t.length*90);return end}
-function vcTalkEnd(){VC.tk++;if(!VC.talking)return;VC.talking=false;VC.talkTill=Date.now()+400;vcHold(false);vcPaint()}
-function vcHold(on){if(VC.held===on)return;VC.held=on;const P=vcPlug();
+function vcTalkEnd(){VC.tk++;if(!VC.talking)return;VC.talking=false;VC.talkTill=Date.now()+250;vcHold(false);vcPaint()}
+function vcHold(on){if(VC.held===on)return;VC.held=on;if(on){clearTimeout(VC.wait);if(vcPlug())VC.live=false}const P=vcPlug();
  if(P){if(VC.on){try{P.hold({on}).catch(()=>{})}catch(e){}}}else if(!on&&VC.on&&G&&!VC.web)vcWebGo();
  vcPaint()}
 async function vcStart(){if(!G||S.vcmd===false||VC.on||!vcSupported())return;
@@ -1532,12 +1556,13 @@ async function vcStart(){if(!G||S.vcmd===false||VC.on||!vcSupported())return;
   if(!r.granted){VC.on=false;VC.msg="Microphone not allowed. Tap the mic button to try again, or allow it in Android Settings › Apps › My workout plan.";vcPaint();return}
   if(!VC.subs){VC.subs=true;
    await P.addListener("heard",d=>vcHeard(d.matches||[],!!d.final,"n"+d.session));
+   await P.addListener("state",d=>{const l=!!d.listening;if(l!==VC.live){VC.live=l;vcPaint()}});
    await P.addListener("error",d=>{if(d.code=="PERMISSION"){VC.on=false;VC.msg="Microphone not allowed. Tap the mic button to try again."}else VC.msg="Having trouble hearing you. Check your internet connection.";vcPaint()})}
   await P.start({language:"en-IN"});
   if(VC.held)P.hold({on:true}).catch(()=>{});
   vcPaint()}
  catch(e){VC.on=false;VC.msg="Voice commands aren't available on this phone. Use the buttons instead.";vcPaint()}}
-function vcStop(){const P=vcPlug();if(P){try{P.stop().catch(()=>{})}catch(e){}}
+function vcStop(){clearTimeout(VC.wait);const P=vcPlug();if(P){try{P.stop().catch(()=>{})}catch(e){}}
  VC.on=false;VC.live=false;VC.held=false;VC.talking=false;VC.tk++;const w=VC.web;VC.web=null;if(w){try{w.abort()}catch(e){}}}
 function vcWebGo(){const R=vcWebSR();if(!R||!VC.on||!G||VC.web)return;let r,err=false;
  try{r=new R()}catch(e){VC.on=false;vcPaint();return}
@@ -1550,22 +1575,39 @@ function vcWebGo(){const R=vcWebSR();if(!R||!VC.on||!G||VC.web)return;let r,err=
 const NUMW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function vcNum(w){for(let i=0;i<w.length;i++){if(/^\d+$/.test(w[i]))return +w[i];
  if(w[i] in NUMW){let v=NUMW[w[i]];const u=NUMW[w[i+1]];if(v>=20&&u>0&&u<10)v+=u;return v}}return null}
+/* Speech recognisers often hear a short command as a similar word ("done" as "don" or "dawn", "skip" as "skype",
+   "stop" as "top"), especially with an Indian English accent. These sound-alikes count as the command. */
+const VCW={back:["back","previous","bak","baak","bag","pack","black","buck","beck","bach","bhak"],
+ skip:["skip","skipped","skips","skipping","skippy","skype","skyp","skeep","skit","scip","kip","ship"],
+ stop:["stop","stopped","stops","stopping","stopp","stap","stup","stoop","stob","top","enough"],
+ start:["start","started","starts","starting","startt","stard","staat","stat","star","stars","stuart","begin","go"],
+ done:["done","dun","dunn","don","donne","doon","dawn","dhan","dan","finished","finish","next","complete","completed"]};
+const VCO=["back","skip","stop","start","done"],VCX=new Set(["dont","none","gone","one","wont"]);
+function vcLev1(a,b){if(a==b)return true;if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,d=0;
+ while(i<a.length&&j<b.length){if(a[i]==b[j]){i++;j++;continue}if(++d>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}
+ return d+(a.length-i)+(b.length-j)<=1}
 /* short phrases only (up to 5 words), so a conversation or the TV in the background doesn't trigger anything */
-function vcParse(t){const w=String(t||"").toLowerCase().replace(/[^a-z0-9\s]/g," ").trim().split(/\s+/).filter(Boolean);
- if(!w.length||w.length>5)return null;const has=(...k)=>w.some(x=>k.includes(x));
- if(has("back","previous"))return{a:"back"};
- if(has("skip","skipped"))return{a:"skip"};
- if(has("stop","stopped"))return{a:"stop"};
- if(has("start","started","begin"))return{a:"start"};
- if(has("done","dun","finished","finish","next","complete","completed"))return{a:"done",n:vcNum(w)};
- return null}
+function vcParse(t){const w=String(t||"").toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9\s]/g," ").trim().split(/\s+/).filter(Boolean);
+ if(!w.length||w.length>5)return null;
+ let a=VCO.find(k=>w.some(x=>VCW[k].includes(x)));
+ // one- or two-word phrases: also accept a word one letter away from a command ("skep", "stip", "dome")
+ if(!a&&w.length<=2)a=VCO.find(k=>w.some(x=>x.length>=4&&!VCX.has(x)&&!(x in NUMW)&&vcLev1(x,k)));
+ if(!a)return null;
+ return a=="done"?{a,n:vcNum(w)}:{a}}
+/* on a reps set, "done" may be followed by a number ("done 12"), so wait briefly for it; everything else acts at once */
+const vcWantsNum=()=>{const Z=G.steps[G.i];return Z.t=="set"&&!isHold(Z.dose)&&!G.tp&&!G.hold};
 function vcHeard(m,fin,sid){if(!G||!vcOn())return;
  if(VC.talking||Date.now()<VC.talkTill||VC.acted===sid)return;
  if(VC.msg){VC.msg="";vcPaint()}
  let c=null;for(const t of m){c=vcParse(t);if(c)break}
  if(!c)return;
- if(c.a=="done"&&!fin)return; // wait for the full phrase so "done 12" keeps its number
+ clearTimeout(VC.wait);
+ if(c.a=="done"&&!fin&&vcWantsNum()){const i0=G.i;
+  VC.wait=setTimeout(()=>{if(G&&G.i===i0&&vcOn()&&!VC.talking&&VC.acted!==sid){VC.acted=sid;vcRun(c)}},800);return}
  VC.acted=sid;vcRun(c)}
+/* after a command, start a fresh listening session right away so the next command isn't missed
+   (Android hears one command per session; the coach talking restarts it anyway) */
+function vcFresh(){if(VC.on&&G&&vcPlug()&&!VC.talking&&!VC.held){vcHold(true);vcHold(false)}}
 /* "stop" stops whatever timer is running and moves on; with no timer running it works like "done" */
 function vcRun(c){const Z=G.steps[G.i],hold=Z.t=="set"&&isHold(Z.dose);let ok=true,act=null;
  if(c.a=="back"){if(G.i>0)act=()=>gAct("prev");else ok=false}
@@ -1582,7 +1624,8 @@ function vcRun(c){const Z=G.steps[G.i],hold=Z.t=="set"&&isHold(Z.dose);let ok=tr
   else if(Z.t=="mv")act=()=>{G.mt=null;gAct("mvdone")};
   else if(Z.t=="set")act=()=>{if(G.hold)gAct("hold");else if(G.tp){/* "done" reads the count */}else if(c.n!=null){const i=$("#gval");if(i){i.value=c.n;G.val=String(c.n)}}gAct("done")}}
  VC.heard=c.a=="done"&&c.n!=null?"done "+c.n:c.a;VC.ok=ok;VC.heardT=Date.now();setTimeout(vcPaint,2700);
- if(act)act();else{hap("err");vcPaint()}}
+ if(act)act();else{hap("err");vcPaint()}
+ setTimeout(vcFresh,80)}
 function vcHint(){const Z=G.steps[G.i];
  if(Z.t=="rest")return "Say “skip” to end the rest early";
  if(Z.t=="end")return "Say “done” to finish and save";
@@ -1590,7 +1633,7 @@ function vcHint(){const Z=G.steps[G.i];
  if(isHold(Z.dose))return G.hold?"Say “stop” when you're done":"Say “start” to begin the timer · “skip” · “back”";
  if(tFor(Z))return G.tp?"Say “done” or “stop” to finish the set":"Say “start” for the tempo count · “done” · “skip”";
  return "Say “done” or “done 12” · “skip” · “back”"}
-function vcPaint(){if(!G)return;const el=$("#gvc"),mb=$("#gmic"),on=vcOn(),live=on&&!VC.talking&&!VC.msg&&(!!vcPlug()||VC.live);
+function vcPaint(){if(!G)return;const el=$("#gvc"),mb=$("#gmic"),on=vcOn(),live=on&&!VC.talking&&!VC.msg&&VC.live;
  if(mb){mb.innerHTML=on?IC.mic:IC.micoff;mb.setAttribute("aria-pressed",String(on));mb.setAttribute("aria-label",on?"Turn voice commands off":"Turn voice commands on");mb.classList.toggle("live",live)}
  if(!el)return;
  if(!vcSupported()||(!on&&!VC.msg)){el.hidden=true;return}
