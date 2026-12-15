@@ -89,6 +89,7 @@ main.wrap{padding-top:22px;padding-bottom:110px}
 .ring span{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-weight:800;font-size:22px;line-height:1}
 .ring span em{font-style:normal;font-size:11px;font-weight:600;color:#c9d1e3}
 .banner{background:var(--hot2);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:15px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.futn{margin:14px 0 0}.futn>span{display:flex;gap:8px;align-items:flex-start}.futn svg{width:18px;height:18px;flex:none;margin-top:1px;fill:var(--hot)}
 .banner a{color:var(--hot);font-weight:700}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 .tools button{display:flex;align-items:center;gap:8px}
@@ -162,6 +163,7 @@ details.how ol{padding-left:20px}details.how li{margin:4px 0}
 .steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .steps li::before{content:counter(s);grid-row:span 2;width:30px;height:30px;border-radius:50%;background:var(--hot);color:#fff;font-weight:800;display:grid;place-content:center;font-size:14px}
 .steps li span{color:var(--soft);font-size:15px}
+.steps li .lnk{grid-column:2;justify-self:start;margin-top:2px}
 .steps .amt{color:var(--hot);font-weight:600;margin-left:6px;font-size:14px}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
@@ -223,7 +225,20 @@ textarea{min-height:80px;margin:10px 0}
 .motd{background:var(--navy);color:#fff;border-radius:var(--r-k,16px);padding:16px 18px;margin-bottom:12px}
 .motd small{display:block;font-size:12px;opacity:.75;font-weight:600}.motd p{margin:6px 0 10px;font-size:17px;line-height:1.4;font-weight:600}
 .motd span{display:inline-flex;align-items:center;gap:6px;font-size:13px;background:#ffffff1f;border-radius:999px;padding:4px 10px}.motd svg{width:15px;height:15px;fill:var(--hot)}
-#cel{position:fixed;inset:0;z-index:70;background:var(--bg);overflow-y:auto;padding:max(20px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}#cel[hidden]{display:none}
+#cel{position:fixed;inset:0;z-index:70;background:var(--bg);overflow-y:auto;padding:max(20px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}#bdgp{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px}
+#bdgp[hidden]{display:none}
+#bdgp .bgb{position:absolute;inset:0;background:#0009;animation:fade .2s}
+#bdgp canvas{position:absolute;inset:0;pointer-events:none}
+.bgc{position:relative;background:var(--bg);border-radius:22px;padding:26px 20px 18px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 60px #0006;animation:pop .45s ease-out}
+.bgm{width:84px;height:84px;border-radius:50%;background:var(--hot);display:grid;place-items:center;margin:0 auto 12px}
+.bgm svg{width:48px;height:48px;fill:#fff}
+.bgc h2{margin:0 0 10px;font-size:26px;line-height:1.15}
+.bgl{background:var(--card);border-radius:14px;padding:10px 14px;margin-top:8px}
+.bgl b{display:block;font-size:17px}
+.bgl span{display:block;color:var(--soft);font-size:14px;margin-top:2px}
+.bgn{color:var(--soft);font-size:13px;margin:12px 0 0}
+.bgc .big{margin-top:14px}
+#cel[hidden]{display:none}
 #cfx{position:fixed;inset:0;pointer-events:none;z-index:71;width:100%;height:100%}
 .celb{max-width:520px;margin:0 auto;position:relative}
 .celh{text-align:center;padding:18px 0 10px}.celm{width:76px;height:76px;border-radius:50%;background:var(--hot);display:grid;place-items:center;margin:0 auto 12px;animation:pop .5s ease-out}
@@ -601,6 +616,7 @@ nav.tabs a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 <div id="timer" role="timer" aria-live="polite"><div id="tl"><b>Timer</b><span></span></div><div id="tt">0:00</div><button id="tp" aria-label="Pause">II</button><button id="tx" aria-label="Close timer">✕</button></div>
 <div id="toast" role="status"></div>
 <div id="cel" hidden role="dialog" aria-modal="true" aria-label="Workout complete"></div>
+<div id="bdgp" hidden role="dialog" aria-modal="true" aria-label="Badge unlocked"></div>
 <div id="sheet" hidden></div>
 <div id="lock" hidden role="dialog" aria-modal="true" aria-label="PIN lock"></div>
 <div id="guide" hidden role="dialog" aria-modal="true" aria-label="Guided workout"></div>
@@ -666,7 +682,10 @@ const SW={
 };
 /* "How to" videos: short YouTube form demos (checked: live and embeddable, Dec 2026).
    "Name|word" is a variant used when the dose mentions that word, e.g. Push-up|knee for "Knee push-up · 3 × 8–12". */
-const VID={"Squat":"P-yaD24bUE8","Squat|split":"JLW4AVzdzTc","Push-up|incline":"49jfZ_z7-us","Push-up|knee":"WcHtt6zT3Go","Push-up":"WDIpL0pjun0","Row":"SkFBcrHVGn4","Row|table":"VM4vTHqUkp0","Inchworm walk-out":"ZY2ji_Ho0dA","Glute bridge":"L9KZfxT654Y","Glute bridge|single":"VUl8R0kn6v4","Plank hold":"mwlp75MS6Rg","Wall sit hold":"cWTZ8Am1Ee0","Wall sit hold|single":"pdWD9gvAGps","Reverse lunge":"Ry-wqegeKlE","Bear crawl":"U3Y58Kyw7Xw","Dead bug":"g5XKMzr5gUs","Calf raise":"nnPGrBLNlaw","Calf raise|single":"ElcvJ0kjt6c","Side plank hold":"iNbH7_edNI8","Side plank hold|knees":"Nj_DsGte5Kw","Bear hold":"XqH46t5TD98","Prone Y-T-W raise":"QdGTI4Lshg4","Superman hold":"LZoWdePF1NQ","Step-back burpee":"4bkOIruGAho","Mountain climber, slow":"24gpL7t4iPY","Plank to down-dog":"4Lod28Vu-T8","Crab reach":"fgsUe3Lc3hI","Skater step":"5Et9Kg9t4nc","Skater step|hop":"Jx2KXGbQkYM","Squat to reach":"73Cb-y57UWg","Glute bridge march":"V8zH6MpcxJA","Standing knee-to-elbow":"dsK2L5ifOvg"};
+const VID={"Squat":"P-yaD24bUE8","Squat|split":"JLW4AVzdzTc","Push-up|incline":"49jfZ_z7-us","Push-up|knee":"WcHtt6zT3Go","Push-up":"WDIpL0pjun0","Row":"SkFBcrHVGn4","Row|table":"VM4vTHqUkp0","Inchworm walk-out":"ZY2ji_Ho0dA","Glute bridge":"L9KZfxT654Y","Glute bridge|single":"VUl8R0kn6v4","Plank hold":"mwlp75MS6Rg","Wall sit hold":"cWTZ8Am1Ee0","Wall sit hold|single":"pdWD9gvAGps","Reverse lunge":"Ry-wqegeKlE","Bear crawl":"U3Y58Kyw7Xw","Dead bug":"g5XKMzr5gUs","Calf raise":"nnPGrBLNlaw","Calf raise|single":"ElcvJ0kjt6c","Side plank hold":"iNbH7_edNI8","Side plank hold|knees":"Nj_DsGte5Kw","Bear hold":"XqH46t5TD98","Prone Y-T-W raise":"QdGTI4Lshg4","Superman hold":"LZoWdePF1NQ","Step-back burpee":"4bkOIruGAho","Mountain climber, slow":"24gpL7t4iPY","Plank to down-dog":"4Lod28Vu-T8","Crab reach":"fgsUe3Lc3hI","Skater step":"5Et9Kg9t4nc","Skater step|hop":"Jx2KXGbQkYM","Squat to reach":"73Cb-y57UWg","Glute bridge march":"V8zH6MpcxJA","Standing knee-to-elbow":"dsK2L5ifOvg",
+ /* warm-up and cool-down moves */
+ "March in place":"9wl_AiNhYP0","Arm circles":"UTUpvr-nBQE","Neck and shoulder rolls":"JpaYwJLzElM","Hip circles":"qkrJXGVj_OQ","Cat-cow":"1Y0YjXS9sKI","Hip hinge":"HeYAMx7zeIE","Lunge with reach":"Ma2Mpin0Uow","Slow squats":"P-yaD24bUE8","Step jacks or jumping jacks":"1FkE7RdRpVQ",
+ "Kneeling hip-flexor stretch":"JawdrLoj4NI","Doorway chest stretch":"YAtrTy1C2Fs","Seated hamstring stretch":"Wo_e3ca12wI","Open book rotation":"rDviWORCWEw","Towel upper-back extension":"Jx6z6OWbD9Y","Child's pose":"k5cy8TkgP9k"};
 const VARW={split:/split/i,incline:/incline/i,knee:/knee push/i,table:/table/i,single:/single-leg/i,knees:/knees bent/i,hop:/hop/i};
 function vidFor(id,dose){for(const k in VID){const[n,w]=k.split("|");if(w&&n==id&&VARW[w].test(dose||""))return VID[k]}return VID[id]||null}
 const isNat=()=>{try{const C=window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform())}catch(e){return false}};
@@ -800,10 +819,15 @@ function info(idx){const w=Math.floor(idx/7)+1,i=idx%7,P=plan(w,i),p=phaseOf(w),
  const t=P.t||(P.k=="C"?PH[p].r+" rounds · about "+PH[p].min+" min":"About "+PH[p].min+" min with warm-up");
  const date=parse(S.start);date.setDate(date.getDate()+idx);return{...P,w,i,idx,wk,p,t,key:"w"+w+"d"+(i+1),date}}
 const dayIndex=()=>Math.round((today0()-parse(S.start))/864e5);
+/* a day in the future: it can be previewed, but not started, ticked or logged until that day */
+const isFut=I=>!!I&&I.idx>dayIndex();
+const futMsg=I=>"That's "+fmt(I.date)+". You can start it on the day.";
+const futNote=(I,what)=>`<div class="banner futn"><span>${IC.clock}<span>This ${what} is on <b>${esc(fmt(I.date))}</b>. You can start it and log it on the day.</span></span></div>`;
 const st=k=>S.d[k]||{};
 const nSets=(I,dose)=>{if(I.wk=="C")return qOn(I)?qRounds(PH[I.p].r):PH[I.p].r;const m=dose.match(/(\d+)\s*×/);return m?(qOn(I)?Math.min(2,+m[1]):+m[1]):1};
 const holdSec=dose=>{const m=dose.match(/×\s*(\d+)(?:–\d+)?\s*s\b/);return m?+m[1]:0};
-const steps=a=>`<ol class="steps">`+a.map(s=>`<li><b>${s[0]}<span class="amt">${s[2]}</span></b><span>${s[1]}</span></li>`).join("")+"</ol>";
+/* a numbered list of moves; with v set, each move with a demo video gets a video button */
+const steps=(a,v)=>`<ol class="steps">`+a.map(s=>`<li><b>${s[0]}<span class="amt">${s[2]}</span></b><span>${s[1]}</span>${v&&VID[s[0]]?vidBtn(s[0],"",s[0],false,"lnk"):""}</li>`).join("")+"</ol>";
 const RP=[10,15,30,45,60,90,120];
 const rSet=()=>S.rs||60,rRnd=()=>S.rr||90;
 const restSec=Z=>{const v=Z.kind=="round"?rRnd():rSet();return Z.q?Math.min(v,Z.kind=="round"?45:30):v};
@@ -924,12 +948,12 @@ const noteOf=id=>((S.notes||{})[id]||"").trim();
 const noteHTML=id=>{const t=noteOf(id);return t?`<div class="pinn">${IC.pin}<span>${esc(t)}</span></div>`:""};
 let NS=null;
 function itemHTML(I,id,name,dose,howHTML,sets){
- const s=st(I.key),x=s.x||{},done=x[id]===true,isEx=!!WO[I.wk].e.find(e=>e[0]==id),alt=isEx&&SW[id],sw=alt&&(s.sw||{})[id];
+ const s=st(I.key),x=s.x||{},done=x[id]===true,isEx=!!WO[I.wk].e.find(e=>e[0]==id),alt=isEx&&SW[id],sw=alt&&(s.sw||{})[id],dis=isFut(I)?" disabled":"";
  const L=(s.l||{})[id]||[],hs=holdSec(dose),n=nums(dose),u=isHold(dose)?"sec":"reps",nm=sw?alt[0]:name,hk=I.key+"|"+id,open=openHow.has(hk);
- const setsH=isEx?`<div class="ib"><div class="sets" role="group" aria-label="Log each ${I.wk=="C"?"round":"set"}">${Array.from({length:sets},(_,j)=>`<label class="sl${L[j]!=null&&L[j]!==""?" on":""}"><span>${I.wk=="C"?"R":"Set "}${j+1}</span><input inputmode="decimal" data-log="${I.key}" data-id="${esc(id)}" data-j="${j}" value="${esc(L[j]??"")}" placeholder="${n?n[0]:"✓"}" aria-label="${esc(nm)} ${I.wk=="C"?"round":"set"} ${j+1}, ${u}"></label>`).join("")}<span class="unit">${u}</span></div></div>`:"";
+ const setsH=isEx?`<div class="ib"><div class="sets" role="group" aria-label="Log each ${I.wk=="C"?"round":"set"}">${Array.from({length:sets},(_,j)=>`<label class="sl${L[j]!=null&&L[j]!==""?" on":""}"><span>${I.wk=="C"?"R":"Set "}${j+1}</span><input inputmode="decimal"${dis} data-log="${I.key}" data-id="${esc(id)}" data-j="${j}" value="${esc(L[j]??"")}" placeholder="${n?n[0]:"✓"}" aria-label="${esc(nm)} ${I.wk=="C"?"round":"set"} ${j+1}, ${u}"></label>`).join("")}<span class="unit">${u}</span></div></div>`:"";
  const acts=`<div class="acts"><button class="lnk" data-how="${esc(hk)}" aria-expanded="${open}">${open?"Hide":isEx?"How to do it":"Show steps"}</button>${hs&&!sw?`<button class="lnk" data-timer="${hs}" data-name="${esc(nm)}">${IC.clock}${hs} s timer</button>`:""}${isEx?vidBtn(id,dose,nm,sw):""}${isEx?`<button class="lnk" data-note="${esc(id)}">${IC.pin}${noteOf(id)?"Edit note":"Add note"}</button>`:""}${alt?`<button class="lnk" data-swap="${I.key}" data-id="${esc(id)}">${IC.swap}${sw?"Use original":"Easier option"}</button>`:""}</div>`;
  const how=open?`<div class="howtxt">${sw?`<p>${esc(alt[2])}</p>`:howHTML}</div>`:"";
- return `<div class="item${done?" done":""}"><div class="ih"><input type="checkbox" data-k="${I.key}" data-x="${esc(id)}" ${done?"checked":""} aria-label="${esc(nm)} done"><div class="t"><span class="nm">${esc(nm)}</span><span class="ds">${esc(dose)}${(()=>{const b=isEx&&!sw&&prFor(I,id);return b?` <span class="best">Best ${b.v}${b.u=="s"?" s":""}</span>`:""})()}</span></div></div>${isEx?noteHTML(id):""}${setsH}${acts}${how}${sw?`<div class="swn">Gentler swap for ${esc(name)} · same sets and reps</div>`:""}${isEx?lvl(I,id):""}</div>`;
+ return `<div class="item${done?" done":""}"><div class="ih"><input type="checkbox"${dis} data-k="${I.key}" data-x="${esc(id)}" ${done?"checked":""} aria-label="${esc(nm)} done"><div class="t"><span class="nm">${esc(nm)}</span><span class="ds">${esc(dose)}${(()=>{const b=isEx&&!sw&&prFor(I,id);return b?` <span class="best">Best ${b.v}${b.u=="s"?" s":""}</span>`:""})()}</span></div></div>${isEx?noteHTML(id):""}${setsH}${acts}${how}${sw?`<div class="swn">Gentler swap for ${esc(name)} · same sets and reps</div>`:""}${isEx?lvl(I,id):""}</div>`;
 }
 function checkinHTML(w,full){const tw=S.t["w"+w]||{};
  return `<div class="ci"><label>Waist (cm)<input inputmode="decimal" data-t="w${w}" data-f="wa" value="${esc(tw.wa)}" placeholder="—"></label><label>Weight (kg)<input inputmode="decimal" data-t="w${w}" data-f="kg" value="${esc(tw.kg)}" placeholder="—"></label>${full?`<label class="cin">Note<input data-n="w${w}" value="${esc(S.n["w"+w])}" placeholder="How did the week feel?"></label>`:""}</div>`}
@@ -1133,17 +1157,17 @@ const V={
   if(I.wk){
    const L=ids(I),dn=L.filter(id=>(s.x||{})[id]===true).length,q=qOn(I),rv=restSec({kind:I.wk=="C"?"round":"set",q}),R=nSets(I,"");
    h+=`<div class="sess"><div class="t"><small>Week ${I.w} · day ${I.i+1}</small><h2>${label[I.k]}</h2><small>${esc(q?"Short version · about 15 min":I.k=="O"?"Optional · or a "+I.m+" min walk":I.t)}</small><span class="tag" style="background:${PH[I.p].c}">${I.w>PW?"Keep going · cycle "+cyc(I.w):PH[I.p].n}</span></div>${ring(s.done?L.length:dn,L.length)}</div>`;
-   h+=`<button class="big pri go" data-guide="${I.key}">${IC.play}${s.done?"Do it again in guided mode":"Start guided workout"}</button>`;
+   if(isFut(I))h+=futNote(I,"workout");else h+=`<button class="big pri go" data-guide="${I.key}">${IC.play}${s.done?"Do it again in guided mode":S.gs&&S.gs.k==I.key?"Continue guided workout":"Start guided workout"}</button>`;
    h+=`<div class="qrow"><button class="chip" data-timer="${rv}" data-name="Rest" data-rest="1">${IC.clock}Rest timer · ${fmtS(rv)}</button><button class="chip" data-sheet="rest">Change rest</button></div><button class="qbtn${q?" on":""}" data-short="${I.key}" aria-pressed="${q}">${IC.bolt}<span><b>${q?"Short version is on":"Short on time? Do the 15-min version"}</b><small>${q?"Key exercises, 2 sets, shorter rests · tap for the full workout":"Key exercises, 2 sets each, quick warm-up and cool-down. Still counts toward your streak."}</small></span></button>`;
-   h+=`<div class="sec"><span>Warm-up</span><span>${q?"2–3":6} min</span></div>`+itemHTML(I,"warm","Warm-up",wuOf(I).length+" moves, no rest between",steps(wuOf(I)),1);
+   h+=`<div class="sec"><span>Warm-up</span><span>${q?"2–3":6} min</span></div>`+itemHTML(I,"warm","Warm-up",wuOf(I).length+" moves, no rest between",steps(wuOf(I),1),1);
    h+=`<div class="sec"><span>${I.wk=="C"?"Circuit · "+R+" round"+(R>1?"s":""):"Main workout"}</span><span>${exList(I).length} exercises</span></div><p class="hint">${I.wk=="C"?"All moves back to back, then rest. ":""}Type the reps or seconds you did in each box.</p>`+exList(I).map(e=>{const d=dQ(I,doseFor(e,I.p,I.w));return itemHTML(I,e[0],e[0],d+(I.wk=="C"?" per round":""),guideHTML(e[0]),nSets(I,d))}).join("");
-   h+=`<div class="sec"><span>Cool-down</span><span>${q?2:5} min</span></div>`+itemHTML(I,"cool","Cool-down",cdOf(I).length+" stretches",steps(cdOf(I)),1);
-   h+=`<button class="big ${s.done?"ghost":"soft"}" data-whole="${I.key}">${s.done?"Done · tap to undo":"Mark whole workout done"}</button>`;
+   h+=`<div class="sec"><span>Cool-down</span><span>${q?2:5} min</span></div>`+itemHTML(I,"cool","Cool-down",cdOf(I).length+" stretches",steps(cdOf(I),1),1);
+   if(!isFut(I))h+=`<button class="big ${s.done?"ghost":"soft"}" data-whole="${I.key}">${s.done?"Done · tap to undo":"Mark whole workout done"}</button>`;
   }else if(I.k=="R"){
    if(TESTW.includes(I.w))h+=testCard(I.w);
    h+=`<div class="day">${IC.rest}<h3>Rest day</h3><p>${TESTW.includes(I.w)?"Do your fitness test above, then rest.":"Let your muscles recover. A short stretch or easy walk is fine."}</p></div>`;
   }else{
-   h+=`<div class="day">${IC.walk}<h3>${label[I.k]}</h3><p>${esc(I.t)}</p><div class="row2"><button data-timer="${I.m*60}" data-name="Walk">${IC.clock}${I.m} min timer</button><button class="${s.done?"ghost":"pri"}" data-whole="${I.key}">${s.done?"Done · undo":"Mark done"}</button></div></div>`;
+   h+=`<div class="day">${IC.walk}<h3>${label[I.k]}</h3><p>${esc(I.t)}</p><div class="row2"><button data-timer="${I.m*60}" data-name="Walk">${IC.clock}${I.m} min timer</button>${isFut(I)?"":`<button class="${s.done?"ghost":"pri"}" data-whole="${I.key}">${s.done?"Done · undo":"Mark done"}</button>`}</div>${isFut(I)?`<p class="hint" style="margin:10px 0 0">You can mark it done on ${esc(fmt(I.date))}.</p>`:""}</div>`;
    if(I.k=="W"){const k2="desk|"+I.key,o=openHow.has(k2);h+=`<div class="panel" style="margin-top:12px"><div class="rh2"><h3>Desk break · 2 min</h3><button class="lnk" data-how="${k2}">${o?"Hide":"Show moves"}</button></div><p>Every 1–2 hours at work.</p>${o?steps(DESK):""}</div>`}
   }
   const nx=[1,2].map(d=>idx+d).filter(d=>d<ND).map(info);
@@ -1164,7 +1188,7 @@ const V={
     return `<div class="lv">${pre.map((x,j)=>`<div class="${Math.max(-o,L)==j-o?"cur":""}"><span>Starter ${j+1}</span>${x}${pr}</div>`).join("")}${e[1].map((x,j)=>`<div class="${L==j?"cur":""}"><span>Level ${j+1}</span>${x}${pr}</div>`).join("")}</div>`})():""}<div class="acts" style="margin-left:0"><button class="lnk" data-how="${esc(key)}" aria-expanded="${all}">${all?"Hide levels":"All 4 levels"}</button>${vidBtn(e[0],doseFor(e,cp,Math.max(1,Math.floor(dayIndex()/7)+1)),e[0],false)}<button class="lnk" data-note="${esc(e[0])}">${IC.pin}${noteOf(e[0])?"Edit note":"Add note"}</button>${SW[e[0]]?`<span class="alt">Easier option: ${SW[e[0]][0]}</span>`:""}</div></div>`}).join("");
  },
  warmup(){const k=SUB.warmup,M={warm:["Warm-up · 6 min","Before every workout, in order, no rest between moves.",WU],cool:["Cool-down · 5 min","After every workout. Relax into each stretch, no bouncing.",CD],desk:["Desk break · 2 min","Every 1–2 hours at work.",DESK]}[k];
-  return seg("warmup",[["warm","Warm-up"],["cool","Cool-down"],["desk","Desk break"]])+`<div class="panel"><h3>${M[0]}</h3><p>${M[1]}</p>${steps(M[2])}</div>`;
+  return seg("warmup",[["warm","Warm-up"],["cool","Cool-down"],["desk","Desk break"]])+`<div class="panel"><h3>${M[0]}</h3><p>${M[1]}</p>${steps(M[2],k!="desk")}</div>`;
  },
  progress(){const k=SUB.progress,n=dayIndex();
   let h=seg("progress",[["overview","Overview"],["body","Body"],["tests","Tests"],["records","Records"],["badges","Badges"],["reports","Reports"]]);
@@ -1253,7 +1277,7 @@ function stats(){
  set("sW",wd+"/"+TW);set("sK",kd+"/"+(days-(NW*3)));set("sS",streak);set("sP",pc+"%");
  const earned=BD.filter(b=>b[3](X)).map(b=>b[0]);
  if(!S.bdg){S.bdg=earned;save()}
- else{const nw=earned.filter(id=>!S.bdg.includes(id));if(nw.length){S.bdg=[...S.bdg,...nw];save();if(ua){freshB.push(...nw);setTimeout(()=>{if(!CEL&&freshB.length){freshB.forEach(id=>toast("Badge unlocked: "+BD.find(b=>b[0]==id)[1]));freshB=[]}},60)}}}
+ else{const nw=earned.filter(id=>!S.bdg.includes(id));if(nw.length){S.bdg=[...S.bdg,...nw];save();if(ua){freshB.push(...nw);setTimeout(bdgFlush,60)}}}
  return{wd,streak};
 }
 function badgesHTML(){const X=lastX||{},E=S.bdg||[];const got=BD.filter(b=>E.includes(b[0])).length;
@@ -1275,6 +1299,15 @@ function celData(k){const I=kinfo(k),s=st(k),rows=[],recs=[],lv=[],dw=[];let pre
   const mx=Math.max(...L.map(v=>parseFloat(v)||0)),b=before[varKey(id,d)];if(mx>0&&(!b||mx>b.v)&&b)recs.push({n:niceName(id,d),v:mx,u,old:b.v});
   const c=lvCheck(I,id);if(c)lv.push(c);else{const dn=lvDown(I,id);if(dn)dw.push(dn)}}
  return{I,rows,recs,lv,dw,prev}}
+/* badge popup: new badges show in the workout celebration when there is one; otherwise (a walk, a check-in, 50 sets logged,
+   or guided mode closed before finishing) they get their own popup. Nothing pops up over guided mode; it waits until it closes. */
+let BDP=[];
+function bdgFlush(){if(G||CEL||!freshB.length)return;BDP=[...BDP,...freshB.splice(0).filter(id=>!BDP.includes(id))];bdgRender(true)}
+function bdgRender(fresh){const el=$("#bdgp");if(!BDP.length){el.hidden=true;el.innerHTML="";if(!CEL&&!G)document.body.style.overflow="";return}
+ const L=BDP.map(id=>BD.find(b=>b[0]==id)).filter(Boolean),one=L.length==1;
+ el.hidden=false;document.body.style.overflow="hidden";
+ el.innerHTML=`<div class="bgb" data-bdgx="1"></div><canvas id="cfx" aria-hidden="true"></canvas><div class="bgc"><div class="bgm">${IC.medal}</div><h2>${one?"Badge unlocked!":L.length+" badges unlocked!"}</h2>${L.map(b=>`<div class="bgl"><b>${esc(b[1])}</b><span>${esc(b[2])}</span></div>`).join("")}<p class="bgn">${(S.bdg||[]).length} of ${BD.length} badges · see them all in Progress</p><button class="big pri" data-bdgx="1">Nice!</button></div>`;
+ if(fresh){hap("ok");confetti();setTimeout(()=>{const b=el.querySelector("button");if(b)b.focus({preventScroll:true})},60)}}
 function celebrate(k,r){const D=celData(k),bd=freshB.splice(0);CEL={k,D,r,bd,done:{}};celRender();confetti()}
 function celRender(){const el=$("#cel");if(!CEL){el.hidden=true;el.innerHTML="";document.body.style.overflow="";return}
  const{D,r,bd}=CEL,I=D.I,nb=n=>n>0?"+"+n:n<0?"−"+Math.abs(n):"same";
@@ -1323,6 +1356,7 @@ document.addEventListener("change",e=>{
  if(t.id=="tempo"){S.tempo=t.checked;save();if(t.checked&&S.voice===false)toast("Turn on the voice coach to hear the count");return}
  if(t.id=="impf"&&t.files&&t.files[0]){readImport(t.files[0]);t.value="";return}
  if(t.dataset.rpc){const v=Math.round(+t.value);if(v>=5&&v<=600)setRest(t.dataset.rpc,v);return}
+ if((t.dataset.log||t.dataset.x!==undefined&&t.dataset.k)&&isFut(kinfo(t.dataset.log||t.dataset.k))){toast(futMsg(kinfo(t.dataset.log||t.dataset.k)));redraw();return}
  if(t.dataset.log){hap();const k=t.dataset.log;checkPR(kinfo(k),t.dataset.id,t.value);upd(k,s=>logSet(s,kinfo(k),t.dataset.id,+t.dataset.j,t.value));return}
  if(t.id=="start"&&t.value){S.start=t.value;sel=null;wv=null;save();draw();return}
  if(t.dataset.x!==undefined){hap(t.checked?"med":"");const id=t.dataset.x;upd(t.dataset.k,s=>{s.x[id]=t.checked;
@@ -1345,7 +1379,8 @@ document.addEventListener("click",async e=>{
  if(D.seg){hap();SUB[D.seg]=D.v;draw();if(D.seg=="progress")scrollTo(0,0);return}
  if(D.how!==undefined){openHow.has(D.how)?openHow.delete(D.how):openHow.add(D.how);redraw();return}
  if(D.tog){openHow.has(D.tog)?openHow.delete(D.tog):openHow.add(D.tog);redraw();return}
- if(D.celx){CEL=null;celRender();redraw();return}
+ if(D.celx){CEL=null;celRender();redraw();bdgFlush();return}
+ if(D.bdgx){BDP=[];bdgRender();return}
  if(D.lvup){hap("ok");lvAccept(D.k,D.lvup);if(CEL){CEL.done[D.lvup]="up";celRender()}else{redraw();toast("Levelled up. Your next "+D.lvup.toLowerCase()+" sets are a step harder.")}return}
  if(D.lvdn){hap("ok");lvDownAccept(D.k,D.lvdn,D.at,D.n);if(CEL){CEL.done["dn|"+D.lvdn]="dn";celRender()}else{redraw();toast("Done. Your "+D.lvdn.toLowerCase()+" sets are a step easier from now on.")}return}
  if(D.lvdnno){lvDownDecline(D.lvdnno,D.at);if(CEL){CEL.done["dn|"+D.lvdnno]="no";celRender()}else{redraw();toast("OK. Staying at this level.")}return}
@@ -1372,11 +1407,12 @@ document.addEventListener("click",async e=>{
  if(D.mmw){hap();mmw=+D.mmw;redraw();return}
  if(D.note){hap();NS=D.note;SH="note";sheetRender();return}
  if(D.nsave||D.ndel){const t=D.ndel?"":($("#notetxt").value||"").trim().slice(0,200);S.notes=Object.assign({},S.notes);if(t)S.notes[NS]=t;else delete S.notes[NS];save();SH=null;sheetRender();redraw();if(G)gRender();toast(t?"Note pinned":"Note removed");return}
- if(D.guide){openGuide(D.guide);return}
+ if(D.guide){if(isFut(kinfo(D.guide))){toast(futMsg(kinfo(D.guide)));return}openGuide(D.guide);return}
  if(D.ics!==undefined){addCal(b);return}
  if(D.set){const n=+D.set,id=D.id;upd(D.k,s=>{const c=s.s[id]||0;s.s[id]=c==n?n-1:n;
    const[,w,d]=D.k.match(/w(\d+)d(\d+)/).map(Number),I=info((w-1)*7+d-1),e2=WO[I.wk].e.find(x=>x[0]==id);
    s.x[id]=s.s[id]>=nSets(I,e2[1][I.p]);if(!s.x[id])s.done=false});return}
+ if(D.whole&&isFut(kinfo(D.whole))){toast(futMsg(kinfo(D.whole)));return}
  if(D.whole){const k=D.whole;upd(k,s=>{const on=!s.done;s.done=on;const[,w,d]=k.match(/w(\d+)d(\d+)/).map(Number),I=info((w-1)*7+d-1);
    if(I.wk&&!on){/* keep item ticks */}else if(I.wk&&on){for(const id of ids(I))s.x[id]=true}
    if(I.wk&&!on){for(const id of ids(I))s.x[id]=false;s.s={}}});return}
@@ -1507,7 +1543,8 @@ function awake(on){const K=NP("KeepAwake");if(!K)return;try{(on?K.keepAwake():K.
  const A=NP("App");if(A){try{A.addListener("appStateChange",x=>{if(x&&x.isActive)autoSync()})}catch(e){}}
  if(A){try{A.addListener("backButton",()=>{
   if(L){if(L.mode=="unlock"){A.minimizeApp()}else if(L.forgot){L.forgot=false;lockRender()}else lockClose();return}
-  if(CEL){CEL=null;celRender();return}
+  if(BDP.length){BDP=[];bdgRender();return}
+  if(CEL){CEL=null;celRender();bdgFlush();return}
   if(SH){SH=null;sheetRender();redraw();return}
   if(G){closeGuide();return}
   if(cur()!="today"){location.hash="today";return}
@@ -1660,20 +1697,31 @@ function gVidBtn(Z,sw,nm){if(!isNat())return `<p class="gvp">${vidBtn(Z.id,Z.dos
  return `<p class="gvp"><button class="tbtn gvb${G.vid?" on":""}" data-g="vid" aria-pressed="${!!G.vid}">${IC.play}${G.vid?"Hide video":"Watch how · video"}</button></p>`}
 let GPV=null;
 function gPlayer(){const el=$("#gplayer");if(!el)return;let v=null,t="",nm="";
- if(G&&G.vid){const Z=G.steps[G.i],sw=st(G.I.key).sw||{};
+ if(G&&G.vid&&!G.ask){const Z=G.steps[G.i],sw=st(G.I.key).sw||{};
   if(Z.t=="set"&&!sw[Z.id]){v=vidFor(Z.id,Z.dose);nm=Z.id;t=Z.id}
-  else if(Z.t=="rest"){const nx=G.steps.slice(G.i+1).find(x=>x.t=="set"||x.t=="mv");if(nx&&nx.t=="set"&&!sw[nx.id]){v=vidFor(nx.id,nx.dose);nm=nx.id;t="Up next · "+nx.id}}}
+  else if(Z.t=="mv"){v=VID[Z.name]||null;nm=Z.name;t=Z.name}
+  else if(Z.t=="rest"){const nx=G.steps.slice(G.i+1).find(x=>x.t=="set"||x.t=="mv");if(nx&&nx.t=="set"&&!sw[nx.id]){v=vidFor(nx.id,nx.dose);nm=nx.id;t="Up next · "+nx.id}else if(nx&&nx.t=="mv"&&VID[nx.name]){v=VID[nx.name];nm=nx.name;t="Up next · "+nx.name}}}
  const g=$("#guide");if(g)g.classList.toggle("hasv",!!v);
  if(!v){el.hidden=true;el.innerHTML="";GPV=null;return}
  el.hidden=false;el.classList.toggle("big",!!G.vbig);
  if(GPV!==v){GPV=v;el.innerHTML=`<div class="gph"><b id="gpt"></b><button data-g="vbig" id="gpb"></button><button data-ext="${ytUrl(v)}" aria-label="Open in YouTube">${IC.play}</button><button data-g="vid" aria-label="Close video">${IC.x}</button></div><div class="gpv">${ytFrame(v,true,nm)}</div>`}
  $("#gpt").textContent=t;$("#gpb").textContent=G.vbig?"Smaller":"Bigger"}
+/* resume: S.gs remembers where guided mode was left ({k, i, sig}), so opening it again asks "continue or start over" */
+const gSig=Z=>Z?[Z.t,Z.part||"",Z.id||"",Z.i??"",Z.j??"",Z.k??""].join("|"):"";
+function gSave(){if(!G||G.ask)return;
+ if(G.i==0){if(S.gs&&S.gs.k==G.k){delete S.gs;save()}return}
+ if(S.gs&&S.gs.k==G.k&&S.gs.i==G.i)return;S.gs={k:G.k,i:G.i,sig:gSig(G.steps[G.i]),at:Date.now()};save()}
+function gResumeAt(k,steps){const r=S.gs;if(!r||r.k!=k)return 0;let i=steps.findIndex(z=>gSig(z)==r.sig);if(i<0)i=Math.min(+r.i||0,steps.length-1);return i>0?i:0}
+function gGoTo(i){G.i=i;G.val=null;G.hold=null;G.mt=null;G.mtEnd=false;G.tp=null;G.tpEnd=false;
+ G.mvc={};G.steps.slice(0,i).forEach(z=>{if(z.t=="mv")G.mvc[z.part]=(G.mvc[z.part]||0)+1});
+ if(G.steps[i].t=="rest")G.rest={t0:Date.now(),extra:0,line:""}}
 function openGuide(k){const I=kinfo(k);G={k,I,steps:buildSteps(I),i:0,val:null,hold:null,rest:null,was:!!st(k).done,spoke:-1,vid:S.gvid===true,vbig:false};
+ const ri=gResumeAt(k,G.steps);if(ri>0)G.ask={i:ri};
  $("#guide").hidden=false;document.body.style.overflow="hidden";$("#timer").classList.remove("on");T=null;
  awake(true);try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>wake=w).catch(()=>{})}catch(e){}
  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
- G.mvc={};G.mt=null;G.mtEnd=false;vcStart();gRender()}
-function closeGuide(){clearInterval(gInt);G=null;vcStop();gPlayer();hush();awake(false);$("#guide").hidden=true;document.body.style.overflow="";try{wake&&wake.release()}catch(e){}wake=null;redraw()}
+ G.mvc={};G.mt=null;G.mtEnd=false;if(!G.ask)vcStart();gRender()}
+function closeGuide(){clearInterval(gInt);G=null;vcStop();gPlayer();hush();awake(false);$("#guide").hidden=true;document.body.style.overflow="";try{wake&&wake.release()}catch(e){}wake=null;redraw();setTimeout(bdgFlush,150)}
 function gUpd(fn){const k=G.k,s=S.d[k]=Object.assign({},S.d[k]);s.x=Object.assign({},s.x);s.l=Object.assign({},s.l);s.sw=Object.assign({},s.sw);fn(s);
  if(ids(G.I).every(id=>s.x[id]===true))s.done=true;save();ua=true;stats();ua=false}
 /* motivation lines: the coach cheers you on during rests and halfway through holds (Settings › Motivation lines) */
@@ -1714,13 +1762,25 @@ function tpTick(){const T=G&&G.tp;if(!T)return;
 /* tick off the warm-up or cool-down once you've done at least one of its moves */
 function mvMark(part){if((G.mvc[part]||0)>0)gUpd(s=>{s.x[part]=true})}
 function gNext(){G.i=Math.min(G.steps.length-1,G.i+1);G.val=null;G.hold=null;G.mt=null;G.mtEnd=false;G.tp=null;G.tpEnd=false;if(G.steps[G.i].t=="rest")G.rest={t0:Date.now(),extra:0,line:mOn()?restLine():""};gRender();$("#guide").scrollTo(0,0)}
+function gAskHTML(){const I=G.I,s=st(I.key),ri=G.ask.i,Z=G.steps[ri],pc=Math.round(ri/(G.steps.length-1)*100),E=exList(I);
+ const nm=id=>(s.sw||{})[id]?SW[id][0]:id,nx=G.steps.slice(ri).find(z=>z.t=="set");
+ const at=Z.t=="mv"?(Z.part=="warm"?"warm-up move ":"cool-down stretch ")+(Z.i+1)+" of "+Z.n+", "+Z.name
+  :Z.t=="set"?nm(Z.id)+", "+(I.wk=="C"?"round "+(Z.j+1)+" of "+Z.n:"set "+(Z.j+1)+" of "+Z.n)
+  :Z.t=="rest"?"a rest"+(nx?", before "+nm(nx.id):"")
+  :"the end, just before saving";
+ const L=s.l||{},logged=WO[I.wk].e.reduce((a,e)=>a+filled(L[e[0]]),0);
+ return `<div class="gtop"><button data-g="close" aria-label="Close guided mode">✕</button><b>${label[I.k]} · ${qOn(I)?"15-min version":"week "+I.w}</b><span>${pc}%</span></div><div class="gp"><i style="width:${pc}%"></i></div>
+ <div class="gbody"><span class="gk">Workout in progress</span><h2>Continue where you left off?</h2><p class="gc" style="text-align:left">You stopped at <b>${esc(at)}</b>, ${pc}% of the way through.${logged?` You've logged ${logged} ${I.wk=="C"?"move"+(logged==1?"":"s"):"set"+(logged==1?"":"s")} so far.`:""}</p>
+ <p class="gc" style="text-align:left">${logged?`Starting over clears today's ${logged} logged ${I.wk=="C"?"move"+(logged==1?"":"s"):"set"+(logged==1?"":"s")} and begins again with the warm-up.`:"Starting over begins again with the warm-up."}</p></div>
+ <div class="gbar"><div><button data-g="restart">Start over</button><button class="pri" data-g="resume">Continue</button></div></div>`}
 function gRender(){
+ if(G.ask){clearInterval(gInt);$("#guide").innerHTML=gAskHTML();gPlayer();return}
  clearInterval(gInt);const Z=G.steps[G.i],I=G.I,s=st(I.key),E=exList(I),pc=Math.round(G.i/(G.steps.length-1)*100);
  let body="",bar="";
  if(Z.t=="mv"){const W=Z.part=="warm",last=Z.i==Z.n-1,tot=mvTot(Z),nx=G.steps[G.i+1];
   const left=G.mt?Math.max(0,G.mt.dur-Math.floor((Date.now()-G.mt.t0)/1000)):tot;
   let up="";if(nx&&nx.t=="mv")up=`<b>${esc(nx.name)}</b> · ${esc(nx.dose)}`;else if(nx&&nx.t=="set")up=`<b>${esc((s.sw||{})[nx.id]?SW[nx.id][0]:nx.id)}</b> · ${esc(nx.dose)}`;
-  body=`<span class="gk">${W?"Warm-up · move":"Cool-down · stretch"} ${Z.i+1} of ${Z.n}</span><h2>${esc(Z.name)}</h2><div class="gd">${esc(Z.dose)}</div><div class="gh">${esc(Z.how)}</div>
+  body=`<span class="gk">${W?"Warm-up · move":"Cool-down · stretch"} ${Z.i+1} of ${Z.n}</span><h2>${esc(Z.name)}</h2><div class="gd">${esc(Z.dose)}</div>${VID[Z.name]?gVidBtn({id:Z.name,dose:""},false,Z.name):""}<div class="gh">${esc(Z.how)}</div>
   ${Z.sec?`<div class="gbig gmt" id="gmt">${mmss(left)}</div><button class="hold${G.mt?" on":""}" data-g="mvt" id="gmtb">${G.mt?"Stop timer":G.mtEnd?"Time's up · run it again":"Start "+mmss(tot)+" timer"}</button>${Z.side?`<p class="glab" style="margin-top:8px">${Z.sec} s each side · the coach tells you when to switch</p>`:""}`:""}
   ${up?`<p class="gc" style="margin-top:18px">Up next: ${up}</p>`:""}
   ${!last?`<p style="text-align:center;margin-top:10px"><button class="tbtn" data-g="mvskipall" style="margin:0 auto">Skip the rest of the ${W?"warm-up":"cool-down"}</button></p>`:""}`;
@@ -1754,10 +1814,12 @@ function gRender(){
  if(G.spoke!==G.i){G.spoke=G.i;
   speak(Z.t=="mv"?sayMv(Z):Z.t=="end"?(mOn()?"Workout complete! You did it. That's one more workout in the bank. Well done!":"Workout complete. Well done!"):Z.t=="rest"?(G.rest.line&&restSec(Z)+G.rest.extra<18?(G.rest.sm=1,G.rest.line+" "):"")+"Rest "+restSec(Z)+" seconds."+((()=>{const nx=G.steps.slice(G.i+1).find(x=>x.t=="set");return nx?" Next up, "+((s.sw||{})[nx.id]?SW[nx.id][0]:nx.id)+".":""})()):(mOn()&&Z.t=="set"&&G.i>0&&G.steps[G.i-1].t=="mv"?"Warm-up done. Your body is ready. Let's go! ":"")+say(Z,I,s))}
  $("#guide").innerHTML=`<div class="gtop"><button data-g="close" aria-label="Close guided mode">✕</button><b>${label[I.k]} · ${qOn(I)?"15-min version":"week "+I.w}</b><button data-g="voice" aria-label="${S.voice===false?"Turn voice coach on":"Turn voice coach off"}" aria-pressed="${S.voice!==false}">${S.voice===false?IC.mute:IC.spk}</button>${vcSupported()?`<button data-g="mic" id="gmic" class="mic" aria-label="${vcOn()?"Turn voice commands off":"Turn voice commands on"}" aria-pressed="${vcOn()}">${vcOn()?IC.mic:IC.micoff}</button>`:""}<span>${pc}%</span></div><div class="gp"><i style="width:${pc}%"></i></div><div class="gbody">${body}</div><div class="gbar"><p class="gvc" id="gvc" hidden></p><div>${bar}</div></div>`;
- gPlayer();vcPaint();
+ gPlayer();vcPaint();gSave();
 }
 function gAct(a,b){const Z=G&&G.steps[G.i];if(!G)return;
  if(a=="close"){closeGuide();return}
+ if(a=="resume"){hap();const i=G.ask.i;G.ask=null;gGoTo(i);vcStart();gRender();return}
+ if(a=="restart"){hap();G.ask=null;delete S.gs;gUpd(s=>{s.l={};s.x={};s.done=false});gGoTo(0);vcStart();gRender();return}
  if(a=="vid"){hap();G.vid=!G.vid;S.gvid=G.vid;save();gRender();return}
  if(a=="vbig"){G.vbig=!G.vbig;gPlayer();return}
  if(a=="mark"){const id=b.dataset.id;gUpd(s=>{s.x[id]=true});gNext();return}
@@ -1774,7 +1836,7 @@ function gAct(a,b){const Z=G&&G.steps[G.i];if(!G)return;
  if(a=="hold"){if(!G.hold){G.hold=Date.now();G.hb=0;G.h10=0;G.hh=0;speak("Go");G.val=$("#gval").value;gRender()}else{G.val=String(Math.floor((Date.now()-G.hold)/1000));G.hold=null;gRender()}return}
  if(a=="swap"){G.val=$("#gval").value;gUpd(s=>{s.sw[Z.id]=!s.sw[Z.id]});gRender();return}
  if(a=="done"){hap("med");if(G.tp){tpStop();const i=$("#gval");if(i)i.value=G.val}const v=($("#gval").value||"").trim()||"✓";checkPR(G.I,Z.id,v);gUpd(s=>logSet(s,G.I,Z.id,Z.j,v));gNext();return}
- if(a=="finish"){hap("ok");const k=G.k,was=G.was;gUpd(s=>{s.done=true});closeGuide();finish(k,was)}
+ if(a=="finish"){hap("ok");const k=G.k,was=G.was;if(S.gs&&S.gs.k==k)delete S.gs;gUpd(s=>{s.done=true});closeGuide();finish(k,was)}
 }
 /* backup files */
 const bmsg=m=>{const e=$("#bmsg");if(e)e.textContent=m};
