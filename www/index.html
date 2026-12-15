@@ -782,6 +782,7 @@ const IC={
  gear:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 14.6a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1v.2a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7h-.2a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.2-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5v-.2a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>',
  leaf:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13.5 15-14-.3 9.5-5.8 15-14 14z"/><path d="M5 19c3-4 6-6.5 10-8.5"/></svg>',
  target:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>',
+ tip:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>',
  list:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="17.5" r="1" fill="currentColor"/></svg>'
 };
 
@@ -1226,7 +1227,7 @@ const V={
  settings(){
   return `${appearanceHTML()}
   <div class="panel"><h3>Plan</h3><div class="srow"><span><b>Starting level</b><small>${baseSummary()}</small></span><button class="btn2 sm" data-sheet="base">${S.base?"Change":"Set"}</button></div><label class="srow"><span><b>Start date</b><small>Day 1 of week 1</small></span><input type="date" id="start" value="${esc(S.start)}"></label><div class="srow"><span><b>Weekly check-in</b><small>Every ${esc(parse(S.start).toLocaleDateString("en-IN",{weekday:"long"}))} morning, from ${esc(fmt(parse(S.start)))} · no end date</small></span></div><div class="srow"><span><b>Fitness tests</b><small>${TESTW.slice(0,4).map(w=>esc(fmt(tDate(w)))).join(" · ")}, then every 6 weeks</small></span></div><div class="srow"><span><b>Saving</b><small id="sync">${esc(syncTxt)}</small></span></div></div>
-  <div class="panel"><h3>Workouts</h3><div class="lbl">Rest between sets and exercises</div>${restPick("set",rSet())}<div class="lbl">Rest between circuit rounds</div>${restPick("round",rRnd())}<label class="srow" style="margin-top:8px"><span><b>Voice coach</b><small>Speaks cues in guided mode</small></span><input type="checkbox" class="sw" id="voice" ${S.voice!==false?"checked":""}></label><label class="srow"><span><b>Motivation lines</b><small>The coach cheers you on during rests and halfway through holds</small></span><input type="checkbox" class="sw" id="mot" ${S.mot!==false?"checked":""}></label><label class="srow"><span><b>Tempo counting</b><small>On squats, push-ups, rows, glute bridges, lunges and calf raises, the coach counts slow reps out loud (3 s down, then up) and fills in your reps. Start it from the set screen in guided mode.</small></span><input type="checkbox" class="sw" id="tempo" ${S.tempo?"checked":""}></label><label class="srow"><span><b>Muscle map</b><small>A front and back body outline that lights up the muscles you trained, on Progress › Overview and after each workout</small></span><input type="checkbox" class="sw" id="mmap" ${S.mmap!==false?"checked":""}></label>${vcSupported()?`<label class="srow"><span><b>Voice commands</b><small>In guided mode, say “done”, “skip” or “back”, and “start” / “stop” for timers. Uses the microphone.</small></span><input type="checkbox" class="sw" id="vcmd" ${S.vcmd!==false?"checked":""}></label>`:""}</div>
+  <div class="panel"><h3>Workouts</h3><div class="lbl">Rest between sets and exercises</div>${restPick("set",rSet())}<div class="lbl">Rest between circuit rounds</div>${restPick("round",rRnd())}<label class="srow" style="margin-top:8px"><span><b>Voice coach</b><small>Speaks cues in guided mode</small></span><input type="checkbox" class="sw" id="voice" ${S.voice!==false?"checked":""}></label><label class="srow"><span><b>Motivation lines</b><small>The coach cheers you on during rests and halfway through holds</small></span><input type="checkbox" class="sw" id="mot" ${S.mot!==false?"checked":""}></label><label class="srow"><span><b>Form reminders</b><small>The coach says a form cue during each set and hold, and previews the next exercise during rests. The cues also show on screen.</small></span><input type="checkbox" class="sw" id="cues" ${S.cues!==false?"checked":""}></label><label class="srow"><span><b>Tempo counting</b><small>On squats, push-ups, rows, glute bridges, lunges and calf raises, the coach counts slow reps out loud (3 s down, then up) and fills in your reps. Start it from the set screen in guided mode.</small></span><input type="checkbox" class="sw" id="tempo" ${S.tempo?"checked":""}></label><label class="srow"><span><b>Muscle map</b><small>A front and back body outline that lights up the muscles you trained, on Progress › Overview and after each workout</small></span><input type="checkbox" class="sw" id="mmap" ${S.mmap!==false?"checked":""}></label>${vcSupported()?`<label class="srow"><span><b>Voice commands</b><small>In guided mode, say “done”, “skip” or “back”, and “start” / “stop” for timers. Uses the microphone.</small></span><input type="checkbox" class="sw" id="vcmd" ${S.vcmd!==false?"checked":""}></label>`:""}</div>
   ${remHTML()}${backupHTML()}${secHTML()}
   <p class="muted foot">Check with a doctor before starting if you have heart problems, high blood pressure, a recent injury or ongoing pain.</p>`;
  }
@@ -1400,6 +1401,7 @@ document.addEventListener("change",e=>{
  if(t.id=="voice"){S.voice=t.checked;save();if(t.checked)speak("Voice coach on");else hush();return}
  if(t.id=="vcmd"){S.vcmd=t.checked;save();return}
  if(t.id=="mot"){S.mot=t.checked;save();return}
+ if(t.id=="cues"){S.cues=t.checked;save();return}
  if(t.id=="mmap"){S.mmap=t.checked;save();return}
  if(t.id=="tempo"){S.tempo=t.checked;save();if(t.checked&&S.voice===false)toast("Turn on the voice coach to hear the count");return}
  if(t.id=="impf"&&t.files&&t.files[0]){readImport(t.files[0]);t.value="";return}
@@ -1600,7 +1602,10 @@ function awake(on){const K=NP("KeepAwake");if(!K)return;try{(on?K.keepAwake():K.
   if(cur()!="today"){location.hash="today";return}
   if(sel!=null){sel=null;draw();scrollTo(0,0);return}
   A.minimizeApp()})}catch(e){}}})();
-function speak(t,free){if(S.voice===false)return;const P=NP("TextToSpeech"),end=free?()=>{}:vcTalk(t),rate=free?1.15:1;
+/* SPK.until: roughly when the coach stops talking (set from the text length, then corrected when speech really ends) */
+const SPK={until:0};
+function speak(t,free){if(S.voice===false)return;const P=NP("TextToSpeech"),e0=free?()=>{}:vcTalk(t),rate=free?1.15:1;
+ SPK.until=Date.now()+900+t.length*(free?55:70);const end=()=>{SPK.until=Math.min(SPK.until,Date.now());e0()};
  if(P){try{P.stop().catch(()=>{}).finally(()=>P.speak({text:t,lang:"en-IN",rate,pitch:1,volume:1}).catch(()=>{}).finally(end))}catch(e){end()}return}
  try{const ss=window.speechSynthesis;if(!ss){end();return}ss.cancel();const u=new SpeechSynthesisUtterance(t),vs=voices.length?voices:ss.getVoices();
   u.voice=vs.find(v=>/en[-_]IN/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;u.lang=u.voice?u.voice.lang:"en-IN";u.rate=rate;u.onend=u.onerror=end;ss.speak(u)}catch(e){end()}}
@@ -1771,7 +1776,7 @@ function openGuide(k){const I=kinfo(k);G={k,I,steps:buildSteps(I),i:0,val:null,h
  awake(true);try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>wake=w).catch(()=>{})}catch(e){}
  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
  G.mvc={};G.mt=null;G.mtEnd=false;if(!G.ask)vcStart();gRender()}
-function closeGuide(){clearInterval(gInt);G=null;vcStop();gPlayer();hush();awake(false);$("#guide").hidden=true;document.body.style.overflow="";try{wake&&wake.release()}catch(e){}wake=null;redraw();setTimeout(bdgFlush,150)}
+function closeGuide(){clearInterval(gInt);if(G)clearInterval(G.cueIv);G=null;vcStop();gPlayer();hush();awake(false);$("#guide").hidden=true;document.body.style.overflow="";try{wake&&wake.release()}catch(e){}wake=null;redraw();setTimeout(bdgFlush,150)}
 function gUpd(fn){const k=G.k,s=S.d[k]=Object.assign({},S.d[k]);s.x=Object.assign({},s.x);s.l=Object.assign({},s.l);s.sw=Object.assign({},s.sw);fn(s);
  if(ids(G.I).every(id=>s.x[id]===true))s.done=true;save();ua=true;stats();ua=false}
 /* motivation lines: the coach cheers you on during rests and halfway through holds (Settings › Motivation lines) */
@@ -1779,6 +1784,37 @@ const CHEER=["You're doing great. Keep it going!","Every rep counts. Stay with i
 const PUSH=["Halfway there. Stay strong!","Halfway. Keep breathing, keep holding.","Halfway done. You've got this!","Halfway. Stay tight, don't give up.","Halfway there. Hold it, hold it!"];
 const LASTSET=["Last set of this one. Make it your best!","Final set coming up. Leave nothing behind!","One more set and this exercise is done.","Last set. Finish it strong!","Last one for this move. Give it everything!"];
 const MPUSH=["Halfway there. Keep moving!","Halfway. Lift those knees a little higher!","Halfway done. Pick up the pace!"];
+/* form reminders: short cues shown on the set screen (they rotate) and spoken once during each set, hold and rest.
+   Kept short enough to say in about two seconds; the first cue is the most important one. */
+const CUES={
+ "Squat":["Chest up, sit back like into a chair.","Knees follow your toes.","Push through your whole foot.","Breathe in going down, out as you stand."],
+ "Push-up":["Keep one straight line from head to heels.","Elbows at about 45 degrees, not flared out.","Lower slowly, chest towards the floor.","Breathe out as you push up."],
+ "Row":["Squeeze your shoulder blades together.","Keep your body straight like a plank.","Pull towards your lower chest.","Lower slowly, don't drop."],
+ "Inchworm walk-out":["Soft knees as you walk your hands out.","Brace your belly in the plank.","Walk back slowly, then roll up tall."],
+ "Glute bridge":["Push through your heels.","Squeeze your glutes at the top.","Ribs down, don't arch your lower back.","Pause at the top for a moment."],
+ "Plank hold":["Squeeze your glutes and brace your belly.","Hips level, don't let them sag.","Elbows right under your shoulders.","Keep breathing, don't hold your breath."],
+ "Wall sit hold":["Back flat against the wall.","Knees over your ankles.","Weight in your heels.","Breathe slow and steady."],
+ "Reverse lunge":["Step back far enough for two right angles.","Front knee stays over your ankle.","Keep your chest tall.","Push through the front heel to stand."],
+ "Bear crawl":["Knees just off the floor.","Back flat, like a tabletop.","Opposite hand and foot move together.","Small, slow steps, hips stay low."],
+ "Dead bug":["Press your lower back into the floor.","Move slowly, opposite arm and leg.","Breathe out as you reach."],
+ "Calf raise":["Rise as high as you can.","Pause at the top.","Lower slowly all the way down.","Touch the wall lightly for balance."],
+ "Side plank hold":["Elbow right under your shoulder.","Lift your hips into a straight line.","Don't let your hips drop.","Keep breathing."],
+ "Bear hold":["Knees hover just off the floor.","Back flat, belly braced.","Hands under shoulders, knees under hips.","Breathe and stay still."],
+ "Prone Y-T-W raise":["Lift with your upper back, not your neck.","Thumbs up, squeeze your shoulder blades.","Forehead stays near the floor.","Slow and controlled."],
+ "Superman hold":["Lift arms and legs just a little.","Look at the floor, neck long.","Squeeze your glutes.","Breathe steadily."],
+ "Step-back burpee":["Step back one foot at a time.","Brace your belly in the plank.","Step in, then stand tall.","Go at your own pace."],
+ "Mountain climber, slow":["Hands under your shoulders.","Hips level, don't bounce them up.","Drive each knee towards your chest.","Slow and steady."],
+ "Plank to down-dog":["Push your hips up and back.","Heels reach towards the floor.","Lower back to a straight plank.","Breathe with the movement."],
+ "Crab reach":["Push your hips up high.","Reach over with the opposite arm.","Squeeze your glutes at the top."],
+ "Skater step":["Step wide to the side.","Bend the knee and sit into the hip.","Swing your arms across.","Land softly."],
+ "Squat to reach":["Sit back into the squat.","Reach up tall as you stand.","Push through your heels."],
+ "Glute bridge march":["Keep your hips level as a foot lifts.","Squeeze your glutes the whole time.","Small, slow marches."],
+ "Standing knee-to-elbow":["Stand tall, brace your belly.","Bring knee and elbow together.","Crunch with your side, not your neck."]
+};
+const CUE_ANY=["Breathe out on the hard part.","Good form beats extra reps.","Stop if anything feels sharp or painful."];
+const CUE_COOL=["Relax into the stretch, no bouncing.","Breathe slowly and let the muscle let go.","Ease off if it feels sharp."];
+const cueOn=()=>S.cues!==false&&S.voice!==false;
+const cuesFor=(id,sw)=>!sw&&CUES[id]?CUES[id]:CUE_ANY;
 const mOn=()=>S.mot!==false;
 /* picks lines in a shuffled order, so nothing repeats until the whole list has been used */
 function pickLine(L,key){G.cq=G.cq||{};let q=G.cq[key];if(!q||!q.length){q=G.cq[key]=L.map((_,i)=>i).sort(()=>Math.random()-.5)}return L[q.pop()]}
@@ -1839,10 +1875,11 @@ function gRender(){
    if(Z.side&&!G.mt.sw&&e>=Z.sec){G.mt.sw=1;beep();setTimeout(()=>speak("Switch sides"),400)}
    if(mOn()&&W&&!Z.side&&G.mt.dur>=40&&!G.mt.hp&&e>=Math.floor(G.mt.dur/2)){G.mt.hp=1;speak(pickLine(MPUSH,"m"))}
    if(l==10&&G.mt.dur>=30&&!G.mt.s10){G.mt.s10=1;speak("10 seconds left")}
+   if(!W&&cueOn()&&!G.mt.cc&&G.mt.dur>=20&&e>=Math.floor((Z.side?Z.sec:G.mt.dur)/2)&&Date.now()>SPK.until+300){G.mt.cc=1;speak(CUE_COOL[Z.i%CUE_COOL.length])}
    if(l<=0){G.mt=null;G.mtEnd=true;beep();setTimeout(()=>speak(vcOn()?"Time. Say done for the next "+(W?"move.":"stretch."):"Time. Tap done for the next "+(W?"move.":"stretch.")),400);gRender()}},250)}
  else if(Z.t=="set"){const sw=(s.sw||{})[Z.id],alt=SW[Z.id],nm=sw?alt[0]:Z.id,n=nums(Z.dose),hold=isHold(Z.dose),L=(s.l||{})[Z.id]||[],v=G.val!=null?G.val:(L[Z.j]||(n?n[0]:""));
   const tag=I.wk=="C"?`Round ${Z.j+1} of ${Z.n} · move ${Z.k+1} of ${E.length}`:`Exercise ${Z.k+1} of ${E.length} · set ${Z.j+1} of ${Z.n}`;
-  body=`<span class="gk">${tag}</span><h2>${esc(nm)}</h2><div class="gd">${esc(Z.dose)}${I.wk=="C"?" this round":""}</div>${gVidBtn(Z,sw,nm)}<div class="gh">${esc(sw?alt[2]:HOW[Z.id])}${!sw&&TIPS[Z.id]?`<br><b class="gtip">Tip:</b> ${esc(TIPS[Z.id][0])}`:""}</div>${noteOf(Z.id)?`<div class="gpin">${noteHTML(Z.id)}</div>`:""}
+  body=`<span class="gk">${tag}</span><h2>${esc(nm)}</h2><div class="gd">${esc(Z.dose)}${I.wk=="C"?" this round":""}</div>${gVidBtn(Z,sw,nm)}${cueCard(cuesFor(Z.id,sw),"Remember")}<div class="gh">${esc(sw?alt[2]:HOW[Z.id])}${!sw&&TIPS[Z.id]?`<br><b class="gtip">Tip:</b> ${esc(TIPS[Z.id][0])}`:""}</div>${noteOf(Z.id)?`<div class="gpin">${noteHTML(Z.id)}</div>`:""}
   ${tFor(Z)?`<button class="hold${G.tp?" on":""}" data-g="tempo">${G.tp?"Stop tempo count":G.tpEnd?"Count again":"Start tempo count · 3 s down"}</button><p class="gtp" id="gtpc">${G.tp?(G.tp.sides==2?"Side "+G.tp.side+" · ":"")+"rep "+G.tp.rep:G.tpEnd?"Set counted ✓":""}</p>`:""}
   ${hold?`<button class="hold${G.hold?" on":""}" data-g="hold" id="ghold">${G.hold?"Stop · 0 s":IC.play+"Start "+n[0]+" s hold timer"}</button>`:""}
   <div class="gstep"><button data-g="minus" aria-label="Less">−</button><input id="gval" inputmode="decimal" value="${esc(v)}" aria-label="${hold?"Seconds held":"Reps done"}"><button data-g="plus" aria-label="More">+</button></div><div class="glab">${hold?"Seconds held":"Reps done"}${/per side/.test(Z.dose)?" (per side)":""}</div>
@@ -1853,12 +1890,16 @@ function gRender(){
   if(G.hold)gInt=setInterval(()=>{const e=Math.floor((Date.now()-G.hold)/1000),b=$("#ghold");if(b)b.textContent="Stop · "+e+" s";
    if(mOn()&&n&&n[0]>=30&&e==Math.floor(n[0]/2)&&!G.hh){G.hh=1;speak(pickLine(PUSH,"p"))}
    if(n&&n[0]>=20&&e==n[0]-10&&!G.h10){G.h10=1;speak("10 seconds left")}
+   {const ca=n?(n[0]>=20?Math.max(5,Math.round(n[0]*.25)):n[0]>=8?4:0):0;if(ca&&cueOn()&&!G.hc&&e>=ca&&e<=ca+3&&Date.now()>SPK.until+300){G.hc=1;const L3=cuesFor(Z.id,sw),k=(G.cueI||0)%L3.length;speak(L3[k]);cueShow(k)}}
    if(n&&e==n[0]&&!G.hb){G.hb=1;beep();setTimeout(()=>speak(vcOn()?"Time! Keep going if you can, or say stop.":"Time! Keep going if you can, or stop."),400)}},200)}
  else if(Z.t=="rest"){const nxt=G.steps.slice(G.i+1).find(x=>x.t=="set"||x.t=="mv");
-  body=`<span class="gk">Rest</span><h2>Breathe</h2><div class="gring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" id="grring" cx="60" cy="60" r="54" stroke-dasharray="339.3" stroke-dashoffset="0"/></svg><div class="gbig" id="grest">0:00</div></div>${G.rest.line?`<p class="gcheer">${esc(G.rest.line)}</p>`:""}<p class="gc">${esc(Z.msg)}</p>${nxt&&nxt.t=="set"?`<p class="gc">Up next: <b>${esc((s.sw||{})[nxt.id]?SW[nxt.id][0]:nxt.id)}</b> · ${esc(nxt.dose)}</p>`:""}<div class="grp"><p class="glab">Rest length ${Z.kind=="round"?"between rounds":"between sets"} · saved for next time</p>${restPick(Z.kind,restSec(Z))}</div>`;
+  body=`<span class="gk">Rest</span><h2>Breathe</h2><div class="gring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" id="grring" cx="60" cy="60" r="54" stroke-dasharray="339.3" stroke-dashoffset="0"/></svg><div class="gbig" id="grest">0:00</div></div>${G.rest.line?`<p class="gcheer">${esc(G.rest.line)}</p>`:""}<p class="gc">${esc(Z.msg)}</p>${nxt&&nxt.t=="set"?`<p class="gc">Up next: <b>${esc((s.sw||{})[nxt.id]?SW[nxt.id][0]:nxt.id)}</b> · ${esc(nxt.dose)}</p>${cueCard(cuesFor(nxt.id,(s.sw||{})[nxt.id]),"Remember for "+((s.sw||{})[nxt.id]?SW[nxt.id][0]:nxt.id).toLowerCase())}`:""}<div class="grp"><p class="glab">Rest length ${Z.kind=="round"?"between rounds":"between sets"} · saved for next time</p>${restPick(Z.kind,restSec(Z))}</div>`;
   bar=`<button data-g="add15">+15 s</button><button class="pri" data-g="skip">Skip rest</button>`;
   const tk=()=>{const tot=restSec(Z)+G.rest.extra,ms=Date.now()-G.rest.t0,left=tot-Math.floor(ms/1000),e=$("#grest"),rr=$("#grring");if(e)e.textContent=Math.floor(Math.max(0,left)/60)+":"+pad(Math.max(0,left)%60);
-  if(rr)rr.setAttribute("stroke-dashoffset",339.3*Math.min(1,Math.max(0,ms/1000/tot)));moBeat(e,left);const el=Math.floor((Date.now()-G.rest.t0)/1000);if(G.rest.line&&!G.rest.sm&&el>=5&&left>=13){G.rest.sm=1;speak(G.rest.line)}if(left==10&&restSec(Z)+G.rest.extra>15&&!G.rest.s10){G.rest.s10=1;speak("10 seconds")}if(left==3&&!G.rest.s3){G.rest.s3=1;speak("3, 2, 1")}if(left<=0){beep();gNext()}};tk();gInt=setInterval(tk,250)}
+  if(rr)rr.setAttribute("stroke-dashoffset",339.3*Math.min(1,Math.max(0,ms/1000/tot)));moBeat(e,left);const el=Math.floor((Date.now()-G.rest.t0)/1000);if(G.rest.line&&!G.rest.sm&&el>=5&&left>=13){G.rest.sm=1;speak(G.rest.line)}if(cueOn()&&!G.rest.cue&&tot>=30&&left<=20&&left>12&&Date.now()>SPK.until+600){const nx=G.steps.slice(G.i+1).find(x=>x.t=="set");G.rest.cue=1;
+   if(nx){const sw2=(st(G.I.key).sw||{})[nx.id],L2=cuesFor(nx.id,sw2),pv=G.steps.slice(0,G.i).reverse().find(x=>x.t=="set"),same=pv&&pv.id==nx.id,k=same?(nx.j||0)%L2.length:0,c=L2[k].charAt(0).toLowerCase()+L2[k].slice(1);
+    speak((same?"Next set. ":"Coming up, "+(sw2?SW[nx.id][0]:nx.id)+". ")+"Remember: "+c);cueShow(k)}}
+  if(left==10&&restSec(Z)+G.rest.extra>15&&!G.rest.s10){G.rest.s10=1;speak("10 seconds")}if(left==3&&!G.rest.s3){G.rest.s3=1;speak("3, 2, 1")}if(left<=0){beep();gNext()}};tk();gInt=setInterval(tk,250)}
  else{const L=s.l||{},logged=WO[I.wk].e.reduce((a,e)=>a+filled(L[e[0]]),0);
   body=`<span class="gk">${esc(fmt(I.date))}</span><h2>${label[I.k]} complete</h2><p class="gc" style="text-align:left">Well done. That's the habit getting stronger.</p><div class="gsum"><div class="stat"><span>${logged}</span><label>${I.wk=="C"?"moves":"sets"} logged</label></div><div class="stat"><span>${stats().wd+(s.done?0:1)}</span><label>workouts in your plan</label></div></div>`;
   bar=`<button data-g="prev">Back</button><button class="pri" data-g="finish">Finish and save</button>`}
@@ -1869,7 +1910,21 @@ function gRender(){
  if(moOK()){const b=$("#guide .gbody");if(b&&G.ai!==G.i)b.classList.add(G.ai==null?"gin-u":G.i>G.ai?"gin-f":"gin-b");
   const bar=$("#guide .gp i");if(bar&&G.pcp!=null&&G.pcp!==pc){bar.style.transition="none";bar.style.width=G.pcp+"%";void bar.offsetWidth;bar.style.transition="";bar.style.width=pc+"%"}}
  G.ai=G.i;G.pcp=pc;
+ cueStart();
 }
+/* the "Remember" card: shows one cue at a time and moves to the next every 7 s; on a reps set the coach says one cue
+   a few seconds after the set's intro (not while tempo counting is running). */
+function cueCard(L,title){return `<div class="gcue" id="gcue"><span class="gcueh">${IC.tip}${esc(title)}</span><p id="gcuet">${esc(L[(G.cueI||0)%L.length])}</p><span class="gcued" aria-hidden="true">${L.map((_,i)=>`<i class="${i==(G.cueI||0)%L.length?"on":""}"></i>`).join("")}</span></div>`}
+function cueList(){const Z=G.steps[G.i],s=st(G.I.key);if(Z.t=="set")return cuesFor(Z.id,(s.sw||{})[Z.id]);if(Z.t=="rest"){const nx=G.steps.slice(G.i+1).find(x=>x.t=="set");if(nx)return cuesFor(nx.id,(s.sw||{})[nx.id])}return null}
+function cueDots(k,n){document.querySelectorAll("#gcue .gcued i").forEach((d,i)=>d.classList.toggle("on",i==k%n))}
+function cueShow(k){const L=cueList(),el=$("#gcuet");if(!L||!el)return;G.cueI=k;G.cueLast=Date.now();
+ el.classList.add("sw");setTimeout(()=>{if(!el.isConnected)return;el.textContent=L[k%L.length];el.classList.remove("sw");cueDots(k,L.length)},200)}
+function cueStart(){clearInterval(G.cueIv);if(G.ask)return;const Z=G.steps[G.i],L=cueList();
+ if(G.cueStep!==G.i){G.cueStep=G.i;G.cueT0=Date.now();G.cueSaid=false;G.cueI=Z.t=="set"?(Z.j||0)+(Z.k||0):0;G.cueLast=Date.now();const el=$("#gcuet");if(el&&L){el.textContent=L[G.cueI%L.length];cueDots(G.cueI,L.length)}}
+ if(!$("#gcue")||!L)return;
+ G.cueIv=setInterval(()=>{if(!G)return;const Z2=G.steps[G.i],L2=cueList();if(!L2)return;
+  if(cueOn()&&Z2.t=="set"&&!isHold(Z2.dose)&&!G.tp&&!G.tpEnd&&!G.cueSaid&&Date.now()-G.cueT0>4000&&Date.now()>SPK.until+2500){G.cueSaid=true;const k=G.cueI%L2.length;speak("Remember: "+L2[k].charAt(0).toLowerCase()+L2[k].slice(1));cueShow(k);return}
+  if(Date.now()-(G.cueLast||0)>=7000)cueShow((G.cueI||0)+1)},1000)}
 /* the last 3 seconds of a countdown pulse once per second */
 function moBeat(el,left){if(!el||left>3||left<1||el.dataset.b==left)return;el.dataset.b=left;el.classList.remove("beat");void el.offsetWidth;el.classList.add("beat")}
 function gAct(a,b){const Z=G&&G.steps[G.i];if(!G)return;
@@ -1889,7 +1944,7 @@ function gAct(a,b){const Z=G&&G.steps[G.i];if(!G)return;
  if(a=="voice"){S.voice=S.voice===false;if(S.voice===false)hush();else speak("Voice coach on");save();gRender();return}
  if(a=="minus"||a=="plus"){const i=$("#gval"),step=isHold(Z.dose)?5:1;i.value=Math.max(0,(parseFloat(i.value)||0)+(a=="plus"?step:-step));G.val=i.value;return}
  if(a=="tempo"){hap();if(G.tp){tpStop();gRender()}else tpStart(Z);return}
- if(a=="hold"){if(!G.hold){G.hold=Date.now();G.hb=0;G.h10=0;G.hh=0;speak("Go");G.val=$("#gval").value;gRender()}else{G.val=String(Math.floor((Date.now()-G.hold)/1000));G.hold=null;gRender()}return}
+ if(a=="hold"){if(!G.hold){G.hold=Date.now();G.hb=0;G.h10=0;G.hh=0;G.hc=0;speak("Go");G.val=$("#gval").value;gRender()}else{G.val=String(Math.floor((Date.now()-G.hold)/1000));G.hold=null;gRender()}return}
  if(a=="swap"){G.val=$("#gval").value;gUpd(s=>{s.sw[Z.id]=!s.sw[Z.id]});gRender();return}
  if(a=="done"){hap("med");if(G.tp){tpStop();const i=$("#gval");if(i)i.value=G.val}const v=($("#gval").value||"").trim()||"✓";checkPR(G.I,Z.id,v);gUpd(s=>logSet(s,G.I,Z.id,Z.j,v));gNext();return}
  if(a=="finish"){hap("ok");const k=G.k,was=G.was;if(S.gs&&S.gs.k==k)delete S.gs;gUpd(s=>{s.done=true});closeGuide();finish(k,was)}
@@ -2059,6 +2114,12 @@ input[type=checkbox]:checked{box-shadow:0 4px 10px -3px color-mix(in srgb,var(--
 .gtop button svg{width:22px;height:22px}
 /* tips: tick and cross in solid circles */
 .tips svg{stroke-width:3;padding:3px}
+/* form reminder card in guided mode */
+.gcue{position:relative;margin:0 0 14px;padding:12px 14px;border-radius:16px;background:var(--hot2);border-left:4px solid var(--hot);text-align:left}
+.gcueh{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--hot);padding-right:70px}.gcueh svg{width:17px;height:17px}
+.gcue p{margin:4px 0 0;font-size:18px;font-weight:700;line-height:1.35;color:var(--ink);min-height:1.35em;transition:opacity .2s,transform .2s var(--eo)}
+.gcue p.sw{opacity:0;transform:translateY(4px)}
+.gcued{position:absolute;top:15px;right:14px;display:flex;gap:5px}.gcued i{width:6px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--hot) 30%,transparent);transition:background .2s,width .25s var(--eo)}.gcued i.on{background:var(--hot);width:14px}
 /* badge grid: earned badges get the accent tint */
 .bd.on{background:var(--hot2)}
 .hold{display:flex;align-items:center;justify-content:center;gap:10px}.hold svg{width:24px;height:24px}
