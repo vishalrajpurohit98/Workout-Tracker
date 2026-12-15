@@ -617,6 +617,7 @@ nav.tabs a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 <div id="toast" role="status"></div>
 <div id="cel" hidden role="dialog" aria-modal="true" aria-label="Workout complete"></div>
 <div id="bdgp" hidden role="dialog" aria-modal="true" aria-label="Badge unlocked"></div>
+<div id="whyp" hidden role="dialog" aria-modal="true" aria-label="A message from you"></div>
 <div id="sheet" hidden></div>
 <div id="lock" hidden role="dialog" aria-modal="true" aria-label="PIN lock"></div>
 <div id="guide" hidden role="dialog" aria-modal="true" aria-label="Guided workout"></div>
@@ -972,6 +973,7 @@ function backupHTML(){return `<div class="panel"><h3>Backup and restore</h3><p>P
  <div id="impc"></div><p id="bmsg" class="muted" style="font-size:14px;margin:8px 0 0"></p>
  <button class="lnk" data-tog="cp" style="margin-top:4px">${openHow.has("cp")?"Hide copy and paste":"Other way: copy and paste"}</button>${openHow.has("cp")?`<div class="howtxt" style="margin-left:0"><p>Copy your progress as text and keep it in a note. To restore, paste it below.</p><button id="copy">Copy my progress</button><textarea id="paste" placeholder="Paste a copied backup here"></textarea><button id="restore">Restore from pasted text</button></div>`:""}</div>`}
 function sheetRender(){const el=$("#sheet");if(!SH){el.hidden=true;el.innerHTML="";document.body.style.overflow="";return}el.hidden=false;document.body.style.overflow="hidden";
+ if(SH=="why"){el.innerHTML=whySheet();return}
  if(SH=="vid"&&VS){el.innerHTML=`<div class="sbg" data-shx="1"></div><div class="sbox" role="dialog" aria-modal="true" aria-label="${esc(VS.name)} video"><div class="grab"></div><h3>${esc(VS.name)}</h3><div class="vbox">${ytFrame(VS.id,false,VS.name)}</div><p class="muted" style="font-size:13px;margin:0 0 10px">Short form demo from YouTube · needs internet. In guided mode a small player can stay open while you train.</p><div class="row2b"><button data-ext="${ytUrl(VS.id)}">${IC.play}Open in YouTube</button><button class="pri" data-shx="1">Done</button></div></div>`;return}
  if(SH=="note"&&NS){const t=noteOf(NS);el.innerHTML=`<div class="sbg" data-shx="1"></div><div class="sbox" role="dialog" aria-modal="true" aria-label="Note for ${esc(NS)}"><div class="grab"></div><h3>${IC.pin} Note for ${esc(NS)}</h3><p class="muted" style="margin:2px 0 10px;font-size:14px">Pinned to this exercise. It shows on its card and in guided mode, and the coach reads it out on your first set.</p><textarea id="notetxt" maxlength="200" placeholder="e.g. Keep elbows at 45°, squeeze the glutes at the top">${esc(t)}</textarea><div class="row2b" style="margin-top:14px">${t?`<button data-ndel="1">Remove note</button>`:`<button data-shx="1">Cancel</button>`}<button class="pri" data-nsave="1">Save note</button></div></div>`;setTimeout(()=>{const a=$("#notetxt");if(a&&!t)a.focus()},60);return}
  if(SH=="base"){el.innerHTML=`<div class="sbg" data-shx="1"></div><div class="sbox" role="dialog" aria-modal="true" aria-label="Starting level"><div class="grab"></div>${baseForm()}</div>`;return}
@@ -1161,6 +1163,7 @@ const V={
   else if(idx!=Math.min(ND-1,Math.max(0,n)))h+=`<div class="banner"><span>Viewing ${esc(fmt(I.date))}</span><a href="#today" data-sel="today">Back to today</a></div>`;
   const s=st(I.key);
   if(sel==null)h+=motdHTML();
+  if(sel==null&&!WHY&&!S.whyNo&&n>=0&&n<=13)h+=`<div class="whyask"><div class="bgm why sm">${IC.mic}</div><div><b>Record your why</b><small>20 seconds on why you started. If you miss a workout, the app plays it back to you in your own voice.</small><span class="lvb"><button class="pri" data-whyopen="1">${IC.mic}Record</button><button data-whyno="1">Not now</button></span></div></div>`;
   if(!S.base&&!S.bskip&&sel==null)h+=`<div class="panel cik"><div class="rh2"><h3>Set your starting level</h3><span class="pill">2 min</span></div><p>Tell the app how many push-ups and squats you can do and how long you can hold a wall sit and plank. Each exercise then starts at the right level for you.</p><button class="btn2" data-sheet="base">Set my level</button></div>`;
   if(I.i==0&&I.w>1&&sel==null)h+=summaryHTML(I.w-1);
   if(I.i==0||(I.i<=2&&!ciDone(I.w)))h+=ciDone(I.w)&&I.i==0?`<div class="cidone">${IC.check}${ciName(I.w)} done · waist ${esc((S.t["w"+I.w]||{}).wa||"—")} cm · weight ${esc((S.t["w"+I.w]||{}).kg||"—")} kg</div>`:ciCard(I.w);
@@ -1227,7 +1230,10 @@ const V={
  settings(){
   return `${appearanceHTML()}
   <div class="panel"><h3>Plan</h3><div class="srow"><span><b>Starting level</b><small>${baseSummary()}</small></span><button class="btn2 sm" data-sheet="base">${S.base?"Change":"Set"}</button></div><label class="srow"><span><b>Start date</b><small>Day 1 of week 1</small></span><input type="date" id="start" value="${esc(S.start)}"></label><div class="srow"><span><b>Weekly check-in</b><small>Every ${esc(parse(S.start).toLocaleDateString("en-IN",{weekday:"long"}))} morning, from ${esc(fmt(parse(S.start)))} · no end date</small></span></div><div class="srow"><span><b>Fitness tests</b><small>${TESTW.slice(0,4).map(w=>esc(fmt(tDate(w)))).join(" · ")}, then every 6 weeks</small></span></div><div class="srow"><span><b>Saving</b><small id="sync">${esc(syncTxt)}</small></span></div></div>
-  <div class="panel"><h3>Workouts</h3><div class="lbl">Rest between sets and exercises</div>${restPick("set",rSet())}<div class="lbl">Rest between circuit rounds</div>${restPick("round",rRnd())}<label class="srow" style="margin-top:8px"><span><b>Voice coach</b><small>Speaks cues in guided mode</small></span><input type="checkbox" class="sw" id="voice" ${S.voice!==false?"checked":""}></label><label class="srow"><span><b>Motivation lines</b><small>The coach cheers you on during rests and halfway through holds</small></span><input type="checkbox" class="sw" id="mot" ${S.mot!==false?"checked":""}></label><label class="srow"><span><b>Form reminders</b><small>The coach says a form cue during each set and hold, and previews the next exercise during rests. The cues also show on screen.</small></span><input type="checkbox" class="sw" id="cues" ${S.cues!==false?"checked":""}></label><label class="srow"><span><b>Tempo counting</b><small>On squats, push-ups, rows, glute bridges, lunges and calf raises, the coach counts slow reps out loud (3 s down, then up) and fills in your reps. Start it from the set screen in guided mode.</small></span><input type="checkbox" class="sw" id="tempo" ${S.tempo?"checked":""}></label><label class="srow"><span><b>Muscle map</b><small>A front and back body outline that lights up the muscles you trained, on Progress › Overview and after each workout</small></span><input type="checkbox" class="sw" id="mmap" ${S.mmap!==false?"checked":""}></label>${vcSupported()?`<label class="srow"><span><b>Voice commands</b><small>In guided mode, say “done”, “skip” or “back”, and “start” / “stop” for timers. Uses the microphone.</small></span><input type="checkbox" class="sw" id="vcmd" ${S.vcmd!==false?"checked":""}></label>`:""}</div>
+  <div class="panel"><h3>Workouts</h3><div class="lbl">Rest between sets and exercises</div>${restPick("set",rSet())}<div class="lbl">Rest between circuit rounds</div>${restPick("round",rRnd())}<label class="srow" style="margin-top:8px"><span><b>Voice coach</b><small>Speaks cues in guided mode</small></span><input type="checkbox" class="sw" id="voice" ${S.voice!==false?"checked":""}></label>
+  <div class="lbl">Coach language</div><div class="seg" role="radiogroup" aria-label="Coach language">${[["en","English"],["hi","हिंदी (Hinglish)"]].map(([v,l])=>`<button role="radio" aria-checked="${(S.clang||"en")==v}" class="${(S.clang||"en")==v?"on":""}" data-clang="${v}">${l}</button>`).join("")}</div>
+  <p class="hint" style="margin:6px 2px 0">${S.clang=="hi"?(HIOK===false?"":"The coach speaks Hindi with everyday gym words in English (set, reps, plank). The screen stays in English, and voice commands work in Hindi too: “ho gaya”, “chhodo”, “wapas”, “shuru”, “ruko”."):"Pick हिंदी for a coach that speaks Hinglish. The screen stays in English."}</p>
+  ${S.clang=="hi"&&HIOK===false?`<div class="banner" style="margin-top:8px"><span><b>This phone has no Hindi voice yet</b>, so the coach speaks English for now. Install it from Google's text-to-speech settings (Hindi, “हिन्दी”), then come back to the app.</span><button class="pri" data-hivoice="1" style="margin-top:8px">Install Hindi voice</button></div>`:""}<label class="srow"><span><b>Motivation lines</b><small>The coach cheers you on during rests and halfway through holds</small></span><input type="checkbox" class="sw" id="mot" ${S.mot!==false?"checked":""}></label><label class="srow"><span><b>Form reminders</b><small>The coach says a form cue during each set and hold, and previews the next exercise during rests. The cues also show on screen.</small></span><input type="checkbox" class="sw" id="cues" ${S.cues!==false?"checked":""}></label><div class="srow"><span><b>Your why</b><small>${WHY?"Recorded "+esc(whyWhen())+" · plays if you miss a workout":"A voice note on why you started, played back if you miss a workout"}</small></span><button data-whyopen="1">${WHY?"Open":"Record"}</button></div><label class="srow"><span><b>Tempo counting</b><small>On squats, push-ups, rows, glute bridges, lunges and calf raises, the coach counts slow reps out loud (3 s down, then up) and fills in your reps. Start it from the set screen in guided mode.</small></span><input type="checkbox" class="sw" id="tempo" ${S.tempo?"checked":""}></label><label class="srow"><span><b>Muscle map</b><small>A front and back body outline that lights up the muscles you trained, on Progress › Overview and after each workout</small></span><input type="checkbox" class="sw" id="mmap" ${S.mmap!==false?"checked":""}></label>${vcSupported()?`<label class="srow"><span><b>Voice commands</b><small>In guided mode, say “done”, “skip” or “back”, and “start” / “stop” for timers. Uses the microphone.</small></span><input type="checkbox" class="sw" id="vcmd" ${S.vcmd!==false?"checked":""}></label>`:""}</div>
   ${remHTML()}${backupHTML()}${secHTML()}
   <p class="muted foot">Check with a doctor before starting if you have heart problems, high blood pressure, a recent injury or ongoing pain.</p>`;
  }
@@ -1357,6 +1363,57 @@ function bdgRender(fresh){const el=$("#bdgp");if(!BDP.length){el.hidden=true;el.
  el.hidden=false;document.body.style.overflow="hidden";
  el.innerHTML=`<div class="bgb" data-bdgx="1"></div><canvas id="cfx" aria-hidden="true"></canvas><div class="bgc"><div class="bgm">${IC.medal}</div><h2>${one?"Badge unlocked!":L.length+" badges unlocked!"}</h2>${L.map(b=>`<div class="bgl"><b>${esc(b[1])}</b><span>${esc(b[2])}</span></div>`).join("")}<p class="bgn">${(S.bdg||[]).length} of ${BD.length} badges · see them all in Progress</p><button class="big pri" data-bdgx="1">Nice!</button></div>`;
  if(fresh){hap("ok");confetti();setTimeout(()=>{const b=el.querySelector("button");if(b)b.focus({preventScroll:true})},60)}}
+/* ---------- your "why": a voice note you record about why you started ----------
+   Stored apart from the plan (KEY+"-why", about 100–200 KB as a data URL) so the frequent plan saves stay small; included in backups.
+   It plays back (a popup, at most once a day) when you open the app and the last workout day before today went by undone. */
+let WHY=null,REC=null,WA=null;const WKEY=KEY+"-why";
+function whyLoad(){try{const j=localStorage.getItem(WKEY);if(j)WHY=JSON.parse(j)}catch(e){}
+ const PR=NP("Preferences");if(PR&&!WHY){try{PR.get({key:WKEY}).then(r=>{if(r&&r.value&&!WHY){try{WHY=JSON.parse(r.value);localStorage.setItem(WKEY,r.value);redraw()}catch(e){}}}).catch(()=>{})}catch(e){}}}
+function whySave(){const js=WHY?JSON.stringify(WHY):"";try{WHY?localStorage.setItem(WKEY,js):localStorage.removeItem(WKEY)}catch(e){toast("Couldn't save the recording on this phone")}
+ const PR=NP("Preferences");if(PR){try{(WHY?PR.set({key:WKEY,value:js}):PR.remove({key:WKEY})).catch(()=>{})}catch(e){}}}
+const whyWhen=()=>WHY?new Date(WHY.at).toLocaleDateString("en-IN",{day:"numeric",month:"short"}):"";
+async function whyRec(){if(REC)return;whyStopPlay();
+ if(!navigator.mediaDevices||!window.MediaRecorder){toast("Recording isn't supported on this phone");return}
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){REC=null;whyMsg("Allow the microphone to record. If you said no before, turn it on in the phone's Settings › Apps › Workout Plan › Permissions.");return}
+ const type=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
+ const mr=new MediaRecorder(stream,Object.assign({audioBitsPerSecond:32000},type?{mimeType:type}:{})),chunks=[];
+ REC={mr,stream,t0:Date.now(),iv:0};mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ mr.onstop=()=>{const r=REC;REC=null;clearInterval(r&&r.iv);stream.getTracks().forEach(t=>t.stop());const sec=Math.round((Date.now()-(r?r.t0:Date.now()))/1000);
+  if(sec<2||!chunks.length){whyMsg("That was too short. Tap record and talk for a few seconds.");sheetRender();return}
+  const blob=new Blob(chunks,{type:mr.mimeType||type||"audio/webm"}),fr=new FileReader();
+  fr.onload=()=>{WHY={a:fr.result,at:Date.now(),d:Math.min(30,sec)};S.whyAt=iso(today0());S.whyNo=true;save();whySave();hap("ok");whyMsg("");sheetRender();redraw();toast("Saved. You'll hear it if you miss a workout.")};fr.readAsDataURL(blob)};
+ mr.start(250);hap();sheetRender();
+ REC.iv=setInterval(()=>{if(!REC)return;const e=Math.floor((Date.now()-REC.t0)/1000),t=$("#whyt");if(t)t.textContent="0:"+pad(Math.min(30,e))+" / 0:30";const b=$("#whyb i");if(b)b.style.width=Math.min(100,e/30*100)+"%";if(e>=30)whyStopRec()},250)}
+function whyStopRec(){if(REC&&REC.mr.state!="inactive"){try{REC.mr.stop()}catch(e){}}}
+function whyMsg(m){S._whyMsg=m;const e=$("#whymsg");if(e)e.textContent=m}
+function whyPlay(btn){if(!WHY)return;if(WA&&!WA.paused){whyStopPlay();return}
+ WA=new Audio(WHY.a);const sync=()=>{document.querySelectorAll("[data-whyplay]").forEach(b=>{const on=WA&&!WA.paused;b.innerHTML=(on?IC.x:IC.play)+(on?"Stop":"Play");b.classList.toggle("on",on)});
+  const pr=$("#whypr i");if(pr&&WA)pr.style.width=(WA.duration&&isFinite(WA.duration)?WA.currentTime/WA.duration*100:Math.min(100,WA.currentTime/(WHY.d||20)*100))+"%"};
+ WA.ontimeupdate=sync;WA.onplay=sync;WA.onpause=sync;WA.onended=()=>{sync();const pr=$("#whypr i");if(pr)pr.style.width="100%"};
+ hush();WA.play().then(sync).catch(()=>{sync()})}
+function whyStopPlay(){if(WA){try{WA.pause()}catch(e){}WA=null}document.querySelectorAll("[data-whyplay]").forEach(b=>{b.innerHTML=IC.play+"Play";b.classList.remove("on")})}
+/* the last workout day before today, if it went by undone */
+function whyMiss(){const n=dayIndex();if(n<1)return null;for(let j=Math.min(n,ND)-1;j>=0;j--){const J=info(j);if(isW(J.k))return st(J.key).done?null:J}return null}
+function whyCheck(){if(!WHY||S.whyPlay===false||G||CEL||SH||L||BDP.length)return;const el=$("#whyp");if(!el||!el.hidden)return;
+ const t=iso(today0());if(S.whyAt==t)return;const J=whyMiss();if(!J)return;S.whyAt=t;save();whyOpen(J)}
+function whyOpen(J){const el=$("#whyp"),n=dayIndex(),T=n>=0&&n<ND?info(n):null,go=T&&isW(T.k)&&!st(T.key).done;
+ el.hidden=false;document.body.style.overflow="hidden";
+ el.innerHTML=`<div class="bgb" data-whyx="1"></div><div class="bgc whyc2"><div class="bgm why">${IC.mic}</div><h2>A message from you</h2>
+  <p class="bgn" style="margin:0 0 12px">${J?`You missed ${esc(label[J.k])} on ${esc(fmt(J.date))}. `:""}Here's what you said on ${esc(whyWhen())}.</p>
+  <div class="whypl"><button class="pri" data-whyplay="1">${IC.play}Play</button><span class="whypr" id="whypr"><i></i></span><small>${WHY.d||""} s</small></div>
+  ${go?`<button class="big pri" data-whygo="${T.key}">${IC.play}Start today's ${esc(label[T.k])}</button><button class="big ghost" data-whyx="1" style="margin-top:8px">Not now</button>`:`<button class="big pri" data-whyx="1">Got it</button>`}</div>`;
+ hap();setTimeout(()=>{if(!el.hidden&&WHY)whyPlay()},500)}
+function whyClose(){whyStopPlay();const el=$("#whyp");el.hidden=true;el.innerHTML="";if(!CEL&&!G&&!SH)document.body.style.overflow=""}
+function whySheet(){const r=!!REC;
+ return `<div class="sbg" data-shx="1"></div><div class="sbox" role="dialog" aria-modal="true" aria-label="Your why"><div class="grab"></div><h3>Your why</h3>
+ <p class="muted" style="margin:0 0 14px">Record up to 30 seconds on why you started: who it's for, how you want to feel, what you want to be able to do. If you miss a workout, the app plays it back to you. It stays on this phone.</p>
+ ${r?`<div class="whyrec on"><button class="whybig" data-whystop="1" aria-label="Stop recording"><span></span></button><div><b>Recording…</b><small id="whyt">0:00 / 0:30</small><span class="whypr" id="whyb"><i></i></span></div></div>`
+  :WHY?`<div class="whyrec"><div class="bgm why sm">${IC.mic}</div><div><b>Recorded ${esc(whyWhen())}</b><small>${WHY.d||""} seconds</small><div class="whypl"><button class="pri" data-whyplay="1">${IC.play}Play</button><span class="whypr" id="whypr"><i></i></span></div></div></div>
+   <div class="row2b" style="margin-top:12px"><button data-whyrec="1">${IC.mic}Record again</button><button data-whydel="1">${IC.x}${S._whyDel?"Tap again to delete":"Delete"}</button></div>`
+  :`<div class="whyrec"><button class="whybig" data-whyrec="1" aria-label="Start recording">${IC.mic}</button><div><b>Tap to record</b><small>Talk for up to 30 seconds. Tap again to stop.</small></div></div>`}
+ <p class="hint" id="whymsg" style="margin:10px 2px 0;color:var(--hot)">${esc(S._whyMsg||"")}</p>
+ <label class="srow" style="margin-top:6px"><span><b>Play it when I miss a workout</b><small>At most once a day, when you open the app after a missed workout day</small></span><input type="checkbox" class="sw" id="whyplay" ${S.whyPlay!==false?"checked":""}></label>
+ <button class="big pri" data-shx="1" style="margin-top:12px">Done</button></div>`}
 function celebrate(k,r){const D=celData(k),bd=freshB.splice(0);CEL={k,D,r,bd,done:{}};celRender();const c=$("#cel");c.classList.add("enter");[...c.querySelectorAll(".celb>*")].forEach((x,i)=>x.style.setProperty("--i",Math.min(i,8)));setTimeout(()=>c.classList.remove("enter"),2000);confetti()}
 function celRender(){const el=$("#cel");if(CEL&&CEL.drawn)el.classList.remove("enter");if(CEL)CEL.drawn=true;if(!CEL){el.hidden=true;el.innerHTML="";document.body.style.overflow="";return}
  const{D,r,bd}=CEL,I=D.I,nb=n=>n>0?"+"+n:n<0?"−"+Math.abs(n):"same";
@@ -1398,10 +1455,11 @@ document.addEventListener("change",e=>{
  if(t.id=="nudge"){S.nudge=t.checked;save();return}
  if(t.id=="dsk"){const D=DSK();D.on=t.checked;S.desk=D;if(t.checked&&!S.rem&&NP("LocalNotifications")){S.rem=true;save();syncNotifs(true)}else save();redraw();return}
  if(t.dataset.dsk){const D=DSK(),f=t.dataset.dsk;D[f]=f=="wd"?t.checked:f=="n"?+t.value:t.value;if((f=="from"||f=="to")&&!t.value)return;S.desk=D;save();return}
- if(t.id=="voice"){S.voice=t.checked;save();if(t.checked)speak("Voice coach on");else hush();return}
+ if(t.id=="voice"){S.voice=t.checked;save();if(t.checked)speak(T2("Voice coach on","वॉइस कोच चालू"));else hush();return}
  if(t.id=="vcmd"){S.vcmd=t.checked;save();return}
  if(t.id=="mot"){S.mot=t.checked;save();return}
  if(t.id=="cues"){S.cues=t.checked;save();return}
+ if(t.id=="whyplay"){S.whyPlay=t.checked;save();return}
  if(t.id=="mmap"){S.mmap=t.checked;save();return}
  if(t.id=="tempo"){S.tempo=t.checked;save();if(t.checked&&S.voice===false)toast("Turn on the voice coach to hear the count");return}
  if(t.id=="impf"&&t.files&&t.files[0]){readImport(t.files[0]);t.value="";return}
@@ -1427,6 +1485,16 @@ document.addEventListener("click",async e=>{
  const b=e.target.closest("button,a");if(!b)return;const D=b.dataset;
  if(D.rpk){setRest(D.rpk,+D.rpv);return}
  if(D.themeSet){S.theme=D.themeSet;save();redraw();return}
+ if(D.whyopen){hap();S._whyMsg="";S._whyDel=0;SH="why";sheetRender();return}
+ if(D.whyno){S.whyNo=true;save();redraw();toast("OK. You can record it any time in Settings.");return}
+ if(D.whyrec){S._whyDel=0;whyRec();return}
+ if(D.whystop){whyStopRec();return}
+ if(D.whyplay){whyPlay();return}
+ if(D.whydel){if(!S._whyDel){S._whyDel=1;sheetRender();return}S._whyDel=0;whyStopPlay();WHY=null;whySave();sheetRender();redraw();toast("Recording deleted");return}
+ if(D.whyx){whyClose();return}
+ if(D.whygo){const k=D.whygo;whyClose();openGuide(k);return}
+ if(D.clang){hap();S.clang=D.clang;save();HIOK=null;if(D.clang=="hi")hiCheck();redraw();setTimeout(()=>{if(HI())speak("नमस्ते! अब मैं हिंदी में बोलूँगा।");else if(D.clang=="en")speak("Coach language set to English.")},400);return}
+ if(D.hivoice){const P=NP("TextToSpeech");if(P){try{P.openInstall().catch(()=>toast("Open your phone's Settings › Accessibility › Text-to-speech to add Hindi"))}catch(e){}}else toast("Add a Hindi voice in your phone's text-to-speech settings");return}
  if(D.acc){S.acc=D.acc;save();redraw();return}
  if(D.seg){hap();SUB[D.seg]=D.v;draw();if(D.seg=="progress")scrollTo(0,0);return}
  if(D.how!==undefined){openHow.has(D.how)?openHow.delete(D.how):openHow.add(D.how);redraw();return}
@@ -1446,10 +1514,10 @@ document.addEventListener("click",async e=>{
  if(D.bclear){delete S.base;SH=null;save();sheetRender();redraw();toast("Back to the standard plan");return}
  if(D.share){summaryImage(+D.share).then(bl=>bl&&shareFile(bl,"week-"+D.share+"-summary.png","My week "+D.share+" summary"));return}
  if(D.pdf){makePDF(+D.pdf,b);return}
- if(D.shx){SH=null;sheetRender();redraw();return}
+ if(D.shx){if(SH=="why"){whyStopRec();whyStopPlay()}SH=null;sheetRender();redraw();return}
  if(b.id=="exp"){exportFile();return}
  if(b.id=="impb"){$("#impf").click();return}
- if(b.id=="impok"){if(pendImp){S=migrate(pendImp);pendImp=null;save();setStartUI();sel=null;wv=null;draw();bmsg("Backup restored.")}return}
+ if(b.id=="impok"){if(pendImp){const w=pendImp.why;delete pendImp.why;if(w&&typeof w.a=="string"&&/^data:audio\//.test(w.a)){WHY=w;whySave()}S=migrate(pendImp);pendImp=null;save();setStartUI();sel=null;wv=null;draw();bmsg("Backup restored.")}return}
  if(b.id=="impno"){pendImp=null;$("#impc").innerHTML="";return}
  if(D.pin){pinAct(D.pin);return}
  if(D.k2!==undefined){lockKey(D.k2);return}
@@ -1595,9 +1663,10 @@ function awake(on){const K=NP("KeepAwake");if(!K)return;try{(on?K.keepAwake():K.
  const A=NP("App");if(A){try{A.addListener("appStateChange",x=>{if(x&&x.isActive)autoSync()})}catch(e){}}
  if(A){try{A.addListener("backButton",()=>{
   if(L){if(L.mode=="unlock"){A.minimizeApp()}else if(L.forgot){L.forgot=false;lockRender()}else lockClose();return}
+  if(!$("#whyp").hidden){whyClose();return}
   if(BDP.length){BDP=[];bdgRender();return}
   if(CEL){CEL=null;celRender();bdgFlush();return}
-  if(SH){SH=null;sheetRender();redraw();return}
+  if(SH){if(SH=="why"){whyStopRec();whyStopPlay()}SH=null;sheetRender();redraw();return}
   if(G){closeGuide();return}
   if(cur()!="today"){location.hash="today";return}
   if(sel!=null){sel=null;draw();scrollTo(0,0);return}
@@ -1606,16 +1675,28 @@ function awake(on){const K=NP("KeepAwake");if(!K)return;try{(on?K.keepAwake():K.
 const SPK={until:0};
 function speak(t,free){if(S.voice===false)return;const P=NP("TextToSpeech"),e0=free?()=>{}:vcTalk(t),rate=free?1.15:1;
  SPK.until=Date.now()+900+t.length*(free?55:70);const end=()=>{SPK.until=Math.min(SPK.until,Date.now());e0()};
- if(P){try{P.stop().catch(()=>{}).finally(()=>P.speak({text:t,lang:"en-IN",rate,pitch:1,volume:1}).catch(()=>{}).finally(end))}catch(e){end()}return}
+ const lg=HI()?"hi-IN":"en-IN";
+ if(P){try{P.stop().catch(()=>{}).finally(()=>P.speak({text:t,lang:lg,rate,pitch:1,volume:1}).catch(()=>{}).finally(end))}catch(e){end()}return}
  try{const ss=window.speechSynthesis;if(!ss){end();return}ss.cancel();const u=new SpeechSynthesisUtterance(t),vs=voices.length?voices:ss.getVoices();
-  u.voice=vs.find(v=>/en[-_]IN/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;u.lang=u.voice?u.voice.lang:"en-IN";u.rate=rate;u.onend=u.onerror=end;ss.speak(u)}catch(e){end()}}
+  u.voice=lg=="hi-IN"?vs.find(v=>/^hi/i.test(v.lang))||null:vs.find(v=>/en[-_]IN/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;u.lang=u.voice?u.voice.lang:lg;u.rate=rate;u.onend=u.onerror=end;ss.speak(u)}catch(e){end()}}
 function hush(){vcTalkEnd();const P=NP("TextToSpeech");if(P){try{P.stop().catch(()=>{})}catch(e){}}try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}}
-function say(Z,I,s){const sw=(s.sw||{})[Z.id],nm=sw?SW[Z.id][0]:(Z.dose.includes(" · ")?Z.dose.split(" · ")[0]:Z.id),n=nums(Z.dose),hold=isHold(Z.dose),side=/per side/.test(Z.dose)?" per side":"";
+function sayHi(Z,I,s){const sw=(s.sw||{})[Z.id],nm=sw?SW[Z.id][0]:(Z.dose.includes(" · ")?Z.dose.split(" · ")[0]:Z.id),n=nums(Z.dose),hold=isHold(Z.dose),side=/per side/.test(Z.dose);
+ const tg=n?(n[0]==n[1]?n[0]:n[0]+" से "+n[1])+(hold?" सेकंड":/taps/.test(Z.dose)?" टैप्स":I.wk=="C"&&!/×/.test(Z.dose)?"":" रेप्स")+(side?", हर साइड":""):"";
+ const head=I.wk=="C"?(Z.k==0?Z.n+" में से "+ordHi(Z.j+1)+" राउंड। ":""):Z.n+" में से "+ordHi(Z.j+1)+" सेट। ";
+ const nt=Z.j==0?noteOf(Z.id):"",tp=!hold&&G&&tFor(Z),vc=vcOn();
+ return head+nm+"। "+(tg?tg+"।":"")+(nt?" तुम्हारा नोट: "+nt+"।":"")+(hold?(vc?" पोज़िशन में आकर स्टार्ट बोलो, और बस करना हो तो स्टॉप बोलो।":" पोज़िशन में आकर स्टार्ट दबाओ।"):tp?(vc?" टेम्पो गिनती के लिए स्टार्ट बोलो।":" टेम्पो गिनती के लिए स्टार्ट दबाओ।"):"")}
+function say(Z,I,s){if(HI())return sayHi(Z,I,s);const sw=(s.sw||{})[Z.id],nm=sw?SW[Z.id][0]:(Z.dose.includes(" · ")?Z.dose.split(" · ")[0]:Z.id),n=nums(Z.dose),hold=isHold(Z.dose),side=/per side/.test(Z.dose)?" per side":"";
  const tg=n?(n[0]==n[1]?n[0]:n[0]+" to "+n[1])+(hold?" seconds":/taps/.test(Z.dose)?" taps":I.wk=="C"&&!/×/.test(Z.dose)?"":" reps")+side:"";
  const head=I.wk=="C"?(Z.k==0?"Round "+(Z.j+1)+" of "+Z.n+". ":""):"Set "+(Z.j+1)+" of "+Z.n+". ";
  const nt=Z.j==0?noteOf(Z.id):"",tp=!hold&&G&&tFor(Z);
  return head+nm+". "+tg+"."+(nt?" Your note: "+nt+(/[.!?]$/.test(nt)?"":"."):"")+(hold?(vcOn()?" Say start when you're in position, and stop when you're done.":" Tap start when you're in position."):tp?(vcOn()?" Say start for the tempo count.":" Tap start for the tempo count."):"")}
-function sayMv(Z){const W=Z.part=="warm",vc=vcOn();
+function sayMvHi(Z){const W=Z.part=="warm",vc=vcOn();
+ let t=Z.i==0?(W?"चलो, वार्म-अप से शुरू करते हैं। "+Z.n+" मूव्स, बीच में आराम नहीं। ":"बहुत बढ़िया। अब कूल-डाउन का टाइम। "+Z.n+" धीमे स्ट्रेच। "):"";
+ t+=Z.n+" में से "+ordHi(Z.i+1)+(W?" मूव। ":" स्ट्रेच। ")+Z.name+"। "+spkDoseHi(Z.dose)+"।";
+ if(Z.sec)t+=vc?" टाइमर शुरू करने के लिए स्टार्ट बोलो।":" टाइमर शुरू करने के लिए स्टार्ट दबाओ।";
+ else if(Z.i==0)t+=vc?" हर मूव के बाद डन बोलो।":" हर मूव के बाद डन दबाओ।";
+ return t}
+function sayMv(Z){if(HI())return sayMvHi(Z);const W=Z.part=="warm",vc=vcOn();
  let t=Z.i==0?(W?"Let's start with the warm-up. "+Z.n+" moves, no rest between. ":"Great work. Time to cool down. "+Z.n+" slow stretches. "):"";
  t+=(W?"Move ":"Stretch ")+(Z.i+1)+" of "+Z.n+". "+Z.name+". "+spkDose(Z.dose)+".";
  if(Z.sec)t+=vc?" Say start to begin the timer.":" Tap start to begin the timer.";
@@ -1669,11 +1750,13 @@ function vcNum(w){for(let i=0;i<w.length;i++){if(/^\d+$/.test(w[i]))return +w[i]
  if(w[i] in NUMW){let v=NUMW[w[i]];const u=NUMW[w[i+1]];if(v>=20&&u>0&&u<10)v+=u;return v}}return null}
 /* Speech recognisers often hear a short command as a similar word ("done" as "don" or "dawn", "skip" as "skype",
    "stop" as "top"), especially with an Indian English accent. These sound-alikes count as the command. */
-const VCW={back:["back","previous","bak","baak","bag","pack","black","buck","beck","bach","bhak"],
- skip:["skip","skipped","skips","skipping","skippy","skype","skyp","skeep","skit","scip","kip","ship"],
- stop:["stop","stopped","stops","stopping","stopp","stap","stup","stoop","stob","top","enough"],
- start:["start","started","starts","starting","startt","stard","staat","stat","star","stars","stuart","begin","go"],
- done:["done","dun","dunn","don","donne","doon","dawn","dhan","dan","finished","finish","next","complete","completed"]};
+/* Hindi words work too, as the Indian-English recogniser writes them: ho gaya / agla (done), chhodo (skip), wapas / peeche (back),
+   shuru / chalo (start), ruko / bas (stop) */
+const VCW={back:["back","previous","bak","baak","bag","pack","black","buck","beck","bach","bhak","wapas","vapas","wapis","peeche","piche","pichhe"],
+ skip:["skip","skipped","skips","skipping","skippy","skype","skyp","skeep","skit","scip","kip","ship","chhodo","chodo","chhod","chod"],
+ stop:["stop","stopped","stops","stopping","stopp","stap","stup","stoop","stob","top","enough","ruko","rukho","roko","bas","bus"],
+ start:["start","started","starts","starting","startt","stard","staat","stat","star","stars","stuart","begin","go","shuru","shuroo","suru","chalo","chalu"],
+ done:["done","dun","dunn","don","donne","doon","dawn","dhan","dan","finished","finish","next","complete","completed","gaya","gya","hogaya","hogya","khatam","agla","agle"]};
 const VCO=["back","skip","stop","start","done"],VCX=new Set(["dont","none","gone","one","wont"]);
 function vcLev1(a,b){if(a==b)return true;if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,d=0;
  while(i<a.length&&j<b.length){if(a[i]==b[j]){i++;j++;continue}if(++d>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}
@@ -1825,26 +1908,81 @@ const CUES={
 };
 const CUE_ANY=["Breathe out on the hard part.","Good form beats extra reps.","Stop if anything feels sharp or painful."];
 const CUE_COOL=["Relax into the stretch, no bouncing.","Breathe slowly and let the muscle let go.","Ease off if it feels sharp."];
+/* ---------- Hindi (Hinglish) coach ----------
+   S.clang="hi" makes the coach speak Hindi with the everyday English gym words kept (set, reps, plank…), the way people talk
+   in an Indian gym. Only speech changes; the screen stays in English. HIOK says whether the phone has a Hindi voice; until it
+   does the coach stays in English. Every Hindi list matches its English list item for item. */
+let HIOK=null;
+const HI=()=>S.clang=="hi"&&HIOK!==false;
+const T2=(en,hi)=>HI()?hi:en;
+const ORD=["पहला","दूसरा","तीसरा","चौथा","पाँचवाँ","छठा","सातवाँ","आठवाँ","नौवाँ"];
+const ordHi=n=>ORD[n-1]||n+"वाँ";
+const PUSH_HI=["आधा हो गया। मज़बूत रहो!","आधा हो गया। साँस लेते रहो, होल्ड करते रहो।","आधा हो गया। तुम कर सकते हो!","आधा हो गया। टाइट रहो, हार मत मानो।","आधा हो गया। होल्ड करो, होल्ड करो!"];
+const LASTSET_HI=["इसका आखिरी सेट। अपना बेस्ट दो!","आखिरी सेट आ रहा है। कोई कसर मत छोड़ो!","बस एक सेट और, फिर ये एक्सरसाइज़ खत्म।","आखिरी सेट। दमदार फिनिश करो!","इस मूव का आखिरी सेट। पूरा ज़ोर लगाओ!"];
+const MPUSH_HI=["आधा हो गया। चलते रहो!","आधा हो गया। घुटने थोड़ा और ऊपर!","आधा हो गया। थोड़ी स्पीड बढ़ाओ!"];
+const CHEER_HI=["बहुत अच्छा कर रहे हो। ऐसे ही चलते रहो!","हर रेप मायने रखता है। लगे रहो।","दमदार काम। साँस लो और तैयार हो जाओ।","आदत ऐसे ही बनती है। एक-एक सेट करके।","क्या बात है! अब रुकना नहीं।","आगे चलकर तुम खुद को इसके लिए थैंक यू बोलोगे।","आराम से, स्थिर रहो। तुम कर लोगे।","तेज़ रेप्स से बेहतर है सही फॉर्म। शाबाश।","थकान अच्छी है। मतलब मेहनत असर कर रही है।","आज तुम आए, सबसे मुश्किल काम तो वही था।","हाथ-पैर झटको, गहरी साँस लो, फिर से शुरू।","रोज़ की छोटी जीतें, बड़े नतीजे बनती हैं।","तुम पर गर्व है। ये एनर्जी बनाए रखो।","तुम पिछले हफ्ते से ज़्यादा मज़बूत हो।","फोकस रखो। बस अगला सेट।","रोज़ लगे रहना ही तुम्हारी सुपरपावर है। चलते रहो।","महसूस हो रहा है? यही प्रोग्रेस है।","गहरी साँस अंदर, धीरे से बाहर। फिर से तैयार।","आज हार नहीं मानेंगे। चलो!","शाबाश। ये आराम तुमने कमाया है, अब अगला सेट धमाकेदार करो।"];
+const TEMPO_HI={"Squat":["नीचे","2","3","ऊपर"],"Push-up":["नीचे","2","3","पुश"],"Row":["खींचो","होल्ड","नीचे","2","3"],"Glute bridge":["उठाओ","स्क्वीज़","नीचे","2","3"],"Reverse lunge":["लंज","2","3","ऊपर"],"Calf raise":["ऊपर","होल्ड","नीचे","2","3"]};
+const CUES_HI={
+ "Squat":["छाती ऊपर, जैसे कुर्सी पर बैठ रहे हो।","घुटने पंजों की दिशा में।","पूरे पैर से ज़ोर लगाओ।","नीचे जाते हुए साँस अंदर, उठते हुए बाहर।"],
+ "Push-up":["सिर से एड़ी तक एक सीधी लाइन।","कोहनियाँ करीब 45 डिग्री पर, बाहर मत फैलाओ।","धीरे नीचे जाओ, छाती ज़मीन की तरफ।","ऊपर पुश करते हुए साँस बाहर।"],
+ "Row":["कंधे की हड्डियाँ आपस में दबाओ।","बॉडी प्लैंक की तरह सीधी रखो।","निचली छाती की तरफ खींचो।","धीरे नीचे आओ, गिराओ मत।"],
+ "Inchworm walk-out":["हाथ आगे ले जाते हुए घुटने थोड़े ढीले।","प्लैंक में पेट टाइट रखो।","धीरे वापस आओ, फिर सीधे खड़े हो जाओ।"],
+ "Glute bridge":["एड़ियों से ज़ोर लगाओ।","ऊपर ग्लूट्स को कसकर दबाओ।","पसलियाँ नीचे, कमर ज़्यादा मत मोड़ो।","ऊपर एक पल रुको।"],
+ "Plank hold":["ग्लूट्स दबाओ और पेट टाइट रखो।","कूल्हे सीधे, नीचे मत लटकने दो।","कोहनियाँ ठीक कंधों के नीचे।","साँस लेते रहो, रोको मत।"],
+ "Wall sit hold":["पीठ दीवार से चिपकी हुई।","घुटने टखनों के ऊपर।","वज़न एड़ियों पर।","धीरे और आराम से साँस लो।"],
+ "Reverse lunge":["इतना पीछे कदम रखो कि दोनों घुटने 90 डिग्री पर हों।","आगे वाला घुटना टखने के ऊपर रहे।","छाती ऊपर रखो।","आगे वाली एड़ी से ज़ोर लगाकर खड़े हो।"],
+ "Bear crawl":["घुटने ज़मीन से बस थोड़े ऊपर।","पीठ टेबल की तरह सीधी।","उल्टा हाथ और पैर साथ चलें।","छोटे, धीमे कदम, कूल्हे नीचे।"],
+ "Dead bug":["कमर का निचला हिस्सा ज़मीन से दबाकर रखो।","धीरे-धीरे, उल्टा हाथ और पैर।","आगे बढ़ाते हुए साँस बाहर।"],
+ "Calf raise":["जितना ऊपर हो सके उठो।","ऊपर एक पल रुको।","धीरे पूरा नीचे आओ।","बैलेंस के लिए दीवार हल्के से छुओ।"],
+ "Side plank hold":["कोहनी ठीक कंधे के नीचे।","कूल्हे उठाकर एक सीधी लाइन।","कूल्हे नीचे मत गिरने दो।","साँस लेते रहो।"],
+ "Bear hold":["घुटने ज़मीन से बस ज़रा ऊपर।","पीठ सीधी, पेट टाइट।","हाथ कंधों के नीचे, घुटने कूल्हों के नीचे।","साँस लो और स्थिर रहो।"],
+ "Prone Y-T-W raise":["गर्दन से नहीं, ऊपरी पीठ से उठाओ।","अंगूठे ऊपर, कंधे की हड्डियाँ दबाओ।","माथा ज़मीन के पास रहे।","धीरे और कंट्रोल में।"],
+ "Superman hold":["हाथ-पैर बस थोड़ा सा उठाओ।","नज़र ज़मीन पर, गर्दन लंबी।","ग्लूट्स दबाओ।","आराम से साँस लेते रहो।"],
+ "Step-back burpee":["एक-एक पैर पीछे ले जाओ।","प्लैंक में पेट टाइट।","पैर अंदर लाओ, फिर सीधे खड़े हो।","अपनी रफ्तार से करो।"],
+ "Mountain climber, slow":["हाथ कंधों के नीचे।","कूल्हे सीधे, ऊपर-नीचे मत उछालो।","हर घुटना छाती की तरफ लाओ।","धीरे और स्थिर।"],
+ "Plank to down-dog":["कूल्हे ऊपर और पीछे धकेलो।","एड़ियाँ ज़मीन की तरफ।","वापस सीधे प्लैंक में आओ।","मूवमेंट के साथ साँस लो।"],
+ "Crab reach":["कूल्हे ऊँचे उठाओ।","उल्टे हाथ से ऊपर की तरफ पहुँचो।","ऊपर ग्लूट्स दबाओ।"],
+ "Skater step":["साइड में चौड़ा कदम रखो।","घुटना मोड़ो और कूल्हे में बैठो।","हाथों को क्रॉस में घुमाओ।","हल्के से लैंड करो।"],
+ "Squat to reach":["स्क्वाट में पीछे बैठो।","खड़े होते हुए हाथ ऊपर तक ले जाओ।","एड़ियों से ज़ोर लगाओ।"],
+ "Glute bridge march":["पैर उठाते हुए कूल्हे सीधे रखो।","पूरे टाइम ग्लूट्स दबाकर रखो।","छोटे, धीमे मार्च।"],
+ "Standing knee-to-elbow":["सीधे खड़े रहो, पेट टाइट।","घुटना और कोहनी पास लाओ।","गर्दन से नहीं, साइड से क्रंच करो।"]
+};
+const CUE_ANY_HI=["मेहनत वाले हिस्से पर साँस बाहर छोड़ो।","ज़्यादा रेप्स से बेहतर है सही फॉर्म।","कहीं तेज़ दर्द हो तो रुक जाओ।"];
+const CUE_COOL_HI=["स्ट्रेच में ढीले छोड़ो, झटके मत दो।","धीरे साँस लो, मसल्स को ढीला होने दो।","तेज़ खिंचाव लगे तो थोड़ा कम करो।"];
+/* one form cue to say out loud, in the coach's language (the screen keeps the English list) */
+const cueSay=(id,sw,k)=>{const L=HI()?(!sw&&CUES_HI[id]?CUES_HI[id]:CUE_ANY_HI):cuesFor(id,sw);return L[k%L.length]};
+const lowFirst=t=>HI()?t:t.charAt(0).toLowerCase()+t.slice(1);
+/* doses of warm-up and cool-down moves, said in Hindi: "30 s per side" -> "30 सेकंड हर साइड" */
+const spkDoseHi=d=>d.replace(/(\d+)–(\d+)/g,"$1 से $2").replace(/(\d+)\s*s\b/g,"$1 सेकंड").replace(/(\d+)\s*min\b/g,"$1 मिनट").replace(/each way/g,"हर दिशा में").replace(/per side/g,"हर साइड").replace(/\beach\b/g,"हर तरफ").replace(/forward/g,"आगे").replace(/\bback\b/g,"पीछे").replace(/slow reps/g,"धीमे रेप्स").replace(/\breps\b/g,"रेप्स").replace(/\btotal\b/g,"कुल");
+const durSayHi=sec=>{const m=Math.round(sec/60);return sec<60?"एक मिनट से कम":m<60?m+" मिनट":Math.floor(m/60)+(m>=120?" घंटे":" घंटा")+(m%60?" "+m%60+" मिनट":"")};
+/* does this phone have a Hindi voice? (asked at start-up and when the app comes back) */
+function hiCheck(){if(S.clang!="hi")return;const P=NP("TextToSpeech");
+ const done=ok=>{const was=HIOK;HIOK=ok;if(was!==ok&&cur()=="settings")redraw()};
+ if(P){try{P.isLanguageSupported({lang:"hi-IN"}).then(r=>done(!!(r&&r.supported))).catch(()=>done(false))}catch(e){done(false)}return}
+ try{const ss=window.speechSynthesis;const f=()=>done(ss.getVoices().some(v=>/^hi/i.test(v.lang)));if(ss.getVoices().length)f();else{ss.onvoiceschanged=f;setTimeout(f,1500)}}catch(e){done(false)}}
 const cueOn=()=>S.cues!==false&&S.voice!==false;
 const cuesFor=(id,sw)=>!sw&&CUES[id]?CUES[id]:CUE_ANY;
 const mOn=()=>S.mot!==false;
 /* picks lines in a shuffled order, so nothing repeats until the whole list has been used */
-function pickLine(L,key){G.cq=G.cq||{};let q=G.cq[key];if(!q||!q.length){q=G.cq[key]=L.map((_,i)=>i).sort(()=>Math.random()-.5)}return L[q.pop()]}
+function pickIdx(L,key){G.cq=G.cq||{};let q=G.cq[key];if(!q||!q.length){q=G.cq[key]=L.map((_,i)=>i).sort(()=>Math.random()-.5)}return q.pop()}
+function pickLine(L,key){return L[pickIdx(L,key)]}
+/* a random line in the coach's language: the English and Hindi lists match item for item */
+function pickSay(L,LH,key){const k=pickIdx(L,key);return HI()?LH[k]:L[k]}
 /* the line for a rest: milestones first (halfway, last exercise, last round), otherwise a random cheer */
 function restLine(){const Z=G.steps[G.i],nx=G.steps.slice(G.i+1).find(x=>x.t=="set"),prev=G.steps.slice(0,G.i).reverse().find(x=>x.t=="set"),E=exList(G.I);
- const pc=G.i/(G.steps.length-1);
- if(!G.half&&pc>=.5){G.half=1;return "You're halfway through the workout. Keep it going!"}
- if(Z.kind=="round"&&nx&&nx.j==nx.n-1)return "Last round coming up. Give it everything you've got!";
- if(nx&&G.I.wk!="C"&&nx.k==E.length-1&&nx.j==0)return "Last exercise coming up. Finish strong!";
- if(nx&&G.I.wk!="C"&&nx.j==nx.n-1&&nx.n>1)return pickLine(LASTSET,"l");
- if(prev&&G.I.wk!="C"&&prev.j==prev.n-1&&Math.random()<.5){const s=st(G.I.key),nm=(s.sw||{})[prev.id]?SW[prev.id][0]:prev.id;return nm+" done. Nice work! "+pickLine(CHEER,"c")}
- return pickLine(CHEER,"c")}
+ const pc=G.i/(G.steps.length-1),two=(L,LH,key)=>{const k=pickIdx(L,key);return[L[k],LH[k]]};
+ if(!G.half&&pc>=.5){G.half=1;return["You're halfway through the workout. Keep it going!","आधा वर्कआउट हो गया। ऐसे ही चलते रहो!"]}
+ if(Z.kind=="round"&&nx&&nx.j==nx.n-1)return["Last round coming up. Give it everything you've got!","अब आखिरी राउंड। पूरी ताकत लगा दो!"];
+ if(nx&&G.I.wk!="C"&&nx.k==E.length-1&&nx.j==0)return["Last exercise coming up. Finish strong!","अब आखिरी एक्सरसाइज़। दमदार फिनिश करो!"];
+ if(nx&&G.I.wk!="C"&&nx.j==nx.n-1&&nx.n>1)return two(LASTSET,LASTSET_HI,"l");
+ if(prev&&G.I.wk!="C"&&prev.j==prev.n-1&&Math.random()<.5){const s=st(G.I.key),nm=(s.sw||{})[prev.id]?SW[prev.id][0]:prev.id,c=two(CHEER,CHEER_HI,"c");return[nm+" done. Nice work! "+c[0],nm+" हो गया। बढ़िया! "+c[1]]}
+ return two(CHEER,CHEER_HI,"c")}
 
 const tOn=()=>!!S.tempo&&S.voice!==false;
-const tFor=Z=>Z&&Z.t=="set"&&tOn()&&G.I.wk!="C"&&!isHold(Z.dose)&&!(st(G.k).sw||{})[Z.id]&&nums(Z.dose)?TEMPO[Z.id]||null:null;
+const tFor=Z=>Z&&Z.t=="set"&&tOn()&&G.I.wk!="C"&&!isHold(Z.dose)&&!(st(G.k).sw||{})[Z.id]&&nums(Z.dose)?(HI()?TEMPO_HI:TEMPO)[Z.id]||null:null;
 /* one beat per second: "Lower, 2, 3, Up 1" … counts up to the target, offers to keep going to the top of the range, then stops.
    Per-side moves count one side, say "switch sides", then count the other. The reps box fills in as you go. */
-function tpStart(Z){const n=nums(Z.dose);G.tp={seq:tFor(Z),b:0,rep:0,lo:n[0],hi:n[1],sides:/per side/.test(Z.dose)?2:1,side:1,wait:2,d1:0};G.tpEnd=false;speak("Ready",true);gRender()}
+function tpStart(Z){const n=nums(Z.dose);G.tp={seq:tFor(Z),b:0,rep:0,lo:n[0],hi:n[1],sides:/per side/.test(Z.dose)?2:1,side:1,wait:2,d1:0};G.tpEnd=false;speak(T2("Ready","तैयार"),true);gRender()}
 function tpStop(){const T=G.tp;if(!T)return;G.val=String(T.sides==2&&T.side==2?(T.rep?Math.min(T.d1,T.rep):T.d1):T.rep||($("#gval")||{}).value||"");G.tp=null}
 function tpTick(){const T=G&&G.tp;if(!T)return;
  if(T.wait>0){T.wait--;return}
@@ -1853,13 +1991,13 @@ function tpTick(){const T=G&&G.tp;if(!T)return;
  T.rep++;G.val=String(T.rep);const v=$("#gval");if(v)v.value=T.rep;const c=$("#gtpc");if(c)c.textContent=(T.sides==2?"Side "+T.side+" · ":"")+"rep "+T.rep;
  speak(T.seq[i]+", "+T.rep,true);
  const fin=T.sides==2?T.side==2&&T.rep>=T.lo:T.rep>=T.hi;
- if(T.sides==2&&T.side==1&&T.rep>=T.lo){T.d1=T.rep;T.side=2;T.rep=0;T.b=0;T.wait=3;setTimeout(()=>{if(G&&G.tp===T)speak("Switch sides")},900);return}
- if(fin){tpStop();G.tpEnd=true;clearInterval(gInt);setTimeout(()=>{if(G)speak(vcOn()?"Great set! Say done when you're ready.":"Great set! Tap set done.")},900);gRender();return}
- if(T.rep==T.lo&&T.hi>T.lo){T.wait=3;setTimeout(()=>{if(G&&G.tp===T)speak("That's "+T.rep+". Keep going if you can.")},900)}}
+ if(T.sides==2&&T.side==1&&T.rep>=T.lo){T.d1=T.rep;T.side=2;T.rep=0;T.b=0;T.wait=3;setTimeout(()=>{if(G&&G.tp===T)speak(T2("Switch sides","साइड बदलो"))},900);return}
+ if(fin){tpStop();G.tpEnd=true;clearInterval(gInt);setTimeout(()=>{if(G)speak(vcOn()?T2("Great set! Say done when you're ready.","बढ़िया सेट! तैयार हो तो डन बोलो।"):T2("Great set! Tap set done.","बढ़िया सेट! सेट डन दबाओ।"))},900);gRender();return}
+ if(T.rep==T.lo&&T.hi>T.lo){T.wait=3;setTimeout(()=>{if(G&&G.tp===T)speak(T2("That's "+T.rep+". Keep going if you can.","ये हुए "+T.rep+"। हो सके तो और करो।"))},900)}}
 
 /* tick off the warm-up or cool-down once you've done at least one of its moves */
 function mvMark(part){if((G.mvc[part]||0)>0)gUpd(s=>{s.x[part]=true})}
-function gNext(){G.i=Math.min(G.steps.length-1,G.i+1);G.val=null;G.hold=null;G.mt=null;G.mtEnd=false;G.tp=null;G.tpEnd=false;if(G.steps[G.i].t=="rest")G.rest={t0:Date.now(),extra:0,line:mOn()?restLine():""};gRender();$("#guide").scrollTo(0,0)}
+function gNext(){G.i=Math.min(G.steps.length-1,G.i+1);G.val=null;G.hold=null;G.mt=null;G.mtEnd=false;G.tp=null;G.tpEnd=false;if(G.steps[G.i].t=="rest"){const rl=mOn()?restLine():["",""];G.rest={t0:Date.now(),extra:0,line:rl[0],lineHi:rl[1]}}gRender();$("#guide").scrollTo(0,0)}
 function gAskHTML(){const I=G.I,s=st(I.key),ri=G.ask.i,Z=G.steps[ri],pc=Math.round(ri/(G.steps.length-1)*100),E=exList(I);
  const nm=id=>(s.sw||{})[id]?SW[id][0]:id,nx=G.steps.slice(ri).find(z=>z.t=="set");
  const at=Z.t=="mv"?(Z.part=="warm"?"warm-up move ":"cool-down stretch ")+(Z.i+1)+" of "+Z.n+", "+Z.name
@@ -1885,11 +2023,11 @@ function gRender(){
   ${!last?`<p style="text-align:center;margin-top:10px"><button class="tbtn" data-g="mvskipall" style="margin:0 auto">Skip the rest of the ${W?"warm-up":"cool-down"}</button></p>`:""}`;
   bar=`${G.i>0?`<button data-g="prev" aria-label="Back">‹</button>`:""}<button data-g="skip">Skip</button><button class="pri" data-g="mvdone">${last?(W?"Warm-up done · start":"Cool-down done"):"Done · next"}</button>`;
   if(G.mt)gInt=setInterval(()=>{const e=Math.floor((Date.now()-G.mt.t0)/1000),l=Math.max(0,G.mt.dur-e),el=$("#gmt");if(el)el.textContent=mmss(l);moBeat(el,l);
-   if(Z.side&&!G.mt.sw&&e>=Z.sec){G.mt.sw=1;beep();setTimeout(()=>speak("Switch sides"),400)}
-   if(mOn()&&W&&!Z.side&&G.mt.dur>=40&&!G.mt.hp&&e>=Math.floor(G.mt.dur/2)){G.mt.hp=1;speak(pickLine(MPUSH,"m"))}
-   if(l==10&&G.mt.dur>=30&&!G.mt.s10){G.mt.s10=1;speak("10 seconds left")}
-   if(!W&&cueOn()&&!G.mt.cc&&G.mt.dur>=20&&e>=Math.floor((Z.side?Z.sec:G.mt.dur)/2)&&Date.now()>SPK.until+300){G.mt.cc=1;speak(CUE_COOL[Z.i%CUE_COOL.length])}
-   if(l<=0){G.mt=null;G.mtEnd=true;beep();setTimeout(()=>speak(vcOn()?"Time. Say done for the next "+(W?"move.":"stretch."):"Time. Tap done for the next "+(W?"move.":"stretch.")),400);gRender()}},250)}
+   if(Z.side&&!G.mt.sw&&e>=Z.sec){G.mt.sw=1;beep();setTimeout(()=>speak(T2("Switch sides","साइड बदलो")),400)}
+   if(mOn()&&W&&!Z.side&&G.mt.dur>=40&&!G.mt.hp&&e>=Math.floor(G.mt.dur/2)){G.mt.hp=1;speak(pickSay(MPUSH,MPUSH_HI,"m"))}
+   if(l==10&&G.mt.dur>=30&&!G.mt.s10){G.mt.s10=1;speak(T2("10 seconds left","10 सेकंड बाकी"))}
+   if(!W&&cueOn()&&!G.mt.cc&&G.mt.dur>=20&&e>=Math.floor((Z.side?Z.sec:G.mt.dur)/2)&&Date.now()>SPK.until+300){G.mt.cc=1;speak((HI()?CUE_COOL_HI:CUE_COOL)[Z.i%CUE_COOL.length])}
+   if(l<=0){G.mt=null;G.mtEnd=true;beep();setTimeout(()=>speak(vcOn()?T2("Time. Say done for the next "+(W?"move.":"stretch."),"टाइम। अगले "+(W?"मूव":"स्ट्रेच")+" के लिए डन बोलो।"):T2("Time. Tap done for the next "+(W?"move.":"stretch."),"टाइम। अगले "+(W?"मूव":"स्ट्रेच")+" के लिए डन दबाओ।")),400);gRender()}},250)}
  else if(Z.t=="set"){const sw=(s.sw||{})[Z.id],alt=SW[Z.id],nm=sw?alt[0]:Z.id,n=nums(Z.dose),hold=isHold(Z.dose),L=(s.l||{})[Z.id]||[],v=G.val!=null?G.val:(L[Z.j]||(n?n[0]:""));
   const tag=I.wk=="C"?`Round ${Z.j+1} of ${Z.n} · move ${Z.k+1} of ${E.length}`:`Exercise ${Z.k+1} of ${E.length} · set ${Z.j+1} of ${Z.n}`;
   body=`<span class="gk">${tag}</span><h2>${esc(nm)}</h2><div class="gd">${esc(Z.dose)}${I.wk=="C"?" this round":""}</div>${gVidBtn(Z,sw,nm)}${cueCard(cuesFor(Z.id,sw),"Remember")}<div class="gh">${esc(sw?alt[2]:HOW[Z.id])}${!sw&&TIPS[Z.id]?`<br><b class="gtip">Tip:</b> ${esc(TIPS[Z.id][0])}`:""}</div>${noteOf(Z.id)?`<div class="gpin">${noteHTML(Z.id)}</div>`:""}
@@ -1901,23 +2039,23 @@ function gRender(){
   if(G.tp)gInt=setInterval(tpTick,1000);
   bar=`<button data-g="prev" aria-label="Back">‹</button><button data-g="skip">Skip</button><button class="pri" data-g="done">${I.wk=="C"&&Z.k<E.length-1?"Done · next move":"Set done"}</button>`;
   if(G.hold)gInt=setInterval(()=>{const e=Math.floor((Date.now()-G.hold)/1000),b=$("#ghold");if(b)b.textContent="Stop · "+e+" s";
-   if(mOn()&&n&&n[0]>=30&&e==Math.floor(n[0]/2)&&!G.hh){G.hh=1;speak(pickLine(PUSH,"p"))}
-   if(n&&n[0]>=20&&e==n[0]-10&&!G.h10){G.h10=1;speak("10 seconds left")}
-   {const ca=n?(n[0]>=20?Math.max(5,Math.round(n[0]*.25)):n[0]>=8?4:0):0;if(ca&&cueOn()&&!G.hc&&e>=ca&&e<=ca+3&&Date.now()>SPK.until+300){G.hc=1;const L3=cuesFor(Z.id,sw),k=(G.cueI||0)%L3.length;speak(L3[k]);cueShow(k)}}
-   if(n&&e==n[0]&&!G.hb){G.hb=1;beep();setTimeout(()=>speak(vcOn()?"Time! Keep going if you can, or say stop.":"Time! Keep going if you can, or stop."),400)}},200)}
+   if(mOn()&&n&&n[0]>=30&&e==Math.floor(n[0]/2)&&!G.hh){G.hh=1;speak(pickSay(PUSH,PUSH_HI,"p"))}
+   if(n&&n[0]>=20&&e==n[0]-10&&!G.h10){G.h10=1;speak(T2("10 seconds left","10 सेकंड बाकी"))}
+   {const ca=n?(n[0]>=20?Math.max(5,Math.round(n[0]*.25)):n[0]>=8?4:0):0;if(ca&&cueOn()&&!G.hc&&e>=ca&&e<=ca+3&&Date.now()>SPK.until+300){G.hc=1;const L3=cuesFor(Z.id,sw),k=(G.cueI||0)%L3.length;speak(cueSay(Z.id,sw,k));cueShow(k)}}
+   if(n&&e==n[0]&&!G.hb){G.hb=1;beep();setTimeout(()=>speak(vcOn()?T2("Time! Keep going if you can, or say stop.","टाइम! हो सके तो जारी रखो, या स्टॉप बोलो।"):T2("Time! Keep going if you can, or stop.","टाइम! हो सके तो जारी रखो, या रुक जाओ।")),400)}},200)}
  else if(Z.t=="rest"){const nxt=G.steps.slice(G.i+1).find(x=>x.t=="set"||x.t=="mv");
   body=`<span class="gk">Rest</span><h2>Breathe</h2><div class="gring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" id="grring" cx="60" cy="60" r="54" stroke-dasharray="339.3" stroke-dashoffset="0"/></svg><div class="gbig" id="grest">0:00</div></div>${G.rest.line?`<p class="gcheer">${esc(G.rest.line)}</p>`:""}<p class="gc">${esc(Z.msg)}</p>${nxt&&nxt.t=="set"?`<p class="gc">Up next: <b>${esc((s.sw||{})[nxt.id]?SW[nxt.id][0]:nxt.id)}</b> · ${esc(nxt.dose)}</p>${cueCard(cuesFor(nxt.id,(s.sw||{})[nxt.id]),"Remember for "+((s.sw||{})[nxt.id]?SW[nxt.id][0]:nxt.id).toLowerCase())}`:""}<div class="grp"><p class="glab">Rest length ${Z.kind=="round"?"between rounds":"between sets"} · saved for next time</p>${restPick(Z.kind,restSec(Z))}</div>`;
   bar=`<button data-g="add15">+15 s</button><button class="pri" data-g="skip">Skip rest</button>`;
   const tk=()=>{const tot=restSec(Z)+G.rest.extra,ms=Date.now()-G.rest.t0,left=tot-Math.floor(ms/1000),e=$("#grest"),rr=$("#grring");if(e)e.textContent=Math.floor(Math.max(0,left)/60)+":"+pad(Math.max(0,left)%60);
-  if(rr)rr.setAttribute("stroke-dashoffset",339.3*Math.min(1,Math.max(0,ms/1000/tot)));moBeat(e,left);const el=Math.floor((Date.now()-G.rest.t0)/1000);if(G.rest.line&&!G.rest.sm&&el>=5&&left>=13){G.rest.sm=1;speak(G.rest.line)}if(cueOn()&&!G.rest.cue&&tot>=30&&left<=20&&left>12&&Date.now()>SPK.until+600){const nx=G.steps.slice(G.i+1).find(x=>x.t=="set");G.rest.cue=1;
-   if(nx){const sw2=(st(G.I.key).sw||{})[nx.id],L2=cuesFor(nx.id,sw2),pv=G.steps.slice(0,G.i).reverse().find(x=>x.t=="set"),same=pv&&pv.id==nx.id,k=same?(nx.j||0)%L2.length:0,c=L2[k].charAt(0).toLowerCase()+L2[k].slice(1);
-    speak((same?"Next set. ":"Coming up, "+(sw2?SW[nx.id][0]:nx.id)+". ")+"Remember: "+c);cueShow(k)}}
-  if(left==10&&restSec(Z)+G.rest.extra>15&&!G.rest.s10){G.rest.s10=1;speak("10 seconds")}if(left==3&&!G.rest.s3){G.rest.s3=1;speak("3, 2, 1")}if(left<=0){beep();gNext()}};tk();gInt=setInterval(tk,250)}
+  if(rr)rr.setAttribute("stroke-dashoffset",339.3*Math.min(1,Math.max(0,ms/1000/tot)));moBeat(e,left);const el=Math.floor((Date.now()-G.rest.t0)/1000);if(G.rest.line&&!G.rest.sm&&el>=5&&left>=13){G.rest.sm=1;speak(T2(G.rest.line,G.rest.lineHi||G.rest.line))}if(cueOn()&&!G.rest.cue&&tot>=30&&left<=20&&left>12&&Date.now()>SPK.until+600){const nx=G.steps.slice(G.i+1).find(x=>x.t=="set");G.rest.cue=1;
+   if(nx){const sw2=(st(G.I.key).sw||{})[nx.id],L2=cuesFor(nx.id,sw2),pv=G.steps.slice(0,G.i).reverse().find(x=>x.t=="set"),same=pv&&pv.id==nx.id,k=same?(nx.j||0)%L2.length:0,c=lowFirst(cueSay(nx.id,sw2,k)),nn=sw2?SW[nx.id][0]:nx.id;
+    speak(T2((same?"Next set. ":"Coming up, "+nn+". ")+"Remember: "+c,(same?"अगला सेट। ":"अब आएगा "+nn+"। ")+"याद रखो: "+c));cueShow(k)}}
+  if(left==10&&restSec(Z)+G.rest.extra>15&&!G.rest.s10){G.rest.s10=1;speak(T2("10 seconds","10 सेकंड"))}if(left==3&&!G.rest.s3){G.rest.s3=1;speak("3, 2, 1")}if(left<=0){beep();gNext()}};tk();gInt=setInterval(tk,250)}
  else{const L=s.l||{},logged=WO[I.wk].e.reduce((a,e)=>a+filled(L[e[0]]),0);G.endT=G.endT||Date.now();const tsec=gElapsed()/1000,tc=durCmp(I,tsec);
   body=`<span class="gk">${esc(fmt(I.date))}</span><h2>${label[I.k]} complete</h2><p class="gc" style="text-align:left">Well done. That's the habit getting stronger.</p>${tsec>0?`<div class="gtime">${IC.clock}<div><b>${clockTxt(tsec)}</b><small>workout time${tc?" · "+esc(tc):""}</small></div></div>`:""}<div class="gsum"><div class="stat"><span>${logged}</span><label>${I.wk=="C"?"moves":"sets"} logged</label></div><div class="stat"><span>${stats().wd+(s.done?0:1)}</span><label>workouts in your plan</label></div></div>`;
   bar=`<button data-g="prev">Back</button><button class="pri" data-g="finish">Finish and save</button>`}
  if(G.spoke!==G.i){G.spoke=G.i;
-  speak(Z.t=="mv"?sayMv(Z):Z.t=="end"?(mOn()?"Workout complete! You did it. That's one more workout in the bank. Well done!":"Workout complete. Well done!")+(gElapsed()>=60000?" Your time: "+durSay(gElapsed()/1000)+".":""):Z.t=="rest"?(G.rest.line&&restSec(Z)+G.rest.extra<18?(G.rest.sm=1,G.rest.line+" "):"")+"Rest "+restSec(Z)+" seconds."+((()=>{const nx=G.steps.slice(G.i+1).find(x=>x.t=="set");return nx?" Next up, "+((s.sw||{})[nx.id]?SW[nx.id][0]:nx.id)+".":""})()):(mOn()&&Z.t=="set"&&G.i>0&&G.steps[G.i-1].t=="mv"?"Warm-up done. Your body is ready. Let's go! ":"")+say(Z,I,s))}
+  speak(Z.t=="mv"?sayMv(Z):Z.t=="end"?T2(mOn()?"Workout complete! You did it. That's one more workout in the bank. Well done!":"Workout complete. Well done!",mOn()?"वर्कआउट पूरा! तुमने कर दिखाया। एक और वर्कआउट तुम्हारे खाते में। शाबाश!":"वर्कआउट पूरा। शाबाश!")+(gElapsed()>=60000?T2(" Your time: "+durSay(gElapsed()/1000)+"."," तुम्हारा टाइम: "+durSayHi(gElapsed()/1000)+"।"):""):Z.t=="rest"?(G.rest.line&&restSec(Z)+G.rest.extra<18?(G.rest.sm=1,T2(G.rest.line,G.rest.lineHi||G.rest.line)+" "):"")+T2("Rest "+restSec(Z)+" seconds.",restSec(Z)+" सेकंड आराम।")+((()=>{const nx=G.steps.slice(G.i+1).find(x=>x.t=="set");if(!nx)return "";const nn=(s.sw||{})[nx.id]?SW[nx.id][0]:nx.id;return T2(" Next up, "+nn+"."," अगला: "+nn+"।")})()):(mOn()&&Z.t=="set"&&G.i>0&&G.steps[G.i-1].t=="mv"?T2("Warm-up done. Your body is ready. Let's go! ","वार्म-अप हो गया। बॉडी तैयार है। चलो शुरू करें! "):"")+say(Z,I,s))}
  $("#guide").innerHTML=`<div class="gtop"><button data-g="close" aria-label="Close guided mode">✕</button><b>${label[I.k]} · ${qOn(I)?"15-min version":"week "+I.w}</b><button data-g="voice" aria-label="${S.voice===false?"Turn voice coach on":"Turn voice coach off"}" aria-pressed="${S.voice!==false}">${S.voice===false?IC.mute:IC.spk}</button>${vcSupported()?`<button data-g="mic" id="gmic" class="mic" aria-label="${vcOn()?"Turn voice commands off":"Turn voice commands on"}" aria-pressed="${vcOn()}">${vcOn()?IC.mic:IC.micoff}</button>`:""}<span>${pc}%</span></div><div class="gp"><i style="width:${pc}%"></i></div><div class="gbody">${body}</div><div class="gbar"><p class="gvc" id="gvc" hidden></p><div>${bar}</div></div>`;
  gPlayer();vcPaint();gSave();
  if(moOK()){const b=$("#guide .gbody");if(b&&G.ai!==G.i)b.classList.add(G.ai==null?"gin-u":G.i>G.ai?"gin-f":"gin-b");
@@ -1936,7 +2074,7 @@ function cueStart(){clearInterval(G.cueIv);if(G.ask)return;const Z=G.steps[G.i],
  if(G.cueStep!==G.i){G.cueStep=G.i;G.cueT0=Date.now();G.cueSaid=false;G.cueI=Z.t=="set"?(Z.j||0)+(Z.k||0):0;G.cueLast=Date.now();const el=$("#gcuet");if(el&&L){el.textContent=L[G.cueI%L.length];cueDots(G.cueI,L.length)}}
  if(!$("#gcue")||!L)return;
  G.cueIv=setInterval(()=>{if(!G)return;const Z2=G.steps[G.i],L2=cueList();if(!L2)return;
-  if(cueOn()&&Z2.t=="set"&&!isHold(Z2.dose)&&!G.tp&&!G.tpEnd&&!G.cueSaid&&Date.now()-G.cueT0>4000&&Date.now()>SPK.until+2500){G.cueSaid=true;const k=G.cueI%L2.length;speak("Remember: "+L2[k].charAt(0).toLowerCase()+L2[k].slice(1));cueShow(k);return}
+  if(cueOn()&&Z2.t=="set"&&!isHold(Z2.dose)&&!G.tp&&!G.tpEnd&&!G.cueSaid&&Date.now()-G.cueT0>4000&&Date.now()>SPK.until+2500){G.cueSaid=true;const k=G.cueI%L2.length,sw3=(st(G.I.key).sw||{})[Z2.id];speak(T2("Remember: ","याद रखो: ")+lowFirst(cueSay(Z2.id,sw3,k)));cueShow(k);return}
   if(Date.now()-(G.cueLast||0)>=7000)cueShow((G.cueI||0)+1)},1000)}
 /* the last 3 seconds of a countdown pulse once per second */
 function moBeat(el,left){if(!el||left>3||left<1||el.dataset.b==left)return;el.dataset.b=left;el.classList.remove("beat");void el.offsetWidth;el.classList.add("beat")}
@@ -1950,14 +2088,14 @@ function gAct(a,b){const Z=G&&G.steps[G.i];if(!G)return;
  if(a=="prev"){if(G.i>0){G.i--;while(G.i>0&&G.steps[G.i].t=="rest")G.i--;G.val=null;G.hold=null;G.mt=null;G.mtEnd=false;G.tp=null;G.tpEnd=false;gRender()}return}
  if(a=="skip"){if(Z.t=="mv"&&Z.i==Z.n-1)mvMark(Z.part);gNext();return}
  if(a=="mic"){hap();if(vcOn()){S.vcmd=false;vcStop()}else{S.vcmd=true;VC.msg="";vcStart()}save();gRender();return}
- if(a=="mvt"){hap();if(G.mt){G.mt=null}else{G.mt={t0:Date.now(),dur:mvTot(Z)};G.mtEnd=false;speak("Go")}gRender();return}
+ if(a=="mvt"){hap();if(G.mt){G.mt=null}else{G.mt={t0:Date.now(),dur:mvTot(Z)};G.mtEnd=false;speak(T2("Go","शुरू!"))}gRender();return}
  if(a=="mvdone"){hap("med");G.mvc[Z.part]=(G.mvc[Z.part]||0)+1;if(Z.i==Z.n-1)mvMark(Z.part);gNext();return}
  if(a=="mvskipall"){let j=G.i;while(j+1<G.steps.length&&G.steps[j+1].t=="mv"&&G.steps[j+1].part==Z.part)j++;mvMark(Z.part);G.i=j;gNext();return}
  if(a=="add15"){G.rest.extra+=15;G.rest.s10=0;G.rest.s3=0;return}
- if(a=="voice"){S.voice=S.voice===false;if(S.voice===false)hush();else speak("Voice coach on");save();gRender();return}
+ if(a=="voice"){S.voice=S.voice===false;if(S.voice===false)hush();else speak(T2("Voice coach on","वॉइस कोच चालू"));save();gRender();return}
  if(a=="minus"||a=="plus"){const i=$("#gval"),step=isHold(Z.dose)?5:1;i.value=Math.max(0,(parseFloat(i.value)||0)+(a=="plus"?step:-step));G.val=i.value;return}
  if(a=="tempo"){hap();if(G.tp){tpStop();gRender()}else tpStart(Z);return}
- if(a=="hold"){if(!G.hold){G.hold=Date.now();G.hb=0;G.h10=0;G.hh=0;G.hc=0;speak("Go");G.val=$("#gval").value;gRender()}else{G.val=String(Math.floor((Date.now()-G.hold)/1000));G.hold=null;gRender()}return}
+ if(a=="hold"){if(!G.hold){G.hold=Date.now();G.hb=0;G.h10=0;G.hh=0;G.hc=0;speak(T2("Go","शुरू!"));G.val=$("#gval").value;gRender()}else{G.val=String(Math.floor((Date.now()-G.hold)/1000));G.hold=null;gRender()}return}
  if(a=="swap"){G.val=$("#gval").value;gUpd(s=>{s.sw[Z.id]=!s.sw[Z.id]});gRender();return}
  if(a=="done"){hap("med");if(G.tp){tpStop();const i=$("#gval");if(i)i.value=G.val}const v=($("#gval").value||"").trim()||"✓";checkPR(G.I,Z.id,v);gUpd(s=>logSet(s,G.I,Z.id,Z.j,v));gNext();return}
  if(a=="finish"){hap("ok");const k=G.k,was=G.was,ms=gElapsed();G.t0=null;if(S.gs&&S.gs.k==k)delete S.gs;gUpd(s=>{s.done=true;if(ms>0){s.tm=ms;s.dur=Math.round(ms/1000)}});closeGuide();finish(k,was)}
@@ -1966,7 +2104,7 @@ function gAct(a,b){const Z=G&&G.steps[G.i];if(!G)return;
 const bmsg=m=>{const e=$("#bmsg");if(e)e.textContent=m};
 let pendImp=null;
 async function exportFile(){
- const txt=JSON.stringify(Object.assign({},S,{app:"workout-plan",exported:new Date().toISOString()})),name="workout-backup-"+iso(today0())+".json",FS=NP("Filesystem"),SH=NP("Share");
+ const txt=JSON.stringify(Object.assign({},S,{app:"workout-plan",exported:new Date().toISOString()},WHY?{why:WHY}:{})),name="workout-backup-"+iso(today0())+".json",FS=NP("Filesystem"),SH=NP("Share");
  if(FS&&SH){try{const w=await FS.writeFile({path:name,data:txt,directory:"CACHE",encoding:"utf8"});await SH.share({title:"Workout plan backup",text:"My workout plan backup ("+iso(today0())+")",url:w.uri,dialogTitle:"Save your backup"});bmsg("Backup shared. Keep it somewhere safe, like Google Drive.")}
   catch(e){const m=String(e&&e.message||e);bmsg(/cancel/i.test(m)?"Export cancelled.":"Couldn't export: "+m)}return}
  let dl=null;try{dl=await Promise.race([claude.use("downloads"),new Promise(r=>setTimeout(()=>r(null),6000))])}catch(e){}
@@ -1990,7 +2128,7 @@ function storePin(v){pinH=v;try{v?localStorage.setItem(PK,v):localStorage.remove
 function secHTML(){return `<div class="panel"><h3>PIN lock · ${pinH?"on":"off"}</h3><p>${pinH?"The app asks for your 4-digit PIN when it opens and after 1 minute in the background.":"Ask for a 4-digit PIN when the app opens, so other people using your phone can't see your progress."}</p>${pinH&&bioOK?`<label class="srow" style="border-top:0;padding-top:0"><span><b>Unlock with fingerprint</b><small>Your PIN still works as a backup</small></span><input type="checkbox" class="sw" id="bio" ${bioOn?"checked":""}></label>`:""}<div class="row2b">${pinH?`<button data-pin="change">Change PIN</button><button data-pin="remove">Turn off PIN</button><button data-pin="locknow">Lock now</button>`:`<button class="pri" data-pin="set">Set a PIN</button>`}</div><p class="muted" style="font-size:13px;margin:10px 0 0">The PIN is stored only on this device as a one-way code. It hides the app from casual access; it doesn't encrypt your data.</p></div>`}
 let L=null;
 function lockOpen(mode,after){L={mode,buf:"",first:"",after,fails:L&&L.fails||0,until:L&&L.until||0,msg:"",forgot:false};document.body.style.overflow="hidden";lockRender();if(mode=="unlock"&&bioOn&&bioOK)setTimeout(bioTry,350)}
-function lockClose(){L=null;$("#lock").hidden=true;document.body.style.overflow=G?"hidden":""}
+function lockClose(){L=null;$("#lock").hidden=true;document.body.style.overflow=G?"hidden":"";setTimeout(whyCheck,700)}
 const LT={unlock:"Enter your PIN",old:"Enter your current PIN",new:"Choose a 4-digit PIN",confirm:"Enter the PIN again"};
 /* biometric (fingerprint) unlock: Android only, per device, PIN stays as fallback */
 const BK="wt12-bio";let bioOn=false,bioOK=false;try{bioOn=localStorage.getItem(BK)=="1"}catch(e){}
@@ -2031,7 +2169,8 @@ function pinAct(a){
  else if(a=="wipe"){storePin(null);setBio(false);try{localStorage.removeItem(KEY)}catch(e){}const PR=NP("Preferences");if(PR){try{PR.remove({key:KEY}).catch(()=>{})}catch(e){}}
   S=migrate({start:nextMonday()});save();lockClose();setStartUI();sel=null;wv=null;draw();toast("App reset. Import a backup in Progress to restore.")}}
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){if(SH){SH=null;sheetRender();redraw();return}if(G&&!L){closeGuide();return}}if(!L||L.forgot)return;if(/^\d$/.test(e.key))lockKey(e.key);else if(e.key=="Backspace")lockKey("del")});
-let hidAt=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)hidAt=Date.now();else if(pinH&&!L&&hidAt&&Date.now()-hidAt>60000)lockOpen("unlock")});
+let hidAt=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)hidAt=Date.now();else{if(pinH&&!L&&hidAt&&Date.now()-hidAt>60000)lockOpen("unlock");if(S.clang=="hi"&&HIOK!==true)hiCheck();setTimeout(whyCheck,1200)}});
+hiCheck();
 
 /* native storage: Preferences is the durable copy on Android; the newest save wins */
 (async()=>{const PR=NP("Preferences");if(!PR)return;try{
@@ -2044,7 +2183,9 @@ addEventListener("hashchange",route);
 try{document.fonts&&document.fonts.ready.then(()=>{const p=$("#tabs .tabpill");if(p)p.classList.remove("ready");moTabs()})}catch(e){}
 setStartUI();
 if(pinH)lockOpen("unlock");
+whyLoad();
 route();
+setTimeout(whyCheck,1500);
 
 const fallback=setTimeout(()=>{if(!ready)syncMsg("Saved on this device")},10000);
 (async()=>{
@@ -2136,6 +2277,23 @@ input[type=checkbox]:checked{box-shadow:0 4px 10px -3px color-mix(in srgb,var(--
 .celtm svg{width:24px;height:24px;color:var(--hot);flex:none}
 .celtm b{display:block;font-size:22px;font-weight:900;letter-spacing:-.02em;line-height:1.1;color:var(--ink)}
 .celtm small{display:block;color:var(--soft);font-size:13px;font-weight:600}
+/* your why: Today prompt, recorder sheet and the playback popup */
+.whyask{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;margin-bottom:12px;border-radius:18px;background:var(--card)}
+.whyask b{display:block;font-size:16px}.whyask small{display:block;color:var(--soft);font-size:13px;line-height:1.4;margin:2px 0 8px}
+.bgm.why{background:var(--navy);margin:0 auto 12px}.bgm.why.sm{width:44px;height:44px;margin:0;flex:none;animation:none}.bgm.why.sm svg{width:24px;height:24px}.bgm.why.sm::after{display:none}
+.whyrec{display:flex;gap:14px;align-items:center;padding:14px;border-radius:18px;background:var(--card)}
+.whyrec>div{flex:1;min-width:0}.whyrec b{display:block;font-size:17px}.whyrec small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
+.whybig{width:68px;height:68px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--hot);color:#fff;border:0;padding:0;box-shadow:0 8px 20px -8px var(--hot)}
+.whybig svg{width:30px;height:30px}
+.whyrec.on .whybig{background:#d92d20;animation:breathe 1.6s ease-out infinite}
+.whyrec.on .whybig span{width:22px;height:22px;border-radius:5px;background:#fff}
+.whypl{display:flex;align-items:center;gap:10px;margin-top:8px}.whypl button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px}.whypl button svg{width:18px;height:18px}
+.whypr{flex:1;height:6px;border-radius:3px;background:var(--card2);overflow:hidden;display:block;margin-top:6px}.whypl .whypr{margin-top:0}
+.whypr i{display:block;height:100%;width:0;background:var(--hot);border-radius:3px;transition:width .25s linear}
+.whypl small{color:var(--soft);font-size:13px}
+#whyp{position:fixed;inset:0;z-index:81;display:grid;place-items:center;padding:20px}#whyp[hidden]{display:none}
+#whyp .bgb{position:absolute;inset:0;background:#0009;animation:fade .2s}
+.whyc2 .whypl{margin:0 0 14px;padding:12px 14px;border-radius:16px;background:var(--card)}
 /* form reminder card in guided mode */
 .gcue{position:relative;margin:0 0 14px;padding:12px 14px;border-radius:16px;background:var(--hot2);border-left:4px solid var(--hot);text-align:left}
 .gcueh{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--hot);padding-right:70px}.gcueh svg{width:17px;height:17px}

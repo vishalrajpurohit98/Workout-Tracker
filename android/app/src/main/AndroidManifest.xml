@@ -51,6 +51,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Voice commands in guided mode ("done", "start", "stop"…) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- the web view asks for this together with RECORD_AUDIO when the "why" note is recorded; without it Android denies the microphone -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
     <!-- Android 11+: lets the app find the phone's speech recognition service -->
     <queries>
