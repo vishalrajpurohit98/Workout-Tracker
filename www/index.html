@@ -1168,7 +1168,7 @@ const V={
    const L=ids(I),dn=L.filter(id=>(s.x||{})[id]===true).length,q=qOn(I),rv=restSec({kind:I.wk=="C"?"round":"set",q}),R=nSets(I,"");
    const EX=exList(I),exn=EX.map(e=>(s.sw||{})[e[0]]?SW[e[0]][0]:e[0]),mins=q?"about 15":"about "+PH[I.p].min;
    h+=`<div class="sess"><div class="shead"><div class="t"><small>Week ${I.w} · day ${I.i+1}${I.k=="O"?" · optional":""}</small><h2>${label[I.k]}</h2><span class="tag" style="background:${PH[I.p].c}">${I.w>PW?"Keep going · cycle "+cyc(I.w):PH[I.p].n}</span></div>${ring(s.done?L.length:dn,L.length)}</div>
-    <div class="smeta"><span>${IC.clock}${mins} min</span><span>${IC.w}${EX.length} exercises</span>${I.wk=="C"?`<span>${IC.swap}${R} round${R>1?"s":""}</span>`:""}</div>
+    <div class="smeta"><span>${IC.clock}${s.done&&s.dur?"done in "+durShort(s.dur):mins+" min"}</span><span>${IC.w}${EX.length} exercises</span>${I.wk=="C"?`<span>${IC.swap}${R} round${R>1?"s":""}</span>`:""}</div>
     <p class="sexs">${exn.slice(0,3).map(esc).join(" · ")}${exn.length>3?` <em>+${exn.length-3} more</em>`:""}</p>
     ${isFut(I)?futNote(I,"workout"):`<button class="big pri go" data-guide="${I.key}">${IC.play}${s.done?"Do it again in guided mode":S.gs&&S.gs.k==I.key?"Continue guided workout":"Start guided workout"}</button>`}</div>`;
    h+=`<div class="qrow"><button class="chip" data-timer="${rv}" data-name="Rest" data-rest="1">${IC.clock}Rest timer · ${fmtS(rv)}</button><button class="chip" data-sheet="rest">Change rest</button></div><button class="qbtn${q?" on":""}" data-short="${I.key}" aria-pressed="${q}">${IC.bolt}<span><b>${q?"Short version is on":"Short on time? Do the 15-min version"}</b><small>${q?"Key exercises, 2 sets, shorter rests · tap for the full workout":"Key exercises, 2 sets each, quick warm-up and cool-down. Still counts toward your streak."}</small></span></button>`;
@@ -1367,7 +1367,7 @@ function celRender(){const el=$("#cel");if(CEL&&CEL.drawn)el.classList.remove("e
  const lv=D.lv.length?`<div class="cels"><h3>Ready to level up</h3>${D.lv.map(c=>{const st2=CEL.done[c.id];return `<div class="cellv"><p><b>${esc(c.q)}</b><small>You hit the top of the range two sessions in a row. Next time: ${esc(c.nx)}${I.wk=="C"?" per round":""}</small></p>${st2?`<span class="celok">${st2=="up"?IC.check+"Levelled up":"Staying at this level"}</span>`:`<span class="lvb"><button class="pri" data-lvup="${esc(c.id)}" data-k="${CEL.k}">Level up</button><button data-lvno="${esc(c.id)}" data-k="${CEL.k}">Not yet</button></span>`}</div>`}).join("")}</div>`:"";
  const dw=D.dw.length?`<div class="cels"><h3>Too hard today?</h3>${D.dw.map(c=>{const st2=CEL.done["dn|"+c.id];return `<div class="cellv"><p><b>${esc(c.q)}</b><small>${esc(lvDownWhy(c))} Next time: ${esc(c.nx)}</small></p>${st2?`<span class="celok">${st2=="dn"?IC.check+"Stepped back":"Staying at this level"}</span>`:`<span class="lvb"><button class="pri" data-lvdn="${esc(c.id)}" data-k="${CEL.k}" data-at="${c.at}" data-n="${c.k}">Step back</button><button data-lvdnno="${esc(c.id)}" data-at="${c.at}">Keep this level</button></span>`}</div>`}).join("")}</div>`:"";
  el.hidden=false;document.body.style.overflow="hidden";
- el.innerHTML=`<canvas id="cfx" aria-hidden="true"></canvas><div class="celb"><div class="celh"><div class="celm">${IC.check}</div><h2>${label[I.k]} done!</h2><p>${r.wd} workout${r.wd==1?"":"s"} so far${r.streak>1?` · <b>${r.streak} in a row</b>`:""}</p></div>${lv}${dw}${rec}${bdg}${mmCel(CEL.k)}${cmp}<button class="big pri" data-celx="1" style="width:100%;margin-top:6px">Done</button></div>`}
+ el.innerHTML=`<canvas id="cfx" aria-hidden="true"></canvas><div class="celb"><div class="celh"><div class="celm">${IC.check}</div><h2>${label[I.k]} done!</h2><p>${r.wd} workout${r.wd==1?"":"s"} so far${r.streak>1?` · <b>${r.streak} in a row</b>`:""}</p>${(()=>{const du=st(CEL.k).dur;if(!du)return "";const c=durCmp(I,du);return `<div class="celtm">${IC.clock}<span><b>${durTxt(du)}</b><small>${c?esc(c.charAt(0).toUpperCase()+c.slice(1)):"Time for the whole workout"}</small></span></div>`})()}</div>${lv}${dw}${rec}${bdg}${mmCel(CEL.k)}${cmp}<button class="big pri" data-celx="1" style="width:100%;margin-top:6px">Done</button></div>`}
 function confetti(){const c=$("#cfx");if(!c||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const x=c.getContext("2d"),W=c.width=innerWidth,H=c.height=innerHeight,
  col=[getComputedStyle(document.documentElement).getPropertyValue("--hot").trim()||"#f04d2a","#2f6bff","#16a34a","#d97706","#db2777","#0d9488"],P=[];
  for(let i=0;i<140;i++)P.push({x:W/2+(Math.random()-.5)*W*.3,y:H*.28,vx:(Math.random()-.5)*9,vy:-Math.random()*11-4,r:Math.random()*6+4,a:Math.random()*6,va:(Math.random()-.5)*.3,c:col[i%col.length]});
@@ -1775,8 +1775,20 @@ function openGuide(k){const I=kinfo(k);G={k,I,steps:buildSteps(I),i:0,val:null,h
  $("#guide").hidden=false;document.body.style.overflow="hidden";$("#timer").classList.remove("on");T=null;
  awake(true);try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>wake=w).catch(()=>{})}catch(e){}
  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
- G.mvc={};G.mt=null;G.mtEnd=false;if(!G.ask)vcStart();gRender()}
-function closeGuide(){clearInterval(gInt);if(G)clearInterval(G.cueIv);G=null;vcStop();gPlayer();hush();awake(false);$("#guide").hidden=true;document.body.style.overflow="";try{wake&&wake.release()}catch(e){}wake=null;redraw();setTimeout(bdgFlush,150)}
+ G.mvc={};G.mt=null;G.mtEnd=false;if(!G.ask){vcStart();gClock()}gRender()}
+/* workout time: guided mode counts the time it is open, rests included. s.tm (ms) is banked whenever guided mode closes,
+   so a workout left and continued later doesn't count the time in between; on finish s.dur keeps the total in seconds. */
+function gClock(){if(!G||G.t0!=null||G.ask)return;G.t0=Date.now();if(G.was&&!G.tmReset){G.tmReset=1;const s=S.d[G.k]=Object.assign({},S.d[G.k]);s.tm=0}}
+const gElapsed=()=>!G?0:(+st(G.k).tm||0)+(G.t0!=null?(G.endT||Date.now())-G.t0:0);
+function gBank(){if(!G||G.t0==null)return;const s=S.d[G.k]=Object.assign({},S.d[G.k]);s.tm=(+s.tm||0)+((G.endT||Date.now())-G.t0);G.t0=null;save()}
+const clockTxt=sec=>{sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;return h?h+":"+pad(m)+":"+pad(x):m+":"+pad(x)};
+const durTxt=sec=>{sec=Math.round(sec);if(sec<60)return sec+" s";const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;return h?h+" h "+m+" min":m+" min"+(x?" "+x+" s":"")};
+const durShort=sec=>sec<60?"under a minute":sec<3600?Math.round(sec/60)+" min":Math.floor(sec/3600)+" h "+Math.round(sec%3600/60)+" min";
+const durSay=sec=>{const m=Math.round(sec/60);return sec<60?"under a minute":m<60?m+" minute"+(m==1?"":"s"):Math.floor(m/60)+" hour"+(m>=120?"s":"")+(m%60?" "+m%60+" minutes":"")};
+/* the last time this same workout was timed, for "3 min quicker than last time" */
+function prevDur(I){for(let j=I.idx-1;j>=0;j--){const J=info(j);if(J.wk==I.wk&&st(J.key).dur)return st(J.key).dur}return null}
+function durCmp(I,dur){const p=prevDur(I);if(!p)return "";const d=dur-p;if(Math.abs(d)<30)return "about the same as last time";return durShort(Math.abs(d))+(d<0?" quicker":" longer")+" than last time"}
+function closeGuide(){clearInterval(gInt);if(G)clearInterval(G.cueIv);gBank();G=null;vcStop();gPlayer();hush();awake(false);$("#guide").hidden=true;document.body.style.overflow="";try{wake&&wake.release()}catch(e){}wake=null;redraw();setTimeout(bdgFlush,150)}
 function gUpd(fn){const k=G.k,s=S.d[k]=Object.assign({},S.d[k]);s.x=Object.assign({},s.x);s.l=Object.assign({},s.l);s.sw=Object.assign({},s.sw);fn(s);
  if(ids(G.I).every(id=>s.x[id]===true))s.done=true;save();ua=true;stats();ua=false}
 /* motivation lines: the coach cheers you on during rests and halfway through holds (Settings › Motivation lines) */
@@ -1860,6 +1872,7 @@ function gAskHTML(){const I=G.I,s=st(I.key),ri=G.ask.i,Z=G.steps[ri],pc=Math.rou
  <p class="gc" style="text-align:left">${logged?`Starting over clears today's ${logged} logged ${I.wk=="C"?"move"+(logged==1?"":"s"):"set"+(logged==1?"":"s")} and begins again with the warm-up.`:"Starting over begins again with the warm-up."}</p></div>
  <div class="gbar"><div><button data-g="restart">Start over</button><button class="pri" data-g="resume">Continue</button></div></div>`}
 function gRender(){
+ if(G.endT&&G.steps[G.i].t!="end")G.endT=null;
  if(G.ask){clearInterval(gInt);$("#guide").innerHTML=gAskHTML();gPlayer();return}
  clearInterval(gInt);const Z=G.steps[G.i],I=G.I,s=st(I.key),E=exList(I),pc=Math.round(G.i/(G.steps.length-1)*100);
  let body="",bar="";
@@ -1900,11 +1913,11 @@ function gRender(){
    if(nx){const sw2=(st(G.I.key).sw||{})[nx.id],L2=cuesFor(nx.id,sw2),pv=G.steps.slice(0,G.i).reverse().find(x=>x.t=="set"),same=pv&&pv.id==nx.id,k=same?(nx.j||0)%L2.length:0,c=L2[k].charAt(0).toLowerCase()+L2[k].slice(1);
     speak((same?"Next set. ":"Coming up, "+(sw2?SW[nx.id][0]:nx.id)+". ")+"Remember: "+c);cueShow(k)}}
   if(left==10&&restSec(Z)+G.rest.extra>15&&!G.rest.s10){G.rest.s10=1;speak("10 seconds")}if(left==3&&!G.rest.s3){G.rest.s3=1;speak("3, 2, 1")}if(left<=0){beep();gNext()}};tk();gInt=setInterval(tk,250)}
- else{const L=s.l||{},logged=WO[I.wk].e.reduce((a,e)=>a+filled(L[e[0]]),0);
-  body=`<span class="gk">${esc(fmt(I.date))}</span><h2>${label[I.k]} complete</h2><p class="gc" style="text-align:left">Well done. That's the habit getting stronger.</p><div class="gsum"><div class="stat"><span>${logged}</span><label>${I.wk=="C"?"moves":"sets"} logged</label></div><div class="stat"><span>${stats().wd+(s.done?0:1)}</span><label>workouts in your plan</label></div></div>`;
+ else{const L=s.l||{},logged=WO[I.wk].e.reduce((a,e)=>a+filled(L[e[0]]),0);G.endT=G.endT||Date.now();const tsec=gElapsed()/1000,tc=durCmp(I,tsec);
+  body=`<span class="gk">${esc(fmt(I.date))}</span><h2>${label[I.k]} complete</h2><p class="gc" style="text-align:left">Well done. That's the habit getting stronger.</p>${tsec>0?`<div class="gtime">${IC.clock}<div><b>${clockTxt(tsec)}</b><small>workout time${tc?" · "+esc(tc):""}</small></div></div>`:""}<div class="gsum"><div class="stat"><span>${logged}</span><label>${I.wk=="C"?"moves":"sets"} logged</label></div><div class="stat"><span>${stats().wd+(s.done?0:1)}</span><label>workouts in your plan</label></div></div>`;
   bar=`<button data-g="prev">Back</button><button class="pri" data-g="finish">Finish and save</button>`}
  if(G.spoke!==G.i){G.spoke=G.i;
-  speak(Z.t=="mv"?sayMv(Z):Z.t=="end"?(mOn()?"Workout complete! You did it. That's one more workout in the bank. Well done!":"Workout complete. Well done!"):Z.t=="rest"?(G.rest.line&&restSec(Z)+G.rest.extra<18?(G.rest.sm=1,G.rest.line+" "):"")+"Rest "+restSec(Z)+" seconds."+((()=>{const nx=G.steps.slice(G.i+1).find(x=>x.t=="set");return nx?" Next up, "+((s.sw||{})[nx.id]?SW[nx.id][0]:nx.id)+".":""})()):(mOn()&&Z.t=="set"&&G.i>0&&G.steps[G.i-1].t=="mv"?"Warm-up done. Your body is ready. Let's go! ":"")+say(Z,I,s))}
+  speak(Z.t=="mv"?sayMv(Z):Z.t=="end"?(mOn()?"Workout complete! You did it. That's one more workout in the bank. Well done!":"Workout complete. Well done!")+(gElapsed()>=60000?" Your time: "+durSay(gElapsed()/1000)+".":""):Z.t=="rest"?(G.rest.line&&restSec(Z)+G.rest.extra<18?(G.rest.sm=1,G.rest.line+" "):"")+"Rest "+restSec(Z)+" seconds."+((()=>{const nx=G.steps.slice(G.i+1).find(x=>x.t=="set");return nx?" Next up, "+((s.sw||{})[nx.id]?SW[nx.id][0]:nx.id)+".":""})()):(mOn()&&Z.t=="set"&&G.i>0&&G.steps[G.i-1].t=="mv"?"Warm-up done. Your body is ready. Let's go! ":"")+say(Z,I,s))}
  $("#guide").innerHTML=`<div class="gtop"><button data-g="close" aria-label="Close guided mode">✕</button><b>${label[I.k]} · ${qOn(I)?"15-min version":"week "+I.w}</b><button data-g="voice" aria-label="${S.voice===false?"Turn voice coach on":"Turn voice coach off"}" aria-pressed="${S.voice!==false}">${S.voice===false?IC.mute:IC.spk}</button>${vcSupported()?`<button data-g="mic" id="gmic" class="mic" aria-label="${vcOn()?"Turn voice commands off":"Turn voice commands on"}" aria-pressed="${vcOn()}">${vcOn()?IC.mic:IC.micoff}</button>`:""}<span>${pc}%</span></div><div class="gp"><i style="width:${pc}%"></i></div><div class="gbody">${body}</div><div class="gbar"><p class="gvc" id="gvc" hidden></p><div>${bar}</div></div>`;
  gPlayer();vcPaint();gSave();
  if(moOK()){const b=$("#guide .gbody");if(b&&G.ai!==G.i)b.classList.add(G.ai==null?"gin-u":G.i>G.ai?"gin-f":"gin-b");
@@ -1929,8 +1942,8 @@ function cueStart(){clearInterval(G.cueIv);if(G.ask)return;const Z=G.steps[G.i],
 function moBeat(el,left){if(!el||left>3||left<1||el.dataset.b==left)return;el.dataset.b=left;el.classList.remove("beat");void el.offsetWidth;el.classList.add("beat")}
 function gAct(a,b){const Z=G&&G.steps[G.i];if(!G)return;
  if(a=="close"){closeGuide();return}
- if(a=="resume"){hap();const i=G.ask.i;G.ask=null;gGoTo(i);vcStart();gRender();return}
- if(a=="restart"){hap();G.ask=null;delete S.gs;gUpd(s=>{s.l={};s.x={};s.done=false});gGoTo(0);vcStart();gRender();return}
+ if(a=="resume"){hap();const i=G.ask.i;G.ask=null;gGoTo(i);vcStart();gClock();gRender();return}
+ if(a=="restart"){hap();G.ask=null;delete S.gs;gUpd(s=>{s.l={};s.x={};s.done=false;s.tm=0});G.t0=null;gGoTo(0);vcStart();gClock();gRender();return}
  if(a=="vid"){hap();G.vid=!G.vid;S.gvid=G.vid;save();gRender();return}
  if(a=="vbig"){G.vbig=!G.vbig;gPlayer();return}
  if(a=="mark"){const id=b.dataset.id;gUpd(s=>{s.x[id]=true});gNext();return}
@@ -1947,7 +1960,7 @@ function gAct(a,b){const Z=G&&G.steps[G.i];if(!G)return;
  if(a=="hold"){if(!G.hold){G.hold=Date.now();G.hb=0;G.h10=0;G.hh=0;G.hc=0;speak("Go");G.val=$("#gval").value;gRender()}else{G.val=String(Math.floor((Date.now()-G.hold)/1000));G.hold=null;gRender()}return}
  if(a=="swap"){G.val=$("#gval").value;gUpd(s=>{s.sw[Z.id]=!s.sw[Z.id]});gRender();return}
  if(a=="done"){hap("med");if(G.tp){tpStop();const i=$("#gval");if(i)i.value=G.val}const v=($("#gval").value||"").trim()||"✓";checkPR(G.I,Z.id,v);gUpd(s=>logSet(s,G.I,Z.id,Z.j,v));gNext();return}
- if(a=="finish"){hap("ok");const k=G.k,was=G.was;if(S.gs&&S.gs.k==k)delete S.gs;gUpd(s=>{s.done=true});closeGuide();finish(k,was)}
+ if(a=="finish"){hap("ok");const k=G.k,was=G.was,ms=gElapsed();G.t0=null;if(S.gs&&S.gs.k==k)delete S.gs;gUpd(s=>{s.done=true;if(ms>0){s.tm=ms;s.dur=Math.round(ms/1000)}});closeGuide();finish(k,was)}
 }
 /* backup files */
 const bmsg=m=>{const e=$("#bmsg");if(e)e.textContent=m};
@@ -2114,6 +2127,15 @@ input[type=checkbox]:checked{box-shadow:0 4px 10px -3px color-mix(in srgb,var(--
 .gtop button svg{width:22px;height:22px}
 /* tips: tick and cross in solid circles */
 .tips svg{stroke-width:3;padding:3px}
+/* workout time: finish screen and celebration */
+.gtime{display:flex;align-items:center;gap:12px;margin:4px 0 14px;padding:14px 16px;border-radius:16px;background:var(--hot2);text-align:left}
+.gtime svg{width:30px;height:30px;color:var(--hot);flex:none}
+.gtime b{display:block;font-size:34px;font-weight:900;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.gtime small{display:block;margin-top:4px;color:var(--soft);font-size:14px;font-weight:600}
+.celtm{display:inline-flex;align-items:center;gap:10px;margin:12px auto 0;padding:10px 16px;border-radius:16px;background:var(--card);text-align:left}
+.celtm svg{width:24px;height:24px;color:var(--hot);flex:none}
+.celtm b{display:block;font-size:22px;font-weight:900;letter-spacing:-.02em;line-height:1.1;color:var(--ink)}
+.celtm small{display:block;color:var(--soft);font-size:13px;font-weight:600}
 /* form reminder card in guided mode */
 .gcue{position:relative;margin:0 0 14px;padding:12px 14px;border-radius:16px;background:var(--hot2);border-left:4px solid var(--hot);text-align:left}
 .gcueh{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--hot);padding-right:70px}.gcueh svg{width:17px;height:17px}
