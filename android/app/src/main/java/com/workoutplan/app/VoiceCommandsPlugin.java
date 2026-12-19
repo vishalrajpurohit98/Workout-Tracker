@@ -28,10 +28,13 @@ import java.util.Arrays;
  * Hands-free commands for guided mode ("done", "skip", "back", "start", "stop").
  *
  * Android's speech recogniser stops after each phrase or a few seconds of silence, so this plugin
- * keeps restarting it while guided mode is open. The web app pauses it with hold() while the voice
- * coach is talking, so the coach's own words are never taken as a command.
+ * keeps restarting it for as long as guided mode is open. It keeps listening while the voice coach
+ * talks too: the web app tells us with talk() so the restart beep isn't muted over the coach, and it
+ * filters the coach's own words out of what was heard (each "heard" event carries the session's age,
+ * so the app knows whether the session overlapped the coach). hold() still pauses listening completely.
+ * restart() starts a fresh session at once, so the next command after one that was acted on isn't missed.
  *
- * Events: "heard" {session, final, matches[]}, "state" {listening}, "error" {code, message}.
+ * Events: "heard" {session, final, age, matches[]}, "state" {listening}, "error" {code, message}.
  * "state" {listening:true} is sent only once the recogniser is ready for speech, so the app's listening dot
  * shows when a command will actually be heard.
  */
@@ -50,6 +53,7 @@ public class VoiceCommandsPlugin extends Plugin {
     private boolean paused = false; // app is in the background
     private boolean running = false; // a recognition session is in progress
     private boolean muted = false; // media volume muted to hide the start beep
+    private boolean talking = false; // the voice coach is speaking: never mute media volume then
     private boolean muteBeep = true;
     private String lang = "en-IN";
     private int session = 0;
@@ -63,6 +67,7 @@ public class VoiceCommandsPlugin extends Plugin {
 
     private final Runnable restartTask = this::listen;
     private final Runnable unmuteTask = this::unmute;
+    private final Runnable talkEndTask = () -> talking = false;
 
     @PluginMethod
     public void available(PluginCall call) {
@@ -139,6 +144,33 @@ public class VoiceCommandsPlugin extends Plugin {
             } else if (wanted && !running) {
                 schedule(150);
             }
+        });
+        call.resolve();
+    }
+
+    /** talk({on}): the voice coach starts or stops speaking. Listening carries on; only the beep muting is skipped. */
+    @PluginMethod
+    public void talk(PluginCall call) {
+        final boolean on = call.getBoolean("on", false);
+        main.post(() -> {
+            talking = on;
+            main.removeCallbacks(talkEndTask);
+            if (on) {
+                unmute(); // never leave the coach muted
+                main.postDelayed(talkEndTask, 20000); // safety net if the "off" call never comes
+            }
+        });
+        call.resolve();
+    }
+
+    /** restart(): end the current session and start listening again straight away. */
+    @PluginMethod
+    public void restart(PluginCall call) {
+        main.post(() -> {
+            if (!wanted) return;
+            main.removeCallbacks(restartTask);
+            cancelSession();
+            if (!held && !paused) schedule(120);
         });
         call.resolve();
     }
@@ -231,7 +263,7 @@ public class VoiceCommandsPlugin extends Plugin {
      * playing, so the user's music never cuts out.
      */
     private void muteForBeep() {
-        if (!muteBeep || muted) return;
+        if (!muteBeep || muted || talking) return;
         try {
             AudioManager am = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
             if (am == null || am.isMusicActive()) return;
@@ -273,6 +305,7 @@ public class VoiceCommandsPlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("session", sid);
         r.put("final", fin);
+        r.put("age", SystemClock.elapsedRealtime() - startedAt);
         r.put("matches", new JSArray(m));
         notifyListeners("heard", r);
     }
